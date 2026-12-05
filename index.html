@@ -196,6 +196,10 @@
                         <option value="newest">Terbaru ke Terlama</option>
                         <option value="oldest">Terlama ke Terbaru</option>
                     </select>
+                    <button onclick="openResetConfirmModal()" title="Kosongkan seluruh data untuk mulai dari nol" class="flex items-center gap-1.5 bg-rose-600/15 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 px-3 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Semua</span>
+                    </button>
                 </div>
             </div>
 
@@ -788,6 +792,34 @@
                     </button>
                 </div>
                 <div id="detail-modal-body" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: KONFIRMASI KOSONGKAN DATABASE (MULAI DARI NOL)                     -->
+    <!-- ========================================================================= -->
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Kosongkan Semua Data?</h3>
+                        <p class="text-xs text-zinc-400">Seluruh data konten, proyek, dan performa akan dihapus agar kamu bisa mulai dari nol.</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Ya, Kosongkan Sekarang
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1579,6 +1611,25 @@
             state.entries = state.entries.filter(e => e.id !== id);
             renderAllViews();
             showToast('Data konten telah dihapus.');
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmResetAllData() {
+            state.entries = [];
+            state.projects = [];
+            state.platforms = [];
+            state.projectGoals = {};
+            closeResetConfirmModal();
+            renderAllViews();
+            showToast('Semua data berhasil dikosongkan. Siap mulai dari nol!');
         }
 
         // --- HELPER FORMATTING ---
