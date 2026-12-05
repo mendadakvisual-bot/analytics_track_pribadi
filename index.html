@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Content & Performance Report</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#09090b',
+                            900: '#121216',
+                            800: '#18181f',
+                            700: '#23232d',
+                            600: '#2e2e3a',
+                        },
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121216;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e3a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+        .glass-card {
+            background: rgba(24, 24, 31, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        /* Print / Export PDF Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #09090b !important;
+            }
+            header, #toast-container, #input-modal, #detail-modal, .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            section {
+                display: block !important;
+                margin-bottom: 24px !important;
+                page-break-inside: avoid;
+            }
+            .glass-card {
+                background: #ffffff !important;
+                border: 1px solid #d4d4d8 !important;
+                color: #09090b !important;
+                box-shadow: none !important;
+            }
+            .text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300 {
+                color: #18181b !important;
+            }
+            .text-zinc-400, .text-zinc-500 {
+                color: #52525b !important;
+            }
+            table, th, td {
+                border: 1px solid #e4e4e7 !important;
+                color: #09090b !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-zinc-800/80 px-4 sm:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">Creative Daily Hub</h1>
+                    <p class="text-xs text-zinc-400">Content Production & Performance Tracker</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button onclick="openInputModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-600/20 cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Input Laporan Harian</span>
+                </button>
+                <button onclick="exportPDF()" title="Export ke PDF" class="flex items-center justify-center gap-2 bg-rose-600/90 hover:bg-rose-500 text-white text-sm font-medium px-3.5 py-2.5 rounded-xl border border-rose-500/40 transition-all shadow-lg shadow-rose-600/20 cursor-pointer">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>Export PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="max-w-7xl mx-auto mt-4 flex overflow-x-auto gap-2 pb-1 no-scrollbar">
+            <button onclick="switchTab('database')" id="tab-database" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-indigo-600/15 text-indigo-400 border border-indigo-500/30">
+                <i data-lucide="database" class="w-4 h-4"></i>
+                Database Konten & Performa
+            </button>
+            <button onclick="switchTab('sop')" id="tab-sop" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50 border border-transparent">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                Produksi & Revisi (SOP)
+            </button>
+            <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50 border border-transparent">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                Analytics, Best & Low Content
+            </button>
+            <button onclick="switchTab('evaluation')" id="tab-evaluation" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50 border border-transparent">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                Creative Evaluation & Laporan
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: DATABASE KONTEN & PERFORMA                                     -->
+        <!-- ===================================================================== -->
+        <section id="view-database" class="space-y-6">
+            <!-- Quick Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="db-kpi-cards"></div>
+
+            <!-- Filter & Sort Bar -->
+            <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" onkeyup="renderDatabaseTable()" placeholder="Cari judul konten, hook, atau proyek..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl pl-9 pr-4 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <select id="filter-brand" onchange="renderDatabaseTable()" class="bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-indigo-500">
+                        <option value="ALL">Semua Brand</option>
+                    </select>
+                    <select id="filter-platform" onchange="renderDatabaseTable()" class="bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-indigo-500">
+                        <option value="ALL">Semua Platform</option>
+                    </select>
+                    <select id="filter-status" onchange="renderDatabaseTable()" class="bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:border-indigo-500">
+                        <option value="ALL">Semua Status</option>
+                        <option value="Planning">Planning</option>
+                        <option value="Produksi">Produksi</option>
+                        <option value="Editing">Editing</option>
+                        <option value="Revisi">Revisi</option>
+                        <option value="Final">Final</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Delayed">Delayed</option>
+                    </select>
+                </div>
+
+                <!-- Sort Date Dropdown (Terbaru / Terlama) -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-zinc-400 whitespace-nowrap">Urutkan Tanggal:</span>
+                    <select id="sort-date" onchange="renderDatabaseTable()" class="bg-zinc-900 border border-indigo-500/40 rounded-xl px-3 py-2 text-sm font-medium text-indigo-300 focus:outline-none focus:border-indigo-500">
+                        <option value="newest">Terbaru ke Terlama</option>
+                        <option value="oldest">Terlama ke Terbaru</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Main Database Table -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-800 bg-zinc-900/90 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                                <th class="py-3.5 px-4 whitespace-nowrap">Tanggal Tayang/Plan</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Waktu (Plan/Post)</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Platform & Format</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Brand & Proyek</th>
+                                <th class="py-3.5 px-4 min-w-[220px]">Judul / Ide Konten</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Status Produksi</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Pilar & Funnel</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Cat. (BCS) / Obj / Hook</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Durasi</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap text-right">Views / Reach</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap text-right">Engagement (L/C/R/Sh/Sv)</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap text-right">Retensi (Hook / Avg)</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="database-tbody" class="divide-y divide-zinc-800/70 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PRODUKSI & REVISI (SOP)                                        -->
+        <!-- ===================================================================== -->
+        <section id="view-sop" class="hidden space-y-6">
+            
+            <!-- Goals & Target per Proyek -->
+            <div class="glass-card rounded-2xl p-6 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i data-lucide="target" class="w-5 h-5 text-indigo-400"></i>
+                            Goals & Target per Proyek (Target vs Realisasi Otomatis)
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-1">Pilih proyek untuk mengatur/memperbarui target KPI dan memantau akumulasi realisasi seluruh konten di proyek tersebut.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs text-zinc-400">Pilih Proyek:</label>
+                        <select id="sop-project-select" onchange="loadProjectGoalEditor()" class="bg-zinc-900 border border-indigo-500/40 rounded-xl px-4 py-2 text-sm font-medium text-white focus:outline-none focus:border-indigo-500 min-w-[200px]">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Project Goal Editor Form -->
+                <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Pengaturan Target Proyek Terpilih</span>
+                        <button onclick="saveProjectGoals()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Target Proyek
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-3">
+                            <label class="block text-xs text-zinc-400 mb-1">1. Target Feed (Konten)</label>
+                            <input type="number" id="sop-target-feed" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs text-zinc-400 mb-1">2. Target Story (Konten)</label>
+                            <input type="number" id="sop-target-story" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="md:col-span-6">
+                            <label class="block text-xs text-zinc-400 mb-1">3. Goal Proyek (Deskripsi Proyek)</label>
+                            <input type="text" id="sop-goal-desc" placeholder="Contoh: Meningkatkan brand awareness Q4 & konversi produk baru..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">4. Target Views</label>
+                            <input type="number" id="sop-target-views" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">5. Target Like</label>
+                            <input type="number" id="sop-target-like" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">6. Target Comment</label>
+                            <input type="number" id="sop-target-comment" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">7. Target Repost</label>
+                            <input type="number" id="sop-target-repost" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">8. Target Share</label>
+                            <input type="number" id="sop-target-share" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">9. Target Save</label>
+                            <input type="number" id="sop-target-save" min="0" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Target vs Realisasi Progress Bars -->
+                <div id="sop-target-realization-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Content Production (Target vs Realisasi) & Production Progress -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Content Production Status Breakdown -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="clapperboard" class="w-4 h-4 text-emerald-400"></i>
+                                Content Production (Target vs Realisasi)
+                            </h3>
+                            <p class="text-xs text-zinc-400">Perbandingan total rencana konten vs status Final (Tayang).</p>
+                        </div>
+                        <span id="prod-completion-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0% Selesai</span>
+                    </div>
+                    <div id="sop-production-breakdown" class="space-y-3 pt-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Production Progress & Durasi Produksi -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                            Production Progress & Durasi Syuting / Video
+                        </h3>
+                        <p class="text-xs text-zinc-400">Log progres produksi, jumlah hari syuting, dan link dokumentasi Drive.</p>
+                    </div>
+                    <div id="sop-production-logs" class="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revision, Pending & Delayed Records -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
+                            Revision Records & Kendala (Revisi, Pending, Delayed)
+                        </h3>
+                        <p class="text-xs text-zinc-400">Rekap harian video yang mengalami revisi, pending, atau delayed beserta penyebabnya.</p>
+                    </div>
+                    <div id="revision-summary-badges" class="flex items-center gap-2"></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-800 bg-zinc-900/80 text-xs font-semibold text-zinc-400">
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">Brand / Proyek</th>
+                                <th class="py-3 px-4">Judul Konten</th>
+                                <th class="py-3 px-4">Status Kendala</th>
+                                <th class="py-3 px-4">Detail Penyebab & Jumlah Revisi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sop-revision-tbody" class="divide-y divide-zinc-800/70 text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: ANALYTICS, BEST & LOW CONTENT                                  -->
+        <!-- ===================================================================== -->
+        <section id="view-analytics" class="hidden space-y-6">
+            <!-- Platform & Hook Analytics Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="analytics-overview-cards"></div>
+
+            <!-- Best & Low Performing Content -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Best Content -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i>
+                                Best Performing Content (Top 5)
+                            </h3>
+                            <p class="text-xs text-zinc-400">Konten dengan performa Views & Engagement tertinggi.</p>
+                        </div>
+                    </div>
+                    <div id="best-content-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Low Content -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-rose-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <i data-lucide="trending-down" class="w-5 h-5 text-rose-400"></i>
+                                Low Performing Content (Bottom 5)
+                            </h3>
+                            <p class="text-xs text-zinc-400">Konten yang sudah tayang dengan performa perlu evaluasi.</p>
+                        </div>
+                    </div>
+                    <div id="low-content-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Breakdown by Content Pilar & Jenis Hook -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
+                        Performa Berdasarkan Content Pilar
+                    </h3>
+                    <div id="pilar-analytics-list" class="space-y-3"></div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+                        Efektivitas Jenis Hook (3 Detik Pertama)
+                    </h3>
+                    <div id="hook-analytics-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: CREATIVE EVALUATION & LAPORAN                                  -->
+        <!-- ===================================================================== -->
+        <section id="view-evaluation" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Automated Creative Evaluation Insights (Left 7 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="glass-card rounded-2xl p-6 space-y-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
+                                Creative Evaluation Otomatis
+                            </h2>
+                            <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data produksi, revisi, dan metrik performa yang telah diinput.</p>
+                        </div>
+
+                        <div id="auto-evaluation-blocks" class="space-y-4">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div class="pt-2 border-t border-zinc-800">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Catatan Tambahan / Action Plan Besok (Opsional untuk Laporan)</label>
+                            <textarea id="manager-custom-note" rows="3" onkeyup="generateManagerReport()" placeholder="Tulis catatan tambahan, kendala lapangan, atau rencana eksekusi besok..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manager Report Generator (Right 5 cols) -->
+                <div class="lg:col-span-5">
+                    <div class="glass-card rounded-2xl p-6 space-y-4 sticky top-28 border border-indigo-500/30">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4 text-indigo-400"></i>
+                                    Generator Laporan ke Manajer
+                                </h3>
+                                <p class="text-xs text-zinc-400">Format rapi siap kirim ke WhatsApp / Slack.</p>
+                            </div>
+                            <select id="report-filter-brand" onchange="generateManagerReport()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none">
+                                <option value="ALL">Semua Brand</option>
+                            </select>
+                        </div>
+
+                        <div class="relative">
+                            <textarea id="manager-report-output" rows="18" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-xs font-mono leading-relaxed text-zinc-200 focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="copyManagerReport()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                Salin Laporan (Copy)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: INPUT / EDIT DATA LAPORAN HARIAN (2 BAGIAN LENGKAP)                -->
+    <!-- ========================================================================= -->
+    <div id="input-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-8">
+                
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between px-6 py-4 bg-zinc-950 border-b border-zinc-800">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 id="modal-title" class="text-base font-bold text-white">Input Laporan Harian & Performa Konten</h2>
+                            <p class="text-xs text-zinc-400">Lengkapi Bagian 1 (Detail Produksi) dan Bagian 2 (Metrik Performa Platform).</p>
+                        </div>
+                    </div>
+                    <button onclick="closeInputModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Form -->
+                <form id="report-form" onsubmit="handleFormSubmit(event)" class="p-6 space-y-8 max-h-[80vh] overflow-y-auto">
+                    <input type="hidden" id="edit-entry-id">
+
+                    <!-- ========================================================= -->
+                    <!-- BAGIAN 1: DATA PRODUKSI & DETAIL KONTEN                   -->
+                    <!-- ========================================================= -->
+                    <div class="space-y-5">
+                        <div class="flex items-center gap-2 border-b border-zinc-800 pb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold">BAGIAN 1</span>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-200">Perencanaan, Produksi & Detail Konten</h3>
+                        </div>
+
+                        <!-- Row 1: Tanggal Tayang/Plan & Brand -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Tanggal Tayang / Plan <span class="text-rose-500">*</span></label>
+                                <input type="date" id="f-date" required class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Brand <span class="text-rose-500">*</span></label>
+                                <div class="flex gap-2">
+                                    <select id="f-brand-select" onchange="handleBrandSelectChange()" class="flex-1 bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                        <option value="Azuraya">Azuraya</option>
+                                        <option value="Sadu">Sadu</option>
+                                        <option value="CUSTOM">+ Ketik Sendiri...</option>
+                                    </select>
+                                    <input type="text" id="f-brand-custom" placeholder="Nama brand baru..." class="hidden flex-1 bg-zinc-950 border border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Nama Proyek (Dropdown + Ketik Sendiri) -->
+                        <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Nama Proyek <span class="text-rose-500">*</span></label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <select id="f-project-select" onchange="handleProjectSelectChange()" class="bg-zinc-900 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                    <input type="text" id="f-project-custom" required onkeyup="syncProjectCustomInput()" placeholder="Ketik nama proyek baru di sini..." class="bg-zinc-900 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <p class="text-[11px] text-zinc-500 mt-1">Ketik nama proyek baru di kolom kanan (otomatis tersimpan ke dropdown proyek).</p>
+                            </div>
+
+                            <!-- 9 Kolom Goals Proyek -->
+                            <div class="border-t border-zinc-800 pt-3 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-indigo-400">Goals Proyek (9 Kolom Target Proyek)</span>
+                                    <span class="text-[11px] text-zinc-500">Otomatis terisi jika proyek sudah punya target</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+                                    <div class="lg:col-span-3">
+                                        <label class="block text-[11px] text-zinc-400 mb-1">1. Target Feed</label>
+                                        <input type="number" id="f-goal-feed" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div class="lg:col-span-3">
+                                        <label class="block text-[11px] text-zinc-400 mb-1">2. Target Story</label>
+                                        <input type="number" id="f-goal-story" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-6">
+                                        <label class="block text-[11px] text-zinc-400 mb-1">3. Goal Proyek (Deskripsi Proyek)</label>
+                                        <input type="text" id="f-goal-desc" placeholder="Deskripsi tujuan utama proyek ini..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">4. Target Views</label>
+                                        <input type="number" id="f-goal-views" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">5. Target Like</label>
+                                        <input type="number" id="f-goal-like" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">6. Target Comment</label>
+                                        <input type="number" id="f-goal-comment" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">7. Target Repost</label>
+                                        <input type="number" id="f-goal-repost" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">8. Target Share</label>
+                                        <input type="number" id="f-goal-share" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-zinc-400 mb-1">9. Target Save</label>
+                                        <input type="number" id="f-goal-save" min="0" placeholder="0" class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Judul / Ide Konten -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">Judul / Ide Konten <span class="text-rose-500">*</span></label>
+                            <input type="text" id="f-title" required placeholder="Ketik judul atau ide utama konten..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <!-- Row 4: Content Pilar & Funnel -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Content Pilar</label>
+                                <input type="text" id="f-pilar" list="pilar-suggestions" placeholder="Contoh: Edukasi, Entertainment, Soft Selling, Behind The Scene..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <datalist id="pilar-suggestions">
+                                    <option value="Edukasi">
+                                    <option value="Entertainment / Hiburan">
+                                    <option value="Soft Selling">
+                                    <option value="Hard Selling">
+                                    <option value="Storytelling / Branding">
+                                    <option value="UGC / Testimoni">
+                                </datalist>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Funnel</label>
+                                <select id="f-funnel" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="TOFU (Awareness)">TOFU (Awareness)</option>
+                                    <option value="MOFU (Consideration)">MOFU (Consideration)</option>
+                                    <option value="BOFU (Conversion)">BOFU (Conversion)</option>
+                                    <option value="Loyalty / Retention">Loyalty / Retention</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 5: Status Produksi + Kolom Dinamis -->
+                        <div class="bg-zinc-950/80 border border-indigo-500/30 rounded-xl p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-indigo-300 mb-1.5">Status Produksi <span class="text-rose-500">*</span></label>
+                                <select id="f-status" onchange="handleStatusChange()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="Planning">Planning</option>
+                                    <option value="Produksi">Produksi</option>
+                                    <option value="Editing">Editing</option>
+                                    <option value="Revisi">Revisi</option>
+                                    <option value="Final">Final</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Delayed">Delayed</option>
+                                </select>
+                            </div>
+
+                            <!-- Dynamic Fields Container based on Status Produksi -->
+                            <div id="status-dynamic-fields"></div>
+                        </div>
+
+                        <!-- Row 6: Durasi Video & Platform (Ketik Sendiri + Dropdown) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Durasi Video</label>
+                                <input type="text" id="f-duration" placeholder="Contoh: 00:45 atau 45 detik" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Platform (Pilih atau Ketik Sendiri) <span class="text-rose-500">*</span></label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <select id="f-platform-select" onchange="handlePlatformSelectChange()" class="bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                    <input type="text" id="f-platform-custom" required onkeyup="syncPlatformCustomInput()" placeholder="Ketik platform..." class="bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 7: Type/Format Video & Category (BCS) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Type / Format Video</label>
+                                <input type="text" id="f-format" list="format-suggestions" placeholder="Contoh: Reels, TikTok Video, Carousel, Shorts, Talking Head..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <datalist id="format-suggestions">
+                                    <option value="Reels">
+                                    <option value="TikTok Video">
+                                    <option value="Talking Head">
+                                    <option value="Voice Over (VO)">
+                                    <option value="Skit / Drama">
+                                    <option value="Carousel / Photo">
+                                    <option value="YouTube Shorts">
+                                </datalist>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Category (BCS)</label>
+                                <input type="text" id="f-category-bcs" list="category-bcs-suggestions" placeholder="Ketik kategori sendiri (Contoh: Brand, Community, Sales...)" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <datalist id="category-bcs-suggestions">
+                                    <option value="Brand (B)">
+                                    <option value="Community (C)">
+                                    <option value="Sales (S)">
+                                    <option value="BCS Mix">
+                                </datalist>
+                            </div>
+                        </div>
+
+                        <!-- Row 8: Objective Konten & Jenis Hook (3 Detik Pertama) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Objective Konten</label>
+                                <input type="text" id="f-objective" placeholder="Contoh: Reach & Views, Save & Share, Klik Keranjang/Link..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Jenis Hook (3 Detik Pertama)</label>
+                                <input type="text" id="f-hook" list="hook-suggestions" placeholder="Contoh: Question Hook, Negative/Warning Hook, Visual Shock..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <datalist id="hook-suggestions">
+                                    <option value="Question Hook (Pertanyaan)">
+                                    <option value="Negative / Warning Hook">
+                                    <option value="Storytelling / POV Hook">
+                                    <option value="Visual Shock / Pattern Interrupt">
+                                    <option value="Bold Statement / Kontroversi">
+                                    <option value="Listicle / Angka">
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================= -->
+                    <!-- BAGIAN 2: METRIK PERFORMA PLATFORM                        -->
+                    <!-- ========================================================= -->
+                    <div class="space-y-4 pt-4 border-t border-zinc-800">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">BAGIAN 2</span>
+                                <div>
+                                    <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-200">Data Performa & Insight Konten</h3>
+                                    <p class="text-[11px] text-zinc-400">Otomatis mengikuti platform Bagian 1 atau pilih manual di samping.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs text-zinc-400">Template Metrik:</label>
+                                <select id="f-metrics-platform" onchange="renderPart2Metrics()" class="bg-zinc-950 border border-emerald-500/40 rounded-xl px-3 py-2 text-sm font-medium text-emerald-300 focus:outline-none focus:border-emerald-500">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Metrics Container -->
+                        <div id="part2-metrics-container" class="bg-zinc-950/60 border border-zinc-800/80 rounded-xl p-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+                        <button type="button" onclick="closeInputModal()" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium transition-colors cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Simpan Laporan Harian
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: DETAIL VIEW KONTEN                                                 -->
+    <!-- ========================================================================= -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 bg-zinc-950 border-b border-zinc-800">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i>
+                        Detail Lengkap Konten & Performa
+                    </h3>
+                    <button onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="detail-modal-body" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                              -->
+    <!-- ========================================================================= -->
+    <script>
+        // --- INITIAL STATE & DEFAULT DATA ---
+        let state = {
+            brands: ['Azuraya', 'Sadu'],
+            projects: [],
+            platforms: [],
+            projectGoals: {},
+            entries: [
+                {
+                    id: 'cnt-101',
+                    date: '2026-12-04',
+                    brand: 'Azuraya',
+                    project: 'Campaign Ramadan & Raya 2026',
+                    title: '3 Kesalahan Mix & Match Outfit yang Bikin Kelihatan Kurang Proporsional',
+                    pilar: 'Edukasi',
+                    funnel: 'TOFU (Awareness)',
+                    status: 'Final',
+                    statusDetails: {
+                        postTime: '18:30'
+                    },
+                    duration: '00:42',
+                    platform: 'Instagram',
+                    format: 'Reels',
+                    categoryBcs: 'Brand (B)',
+                    objective: 'Save & Share Tinggi',
+                    hook: 'Negative / Warning Hook',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 68400,
+                        reach: 54200,
+                        like: 4120,
+                        comment: 185,
+                        repost: 92,
+                        share: 840,
+                        save: 1520,
+                        followersActivity: 38,
+                        nonFollower: 62,
+                        genderMan: 22,
+                        genderWomen: 78,
+                        hookRate: 44.5,
+                        avgWatchTime: '00:24'
+                    }
+                },
+                {
+                    id: 'cnt-102',
+                    date: '2026-12-05',
+                    brand: 'Sadu',
+                    project: 'Product Launch Series Q4',
+                    title: 'POV: Kamu Nemuin Rahasia Aroma Tenang Setelah Seharian Kerja',
+                    pilar: 'Storytelling / Branding',
+                    funnel: 'MOFU (Consideration)',
+                    status: 'Final',
+                    statusDetails: {
+                        postTime: '19:00'
+                    },
+                    duration: '00:35',
+                    platform: 'TikTok',
+                    format: 'TikTok Video',
+                    categoryBcs: 'Sales (S)',
+                    objective: 'Conversion & Profile Visit',
+                    hook: 'Storytelling / POV Hook',
+                    metricsPlatform: 'TikTok',
+                    metrics: {
+                        views: 92500,
+                        like: 6340,
+                        comment: 312,
+                        share: 620,
+                        save: 1180,
+                        newViewers: 74,
+                        returningViewers: 26,
+                        followers: 29,
+                        nonFollowers: 71,
+                        hookRate: 48.2,
+                        avgWatchTime: '00:21'
+                    }
+                },
+                {
+                    id: 'cnt-103',
+                    date: '2026-12-05',
+                    brand: 'Azuraya',
+                    project: 'Campaign Ramadan & Raya 2026',
+                    title: 'Behind The Scene Photoshoot Koleksi Eksklusif Azuraya',
+                    pilar: 'Entertainment / Hiburan',
+                    funnel: 'TOFU (Awareness)',
+                    status: 'Revisi',
+                    statusDetails: {
+                        revisionNotes: 'Revisi 2x: Color grading terlalu gelap di scene 3 dan teks hook 3 detik pertama kurang kontras.'
+                    },
+                    duration: '00:28',
+                    platform: 'Instagram',
+                    format: 'Reels',
+                    categoryBcs: 'Community (C)',
+                    objective: 'Engagement & Brand Affinity',
+                    hook: 'Visual Shock / Pattern Interrupt',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 0, reach: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0, hookRate: 0, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-104',
+                    date: '2026-12-06',
+                    brand: 'Sadu',
+                    project: 'Daily Organic Growth',
+                    title: 'QnA Cepat Bareng Founder Sadu Soal Bahan Baku Lokal',
+                    pilar: 'Edukasi',
+                    funnel: 'BOFU (Conversion)',
+                    status: 'Produksi',
+                    statusDetails: {
+                        shootDays: 2,
+                        driveLink: 'https://drive.google.com/drive/folders/sadu-qna-raw'
+                    },
+                    duration: '01:00',
+                    platform: 'TikTok',
+                    format: 'Talking Head',
+                    categoryBcs: 'Brand (B)',
+                    objective: 'Trust & Authority',
+                    hook: 'Question Hook (Pertanyaan)',
+                    metricsPlatform: 'TikTok',
+                    metrics: {
+                        views: 0, like: 0, comment: 0, share: 0, save: 0,
+                        newViewers: 0, returningViewers: 0, followers: 0, nonFollowers: 0, hookRate: 0, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-105',
+                    date: '2026-12-07',
+                    brand: 'Azuraya',
+                    project: 'Daily Organic Growth',
+                    title: 'Rekomendasi Styling Kasual ke Kantor Tanpa Ribet',
+                    pilar: 'Soft Selling',
+                    funnel: 'MOFU (Consideration)',
+                    status: 'Planning',
+                    statusDetails: {
+                        planResult: 'Script & shotlist 5 look sudah ACC, talent siap syuting besok pagi.',
+                        startTime: '09:00',
+                        endTime: '11:30'
+                    },
+                    duration: '00:40',
+                    platform: 'Instagram',
+                    format: 'Reels',
+                    categoryBcs: 'Sales (S)',
+                    objective: 'Klik Link Bio',
+                    hook: 'Listicle / Angka',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 0, reach: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0, hookRate: 0, avgWatchTime: '00:00'
+                    }
+                }
+            ]
+        };
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            populateAllDropdowns();
+            renderAllViews();
+            lucide.createIcons();
+        };
+
+        function renderAllViews() {
+            populateAllDropdowns();
+            renderDatabaseTable();
+            renderSOPView();
+            renderAnalyticsView();
+            renderEvaluationView();
+            lucide.createIcons();
+        }
+
+        // --- TOAST MESSAGE (No alert()) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                : 'bg-indigo-950/95 border-indigo-500/50 text-indigo-200';
+            toast.className = `${colors} border px-4 py-3 rounded-xl shadow-xl backdrop-blur-md text-sm font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- TAB SWITCHING ---
+        function switchTab(tabName) {
+            const tabs = ['database', 'sop', 'analytics', 'evaluation'];
+            tabs.forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('bg-indigo-600/15', 'text-indigo-400', 'border-indigo-500/30');
+                    btn.classList.remove('text-zinc-400', 'border-transparent');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('bg-indigo-600/15', 'text-indigo-400', 'border-indigo-500/30');
+                    btn.classList.add('text-zinc-400', 'border-transparent');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        // --- POPULATE DROPDOWNS ---
+        function populateAllDropdowns() {
+            // Filter Brand Dropdowns
+            const filterBrand = document.getElementById('filter-brand');
+            const reportBrand = document.getElementById('report-filter-brand');
+            const currentFilterBrand = filterBrand.value;
+            const currentReportBrand = reportBrand.value;
+
+            filterBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
+                state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            reportBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
+                state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
+
+            if (state.brands.includes(currentFilterBrand)) filterBrand.value = currentFilterBrand;
+            if (state.brands.includes(currentReportBrand)) reportBrand.value = currentReportBrand;
+
+            // Filter Platform Dropdown
+            const filterPlatform = document.getElementById('filter-platform');
+            const currentFilterPlatform = filterPlatform.value;
+            filterPlatform.innerHTML = '<option value="ALL">Semua Platform</option>' +
+                state.platforms.map(p => `<option value="${p}">${p}</option>`).join('');
+            if (state.platforms.includes(currentFilterPlatform)) filterPlatform.value = currentFilterPlatform;
+
+            // SOP Project Select
+            const sopProjSelect = document.getElementById('sop-project-select');
+            const currentSopProj = sopProjSelect.value;
+            sopProjSelect.innerHTML = state.projects.length
+                ? state.projects.map(p => `<option value="${p}">${p}</option>`).join('')
+                : '<option value="">-- Belum ada proyek --</option>';
+            if (state.projects.includes(currentSopProj)) sopProjSelect.value = currentSopProj;
+
+            // Form Brand Select
+            const fBrandSelect = document.getElementById('f-brand-select');
+            fBrandSelect.innerHTML = state.brands.map(b => `<option value="${b}">${b}</option>`).join('') +
+                '<option value="CUSTOM">+ Ketik Sendiri...</option>';
+
+            // Form Project Select (Kosong awal + isi dari ketik sendiri)
+            const fProjSelect = document.getElementById('f-project-select');
+            fProjSelect.innerHTML = '<option value="">-- Pilih Proyek Tersimpan --</option>' +
+                state.projects.map(p => `<option value="${p}">${p}</option>`).join('');
+
+            // Form Platform Select & Part 2 Metrics Platform Select (Kosong awal + isi dari ketik sendiri)
+            const fPlatSelect = document.getElementById('f-platform-select');
+            const fMetricsPlat = document.getElementById('f-metrics-platform');
+            fPlatSelect.innerHTML = '<option value="">-- Pilih Platform Tersimpan --</option>' +
+                state.platforms.map(p => `<option value="${p}">${p}</option>`).join('');
+
+            const metricOptions = new Set(['Instagram', 'TikTok', ...state.platforms]);
+            fMetricsPlat.innerHTML = Array.from(metricOptions).map(p => `<option value="${p}">${p}</option>`).join('');
+        }
+
+        // --- FORM MODAL CONTROLS & DYNAMIC FIELDS ---
+        function openInputModal(entryId = null) {
+            populateAllDropdowns();
+            const modal = document.getElementById('input-modal');
+            const form = document.getElementById('report-form');
+            form.reset();
+            document.getElementById('edit-entry-id').value = '';
+            document.getElementById('f-brand-custom').classList.add('hidden');
+
+            if (entryId) {
+                const item = state.entries.find(e => e.id === entryId);
+                if (!item) return;
+                document.getElementById('modal-title').textContent = 'Edit Laporan Harian & Performa';
+                document.getElementById('edit-entry-id').value = item.id;
+                document.getElementById('f-date').value = item.date;
+
+                // Brand
+                if (state.brands.includes(item.brand)) {
+                    document.getElementById('f-brand-select').value = item.brand;
+                } else {
+                    document.getElementById('f-brand-select').value = 'CUSTOM';
+                    document.getElementById('f-brand-custom').classList.remove('hidden');
+                    document.getElementById('f-brand-custom').value = item.brand;
+                }
+
+                // Project & Goals
+                if (state.projects.includes(item.project)) {
+                    document.getElementById('f-project-select').value = item.project;
+                }
+                document.getElementById('f-project-custom').value = item.project;
+                fillProjectGoalsInForm(item.project);
+
+                document.getElementById('f-title').value = item.title;
+                document.getElementById('f-pilar').value = item.pilar || '';
+                document.getElementById('f-funnel').value = item.funnel || 'TOFU (Awareness)';
+                document.getElementById('f-status').value = item.status;
+
+                // Render dynamic status fields & fill values
+                handleStatusChange(item.statusDetails);
+
+                document.getElementById('f-duration').value = item.duration || '';
+                if (state.platforms.includes(item.platform)) {
+                    document.getElementById('f-platform-select').value = item.platform;
+                }
+                document.getElementById('f-platform-custom').value = item.platform;
+                document.getElementById('f-format').value = item.format || '';
+                document.getElementById('f-category-bcs').value = item.categoryBcs || '';
+                document.getElementById('f-objective').value = item.objective || '';
+                document.getElementById('f-hook').value = item.hook || '';
+
+                // Part 2 Metrics
+                const mPlat = item.metricsPlatform || item.platform;
+                syncPlatformToPart2(mPlat);
+                renderPart2Metrics(item.metrics);
+            } else {
+                document.getElementById('modal-title').textContent = 'Input Laporan Harian & Performa Konten';
+                document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('f-project-select').value = '';
+                document.getElementById('f-project-custom').value = '';
+                fillProjectGoalsInForm('');
+
+                document.getElementById('f-platform-select').value = '';
+                document.getElementById('f-platform-custom').value = '';
+                document.getElementById('f-metrics-platform').value = 'Instagram';
+
+                handleStatusChange();
+                renderPart2Metrics();
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeInputModal() {
+            document.getElementById('input-modal').classList.add('hidden');
+        }
+
+        function handleBrandSelectChange() {
+            const val = document.getElementById('f-brand-select').value;
+            const customInput = document.getElementById('f-brand-custom');
+            if (val === 'CUSTOM') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function handleProjectSelectChange() {
+            const val = document.getElementById('f-project-select').value;
+            document.getElementById('f-project-custom').value = val;
+            fillProjectGoalsInForm(val);
+        }
+
+        function syncProjectCustomInput() {
+            const val = document.getElementById('f-project-custom').value.trim();
+            if (state.projectGoals[val]) {
+                fillProjectGoalsInForm(val);
+            }
+        }
+
+        function fillProjectGoalsInForm(projectName) {
+            const g = state.projectGoals[projectName] || {
+                feed: 0, story: 0, desc: '', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0
+            };
+            document.getElementById('f-goal-feed').value = g.feed || 0;
+            document.getElementById('f-goal-story').value = g.story || 0;
+            document.getElementById('f-goal-desc').value = g.desc || '';
+            document.getElementById('f-goal-views').value = g.views || 0;
+            document.getElementById('f-goal-like').value = g.like || 0;
+            document.getElementById('f-goal-comment').value = g.comment || 0;
+            document.getElementById('f-goal-repost').value = g.repost || 0;
+            document.getElementById('f-goal-share').value = g.share || 0;
+            document.getElementById('f-goal-save').value = g.save || 0;
+        }
+
+        function handlePlatformSelectChange() {
+            const val = document.getElementById('f-platform-select').value;
+            document.getElementById('f-platform-custom').value = val;
+            syncPlatformToPart2(val);
+        }
+
+        function syncPlatformCustomInput() {
+            const val = document.getElementById('f-platform-custom').value.trim();
+            if (val) syncPlatformToPart2(val);
+        }
+
+        function syncPlatformToPart2(platformName) {
+            const mSelect = document.getElementById('f-metrics-platform');
+            // Check if option exists, if not add temporary option
+            let exists = Array.from(mSelect.options).some(opt => opt.value.toLowerCase() === platformName.toLowerCase());
+            if (!exists && platformName) {
+                const opt = document.createElement('option');
+                opt.value = platformName;
+                opt.textContent = platformName;
+                mSelect.appendChild(opt);
+            }
+            if (platformName) {
+                // Match exact case if in list
+                const matched = Array.from(mSelect.options).find(opt => opt.value.toLowerCase() === platformName.toLowerCase());
+                if (matched) mSelect.value = matched.value;
+            }
+            renderPart2Metrics();
+        }
+
+        // --- DYNAMIC STATUS PRODUKSI FIELDS ---
+        function handleStatusChange(existingDetails = {}) {
+            const status = document.getElementById('f-status').value;
+            const container = document.getElementById('status-dynamic-fields');
+            let html = '';
+
+            if (status === 'Planning') {
+                html = `
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+                        <div class="md:col-span-6">
+                            <label class="block text-xs text-indigo-300 mb-1">Hasil Plan / Konsep Planning</label>
+                            <input type="text" id="sd-plan-result" value="${existingDetails.planResult || ''}" placeholder="Masukkan hasil planning / outline..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs text-indigo-300 mb-1">Waktu Mulai</label>
+                            <input type="time" id="sd-start-time" value="${existingDetails.startTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs text-indigo-300 mb-1">Waktu Selesai</label>
+                            <input type="time" id="sd-end-time" value="${existingDetails.endTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                `;
+            } else if (status === 'Produksi') {
+                html = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs text-amber-300 mb-1">Berapa Hari Syuting (Hari)</label>
+                            <input type="number" id="sd-shoot-days" min="1" value="${existingDetails.shootDays || 1}" placeholder="Contoh: 1" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-amber-300 mb-1">Link Google Drive Dokumentasi Produksi</label>
+                            <input type="url" id="sd-drive-link" value="${existingDetails.driveLink || ''}" placeholder="https://drive.google.com/..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                `;
+            } else if (status === 'Revisi') {
+                html = `
+                    <div class="pt-1">
+                        <label class="block text-xs text-rose-300 mb-1">Kenapa Direvisi & Seberapa Banyak Revisinya?</label>
+                        <input type="text" id="sd-revision-notes" value="${existingDetails.revisionNotes || ''}" placeholder="Contoh: Revisi 2x - Ganti musik latar & perbaiki subtitle di detik ke-10..." class="w-full bg-zinc-900 border border-rose-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500">
+                    </div>
+                `;
+            } else if (status === 'Final') {
+                html = `
+                    <div class="pt-1 max-w-xs">
+                        <label class="block text-xs text-emerald-300 mb-1">Waktu Posting (Jam Tayang)</label>
+                        <input type="time" id="sd-post-time" value="${existingDetails.postTime || ''}" class="w-full bg-zinc-900 border border-emerald-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                `;
+            } else if (status === 'Pending') {
+                html = `
+                    <div class="pt-1">
+                        <label class="block text-xs text-amber-300 mb-1">Penjelasan Kenapa Pending</label>
+                        <input type="text" id="sd-pending-reason" value="${existingDetails.pendingReason || ''}" placeholder="Jelaskan alasan konten ini di-pending..." class="w-full bg-zinc-900 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                `;
+            } else if (status === 'Delayed') {
+                html = `
+                    <div class="pt-1">
+                        <label class="block text-xs text-orange-300 mb-1">Penjelasan Kenapa Delayed</label>
+                        <input type="text" id="sd-delayed-reason" value="${existingDetails.delayedReason || ''}" placeholder="Jelaskan penyebab keterlambatan (delayed)..." class="w-full bg-zinc-900 border border-orange-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                `;
+            } else {
+                // Editing
+                html = `
+                    <p class="text-xs text-zinc-400 italic">Status dalam tahap Editing. Pastikan aset dari produksi sudah lengkap.</p>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // --- DYNAMIC PART 2 METRICS RENDERER ---
+        function renderPart2Metrics(existingMetrics = {}) {
+            const platform = document.getElementById('f-metrics-platform').value.toLowerCase();
+            const container = document.getElementById('part2-metrics-container');
+
+            if (platform === 'instagram') {
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-pink-400">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                            <span>Metrik Performa Instagram</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Views</label>
+                                <input type="number" id="m-views" min="0" value="${existingMetrics.views || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Reach</label>
+                                <input type="number" id="m-reach" min="0" value="${existingMetrics.reach || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Like</label>
+                                <input type="number" id="m-like" min="0" value="${existingMetrics.like || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Comment</label>
+                                <input type="number" id="m-comment" min="0" value="${existingMetrics.comment || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Repost</label>
+                                <input type="number" id="m-repost" min="0" value="${existingMetrics.repost || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Share</label>
+                                <input type="number" id="m-share" min="0" value="${existingMetrics.share || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Save</label>
+                                <input type="number" id="m-save" min="0" value="${existingMetrics.save || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-zinc-800/80">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Followers Activity (%)</label>
+                                <input type="number" step="0.1" id="m-followers-activity" value="${existingMetrics.followersActivity || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Non-Follower (%)</label>
+                                <input type="number" step="0.1" id="m-non-follower" value="${existingMetrics.nonFollower || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Gender Man (%)</label>
+                                <input type="number" step="0.1" id="m-gender-man" value="${existingMetrics.genderMan || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Gender Women (%)</label>
+                                <input type="number" step="0.1" id="m-gender-women" value="${existingMetrics.genderWomen || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
+                                <input type="number" step="0.1" id="m-hook-rate" value="${existingMetrics.hookRate || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Average Watch Time</label>
+                                <input type="text" id="m-avg-watch" value="${existingMetrics.avgWatchTime || '00:00'}" placeholder="00:18" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (platform === 'tiktok') {
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-cyan-400">
+                            <i data-lucide="music-2" class="w-4 h-4"></i>
+                            <span>Metrik Performa TikTok</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Views</label>
+                                <input type="number" id="m-views" min="0" value="${existingMetrics.views || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Like</label>
+                                <input type="number" id="m-like" min="0" value="${existingMetrics.like || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Comment</label>
+                                <input type="number" id="m-comment" min="0" value="${existingMetrics.comment || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Share</label>
+                                <input type="number" id="m-share" min="0" value="${existingMetrics.share || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Save</label>
+                                <input type="number" id="m-save" min="0" value="${existingMetrics.save || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-zinc-800/80">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">New Viewers (%)</label>
+                                <input type="number" step="0.1" id="m-new-viewers" value="${existingMetrics.newViewers || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Returning Viewers (%)</label>
+                                <input type="number" step="0.1" id="m-returning-viewers" value="${existingMetrics.returningViewers || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Followers (%)</label>
+                                <input type="number" step="0.1" id="m-followers" value="${existingMetrics.followers || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Non-Followers (%)</label>
+                                <input type="number" step="0.1" id="m-non-followers" value="${existingMetrics.nonFollowers || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
+                                <input type="number" step="0.1" id="m-hook-rate" value="${existingMetrics.hookRate || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Average Watch Time</label>
+                                <input type="text" id="m-avg-watch" value="${existingMetrics.avgWatchTime || '00:00'}" placeholder="00:15" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Custom Platform Universal Metrics
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-indigo-400">
+                            <i data-lucide="globe" class="w-4 h-4"></i>
+                            <span>Metrik Performa (${document.getElementById('f-metrics-platform').value})</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Views</label>
+                                <input type="number" id="m-views" min="0" value="${existingMetrics.views || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Like</label>
+                                <input type="number" id="m-like" min="0" value="${existingMetrics.like || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Comment</label>
+                                <input type="number" id="m-comment" min="0" value="${existingMetrics.comment || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Repost</label>
+                                <input type="number" id="m-repost" min="0" value="${existingMetrics.repost || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Share</label>
+                                <input type="number" id="m-share" min="0" value="${existingMetrics.share || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Save</label>
+                                <input type="number" id="m-save" min="0" value="${existingMetrics.save || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
+                                <input type="number" step="0.1" id="m-hook-rate" value="${existingMetrics.hookRate || 0}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Avg Watch Time</label>
+                                <input type="text" id="m-avg-watch" value="${existingMetrics.avgWatchTime || '00:00'}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // --- FORM SUBMISSION HANDLER ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('edit-entry-id').value;
+            const date = document.getElementById('f-date').value;
+
+            // Brand
+            let brand = document.getElementById('f-brand-select').value;
+            if (brand === 'CUSTOM') {
+                brand = document.getElementById('f-brand-custom').value.trim();
+                if (brand && !state.brands.includes(brand)) state.brands.push(brand);
+            }
+
+            // Project
+            let project = document.getElementById('f-project-custom').value.trim() || document.getElementById('f-project-select').value;
+            if (project && !state.projects.includes(project)) state.projects.push(project);
+
+            // Save 9 Project Goals
+            state.projectGoals[project] = {
+                feed: Number(document.getElementById('f-goal-feed').value) || 0,
+                story: Number(document.getElementById('f-goal-story').value) || 0,
+                desc: document.getElementById('f-goal-desc').value.trim(),
+                views: Number(document.getElementById('f-goal-views').value) || 0,
+                like: Number(document.getElementById('f-goal-like').value) || 0,
+                comment: Number(document.getElementById('f-goal-comment').value) || 0,
+                repost: Number(document.getElementById('f-goal-repost').value) || 0,
+                share: Number(document.getElementById('f-goal-share').value) || 0,
+                save: Number(document.getElementById('f-goal-save').value) || 0
+            };
+
+            // Platform
+            let platform = document.getElementById('f-platform-custom').value.trim() || document.getElementById('f-platform-select').value;
+            if (platform && !state.platforms.some(p => p.toLowerCase() === platform.toLowerCase())) {
+                state.platforms.push(platform);
+            }
+
+            // Status & Dynamic Status Details
+            const status = document.getElementById('f-status').value;
+            const statusDetails = {};
+            if (status === 'Planning') {
+                statusDetails.planResult = document.getElementById('sd-plan-result')?.value || '';
+                statusDetails.startTime = document.getElementById('sd-start-time')?.value || '';
+                statusDetails.endTime = document.getElementById('sd-end-time')?.value || '';
+            } else if (status === 'Produksi') {
+                statusDetails.shootDays = Number(document.getElementById('sd-shoot-days')?.value) || 1;
+                statusDetails.driveLink = document.getElementById('sd-drive-link')?.value || '';
+            } else if (status === 'Revisi') {
+                statusDetails.revisionNotes = document.getElementById('sd-revision-notes')?.value || '';
+            } else if (status === 'Final') {
+                statusDetails.postTime = document.getElementById('sd-post-time')?.value || '';
+            } else if (status === 'Pending') {
+                statusDetails.pendingReason = document.getElementById('sd-pending-reason')?.value || '';
+            } else if (status === 'Delayed') {
+                statusDetails.delayedReason = document.getElementById('sd-delayed-reason')?.value || '';
+            }
+
+            // Part 2 Metrics
+            const metricsPlatform = document.getElementById('f-metrics-platform').value;
+            const mPlatLower = metricsPlatform.toLowerCase();
+            let metrics = {
+                views: Number(document.getElementById('m-views')?.value) || 0,
+                like: Number(document.getElementById('m-like')?.value) || 0,
+                comment: Number(document.getElementById('m-comment')?.value) || 0,
+                share: Number(document.getElementById('m-share')?.value) || 0,
+                save: Number(document.getElementById('m-save')?.value) || 0,
+                hookRate: Number(document.getElementById('m-hook-rate')?.value) || 0,
+                avgWatchTime: document.getElementById('m-avg-watch')?.value || '00:00'
+            };
+
+            if (mPlatLower === 'instagram') {
+                metrics.reach = Number(document.getElementById('m-reach')?.value) || 0;
+                metrics.repost = Number(document.getElementById('m-repost')?.value) || 0;
+                metrics.followersActivity = Number(document.getElementById('m-followers-activity')?.value) || 0;
+                metrics.nonFollower = Number(document.getElementById('m-non-follower')?.value) || 0;
+                metrics.genderMan = Number(document.getElementById('m-gender-man')?.value) || 0;
+                metrics.genderWomen = Number(document.getElementById('m-gender-women')?.value) || 0;
+            } else if (mPlatLower === 'tiktok') {
+                metrics.repost = 0;
+                metrics.newViewers = Number(document.getElementById('m-new-viewers')?.value) || 0;
+                metrics.returningViewers = Number(document.getElementById('m-returning-viewers')?.value) || 0;
+                metrics.followers = Number(document.getElementById('m-followers')?.value) || 0;
+                metrics.nonFollowers = Number(document.getElementById('m-non-followers')?.value) || 0;
+            } else {
+                metrics.repost = Number(document.getElementById('m-repost')?.value) || 0;
+            }
+
+            const entryObj = {
+                id: editId || 'cnt-' + Date.now(),
+                date,
+                brand,
+                project,
+                title: document.getElementById('f-title').value.trim(),
+                pilar: document.getElementById('f-pilar').value.trim(),
+                funnel: document.getElementById('f-funnel').value,
+                status,
+                statusDetails,
+                duration: document.getElementById('f-duration').value.trim(),
+                platform,
+                format: document.getElementById('f-format').value.trim(),
+                categoryBcs: document.getElementById('f-category-bcs').value.trim(),
+                objective: document.getElementById('f-objective').value.trim(),
+                hook: document.getElementById('f-hook').value.trim(),
+                metricsPlatform,
+                metrics
+            };
+
+            if (editId) {
+                const idx = state.entries.findIndex(e => e.id === editId);
+                if (idx !== -1) state.entries[idx] = entryObj;
+                showToast('Data laporan berhasil diperbarui!');
+            } else {
+                state.entries.unshift(entryObj);
+                showToast('Laporan harian baru berhasil disimpan!');
+            }
+
+            closeInputModal();
+            renderAllViews();
+        }
+
+        function deleteEntry(id) {
+            state.entries = state.entries.filter(e => e.id !== id);
+            renderAllViews();
+            showToast('Data konten telah dihapus.');
+        }
+
+        // --- HELPER FORMATTING ---
+        function formatNum(n) {
+            return new Intl.NumberFormat('id-ID').format(n || 0);
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Planning': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+                'Produksi': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                'Editing': 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+                'Revisi': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                'Final': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                'Pending': 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
+                'Delayed': 'bg-orange-500/15 text-orange-400 border-orange-500/30'
+            };
+            const cls = map[status] || 'bg-zinc-800 text-zinc-300 border-zinc-700';
+            return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${cls}">${status}</span>`;
+        }
+
+        function getWaktuDisplay(item) {
+            if (item.status === 'Final' && item.statusDetails?.postTime) {
+                return `<span class="text-emerald-400 font-medium">Post: ${item.statusDetails.postTime}</span>`;
+            }
+            if (item.status === 'Planning' && (item.statusDetails?.startTime || item.statusDetails?.endTime)) {
+                return `<span class="text-blue-400 font-medium">Plan: ${item.statusDetails.startTime || '--:--'} - ${item.statusDetails.endTime || '--:--'}</span>`;
+            }
+            if (item.status === 'Produksi' && item.statusDetails?.shootDays) {
+                return `<span class="text-amber-400 font-medium">${item.statusDetails.shootDays} Hari Syuting</span>`;
+            }
+            return `<span class="text-zinc-500">-</span>`;
+        }
+
+        // =========================================================================
+        // RENDER TAB 1: DATABASE KONTEN & PERFORMA
+        // =========================================================================
+        function renderDatabaseTable() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const brandFilter = document.getElementById('filter-brand').value;
+            const platformFilter = document.getElementById('filter-platform').value;
+            const statusFilter = document.getElementById('filter-status').value;
+            const sortOrder = document.getElementById('sort-date').value;
+
+            let filtered = state.entries.filter(item => {
+                const matchSearch = item.title.toLowerCase().includes(search) ||
+                    item.project.toLowerCase().includes(search) ||
+                    (item.hook && item.hook.toLowerCase().includes(search));
+                const matchBrand = brandFilter === 'ALL' || item.brand === brandFilter;
+                const matchPlatform = platformFilter === 'ALL' || item.platform.toLowerCase() === platformFilter.toLowerCase();
+                const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+                return matchSearch && matchBrand && matchPlatform && matchStatus;
+            });
+
+            // Sort by Date (Terbaru / Terlama)
+            filtered.sort((a, b) => {
+                const da = new Date(a.date);
+                const db = new Date(b.date);
+                return sortOrder === 'newest' ? db - da : da - db;
+            });
+
+            // Render KPI Summary Cards
+            const totalViews = filtered.reduce((sum, i) => sum + (i.metrics?.views || 0), 0);
+            const totalEng = filtered.reduce((sum, i) => sum + (i.metrics?.like || 0) + (i.metrics?.comment || 0) + (i.metrics?.repost || 0) + (i.metrics?.share || 0) + (i.metrics?.save || 0), 0);
+            const finalCount = filtered.filter(i => i.status === 'Final').length;
+            const avgHook = filtered.filter(i => i.metrics?.hookRate > 0);
+            const meanHook = avgHook.length ? (avgHook.reduce((s, i) => s + i.metrics.hookRate, 0) / avgHook.length).toFixed(1) : '0.0';
+
+            document.getElementById('db-kpi-cards').innerHTML = `
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Total Konten Terdata</div>
+                    <div class="text-2xl font-bold text-white mt-1">${filtered.length} <span class="text-xs font-normal text-emerald-400">(${finalCount} Final)</span></div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Akumulasi Views</div>
+                    <div class="text-2xl font-bold text-indigo-400 mt-1">${formatNum(totalViews)}</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Total Engagement</div>
+                    <div class="text-2xl font-bold text-emerald-400 mt-1">${formatNum(totalEng)}</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-xs text-zinc-400">Rata-Rata 3s Hook Rate</div>
+                    <div class="text-2xl font-bold text-amber-400 mt-1">${meanHook}%</div>
+                </div>
+            `;
+
+            const tbody = document.getElementById('database-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-zinc-500">Belum ada data konten yang sesuai dengan filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const m = item.metrics || {};
+                const platBadgeColor = item.platform.toLowerCase() === 'instagram'
+                    ? 'bg-pink-500/15 text-pink-400 border-pink-500/30'
+                    : item.platform.toLowerCase() === 'tiktok'
+                    ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
+                    : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30';
+
+                return `
+                    <tr class="hover:bg-zinc-800/40 transition-colors">
+                        <td class="py-3.5 px-4 whitespace-nowrap font-medium text-zinc-200">${item.date}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs">${getWaktuDisplay(item)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="flex flex-col gap-1">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border w-fit ${platBadgeColor}">${item.platform}</span>
+                                <span class="text-xs text-zinc-400">${item.format || '-'}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-semibold text-white">${item.brand}</div>
+                            <div class="text-xs text-zinc-400 max-w-[160px] truncate" title="${item.project}">${item.project}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-medium text-zinc-100 line-clamp-2" title="${item.title}">${item.title}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadge(item.status)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="text-xs text-zinc-200">${item.pilar || '-'}</div>
+                            <div class="text-[11px] text-zinc-500">${item.funnel || '-'}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="text-xs text-indigo-300">${item.categoryBcs || '-'} • <span class="text-zinc-300">${item.objective || '-'}</span></div>
+                            <div class="text-[11px] text-zinc-400">Hook: ${item.hook || '-'}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-xs text-zinc-300">${item.duration || '-'}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                            <div class="font-bold text-white">${formatNum(m.views)}</div>
+                            ${m.reach ? `<div class="text-[11px] text-zinc-400">Reach: ${formatNum(m.reach)}</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right text-xs">
+                            <div class="text-zinc-200">L:${formatNum(m.like)} • C:${formatNum(m.comment)}</div>
+                            <div class="text-zinc-400">R:${formatNum(m.repost || 0)} • Sh:${formatNum(m.share)} • Sv:${formatNum(m.save)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-right text-xs">
+                            <div class="font-semibold text-amber-400">${m.hookRate || 0}% Hook</div>
+                            <div class="text-zinc-400">Avg: ${m.avgWatchTime || '00:00'}</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="viewDetail('${item.id}')" title="Lihat Detail Lengkap" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="openInputModal('${item.id}')" title="Edit Data" class="p-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 transition-colors cursor-pointer">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteEntry('${item.id}')" title="Hapus" class="p-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 transition-colors cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- VIEW DETAIL MODAL ---
+        function viewDetail(id) {
+            const item = state.entries.find(e => e.id === id);
+            if (!item) return;
+            const m = item.metrics || {};
+            const sd = item.statusDetails || {};
+
+            let statusExtraHtml = '';
+            if (item.status === 'Planning') statusExtraHtml = `<p><span class="text-zinc-400">Hasil Plan:</span> ${sd.planResult || '-'} (${sd.startTime || '-'} s/d ${sd.endTime || '-'})</p>`;
+            if (item.status === 'Produksi') statusExtraHtml = `<p><span class="text-zinc-400">Durasi Syuting:</span> ${sd.shootDays || 1} Hari | <a href="${sd.driveLink || '#'}" target="_blank" class="text-indigo-400 underline">Link Drive Dokumentasi</a></p>`;
+            if (item.status === 'Revisi') statusExtraHtml = `<p class="text-rose-300"><span class="text-zinc-400">Catatan Revisi:</span> ${sd.revisionNotes || '-'}</p>`;
+            if (item.status === 'Final') statusExtraHtml = `<p class="text-emerald-300"><span class="text-zinc-400">Waktu Posting:</span> ${sd.postTime || '-'}</p>`;
+            if (item.status === 'Pending') statusExtraHtml = `<p class="text-amber-300"><span class="text-zinc-400">Alasan Pending:</span> ${sd.pendingReason || '-'}</p>`;
+            if (item.status === 'Delayed') statusExtraHtml = `<p class="text-orange-300"><span class="text-zinc-400">Alasan Delayed:</span> ${sd.delayedReason || '-'}</p>`;
+
+            let platformSpecificHtml = '';
+            if ((item.metricsPlatform || item.platform).toLowerCase() === 'instagram') {
+                platformSpecificHtml = `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-800 text-xs">
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Reach</span><strong class="text-white">${formatNum(m.reach)}</strong></div>
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Followers vs Non</span><strong class="text-white">${m.followersActivity || 0}% / ${m.nonFollower || 0}%</strong></div>
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Gender (M / W)</span><strong class="text-white">${m.genderMan || 0}% / ${m.genderWomen || 0}%</strong></div>
+                    </div>
+                `;
+            } else if ((item.metricsPlatform || item.platform).toLowerCase() === 'tiktok') {
+                platformSpecificHtml = `
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800 text-xs">
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">New vs Returning Viewers</span><strong class="text-white">${m.newViewers || 0}% / ${m.returningViewers || 0}%</strong></div>
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Followers vs Non-Followers</span><strong class="text-white">${m.followers || 0}% / ${m.nonFollowers || 0}%</strong></div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300">${item.brand} • ${item.project}</span>
+                        ${getStatusBadge(item.status)}
+                    </div>
+                    <h4 class="text-lg font-bold text-white">${item.title}</h4>
+                    <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 space-y-1.5 text-xs">
+                        <p><span class="text-zinc-400">Tanggal Tayang/Plan:</span> <strong class="text-white">${item.date}</strong> | <span class="text-zinc-400">Platform & Format:</span> <strong class="text-white">${item.platform} (${item.format})</strong></p>
+                        <p><span class="text-zinc-400">Pilar & Funnel:</span> ${item.pilar} • ${item.funnel} | <span class="text-zinc-400">Category (BCS):</span> ${item.categoryBcs}</p>
+                        <p><span class="text-zinc-400">Objective:</span> ${item.objective} | <span class="text-zinc-400">Jenis Hook:</span> ${item.hook} | <span class="text-zinc-400">Durasi:</span> ${item.duration}</p>
+                        ${statusExtraHtml}
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Metrik Performa (${item.metricsPlatform || item.platform})</h5>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Views</span><strong class="text-white">${formatNum(m.views)}</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Like</span><strong class="text-white">${formatNum(m.like)}</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Comment</span><strong class="text-white">${formatNum(m.comment)}</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Repost</span><strong class="text-white">${formatNum(m.repost || 0)}</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Share</span><strong class="text-white">${formatNum(m.share)}</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Save</span><strong class="text-white">${formatNum(m.save)}</strong></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">3s Hook Rate</span><strong class="text-amber-400">${m.hookRate || 0}%</strong></div>
+                            <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Average Watch Time</span><strong class="text-indigo-300">${m.avgWatchTime || '00:00'}</strong></div>
+                        </div>
+                        ${platformSpecificHtml}
+                    </div>
+                </div>
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // RENDER TAB 2: PRODUKSI & REVISI (SOP)
+        // =========================================================================
+        function renderSOPView() {
+            loadProjectGoalEditor();
+
+            // Content Production Target vs Realisasi
+            const totalPlanned = state.entries.length;
+            const statusCounts = {
+                'Final': 0, 'Editing': 0, 'Produksi': 0, 'Planning': 0, 'Revisi': 0, 'Pending': 0, 'Delayed': 0
+            };
+            state.entries.forEach(e => {
+                if (statusCounts[e.status] !== undefined) statusCounts[e.status]++;
+            });
+
+            const completionPct = totalPlanned ? Math.round((statusCounts['Final'] / totalPlanned) * 100) : 0;
+            document.getElementById('prod-completion-badge').textContent = `${completionPct}% Final (${statusCounts['Final']}/${totalPlanned})`;
+
+            const statusColors = {
+                'Final': 'bg-emerald-500',
+                'Editing': 'bg-purple-500',
+                'Produksi': 'bg-amber-500',
+                'Planning': 'bg-blue-500',
+                'Revisi': 'bg-rose-500',
+                'Pending': 'bg-yellow-500',
+                'Delayed': 'bg-orange-500'
+            };
+
+            document.getElementById('sop-production-breakdown').innerHTML = Object.keys(statusCounts).map(st => {
+                const count = statusCounts[st];
+                const pct = totalPlanned ? Math.round((count / totalPlanned) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-zinc-300 font-medium">${st}</span>
+                            <span class="text-zinc-400">${count} Konten (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="${statusColors[st]} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Production Progress & Durasi Produksi Logs
+            document.getElementById('sop-production-logs').innerHTML = state.entries.map(item => {
+                const sd = item.statusDetails || {};
+                let extraInfo = `<span class="text-zinc-400">Durasi Video: ${item.duration || '-'}</span>`;
+                if (item.status === 'Produksi') {
+                    extraInfo = `<span class="text-amber-300 font-medium">${sd.shootDays || 1} Hari Syuting</span>` +
+                        (sd.driveLink ? ` • <a href="${sd.driveLink}" target="_blank" class="text-indigo-400 hover:underline">Buka Drive</a>` : '');
+                } else if (item.status === 'Planning') {
+                    extraInfo = `<span class="text-blue-300">Plan: ${sd.startTime || '-'} s/d ${sd.endTime || '-'}</span>`;
+                } else if (item.status === 'Final') {
+                    extraInfo = `<span class="text-emerald-300">Tayang: ${sd.postTime || '-'} • Durasi: ${item.duration || '-'}</span>`;
+                }
+
+                return `
+                    <div class="bg-zinc-950/70 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-semibold text-indigo-400">${item.brand}</span>
+                                <span class="text-[11px] text-zinc-500">• ${item.date}</span>
+                            </div>
+                            <div class="text-sm font-medium text-zinc-100 truncate">${item.title}</div>
+                            <div class="text-xs mt-1">${extraInfo}</div>
+                        </div>
+                        <div class="shrink-0">${getStatusBadge(item.status)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Revision, Pending & Delayed Records
+            const issueEntries = state.entries.filter(e => ['Revisi', 'Pending', 'Delayed'].includes(e.status));
+            document.getElementById('revision-summary-badges').innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold">Revisi: ${statusCounts['Revisi']}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-yellow-500/15 text-yellow-400 text-xs font-semibold">Pending: ${statusCounts['Pending']}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-semibold">Delayed: ${statusCounts['Delayed']}</span>
+            `;
+
+            const revTbody = document.getElementById('sop-revision-tbody');
+            if (issueEntries.length === 0) {
+                revTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-zinc-500 text-xs">Tidak ada video yang mengalami Revisi, Pending, atau Delayed. Kerja bagus!</td></tr>`;
+            } else {
+                revTbody.innerHTML = issueEntries.map(item => {
+                    const sd = item.statusDetails || {};
+                    const reason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || 'Belum ada keterangan detail.';
+                    return `
+                        <tr class="hover:bg-zinc-800/40">
+                            <td class="py-3 px-4 whitespace-nowrap text-xs text-zinc-300">${item.date}</td>
+                            <td class="py-3 px-4 whitespace-nowrap text-xs"><strong class="text-white">${item.brand}</strong><br><span class="text-zinc-400">${item.project}</span></td>
+                            <td class="py-3 px-4 font-medium text-zinc-200">${item.title}</td>
+                            <td class="py-3 px-4 whitespace-nowrap">${getStatusBadge(item.status)}</td>
+                            <td class="py-3 px-4 text-xs text-rose-200">${reason}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function loadProjectGoalEditor() {
+            const proj = document.getElementById('sop-project-select').value;
+            if (!proj) return;
+
+            const goals = state.projectGoals[proj] || {
+                feed: 0, story: 0, desc: '', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0
+            };
+
+            document.getElementById('sop-target-feed').value = goals.feed || 0;
+            document.getElementById('sop-target-story').value = goals.story || 0;
+            document.getElementById('sop-goal-desc').value = goals.desc || '';
+            document.getElementById('sop-target-views').value = goals.views || 0;
+            document.getElementById('sop-target-like').value = goals.like || 0;
+            document.getElementById('sop-target-comment').value = goals.comment || 0;
+            document.getElementById('sop-target-repost').value = goals.repost || 0;
+            document.getElementById('sop-target-share').value = goals.share || 0;
+            document.getElementById('sop-target-save').value = goals.save || 0;
+
+            // Calculate Realization for Selected Project
+            const projEntries = state.entries.filter(e => e.project === proj);
+            const storyCount = projEntries.filter(e => (e.format || '').toLowerCase().includes('story') || (e.format || '').toLowerCase().includes('stories')).length;
+            const feedCount = projEntries.length - storyCount;
+
+            const real = {
+                feed: feedCount,
+                story: storyCount,
+                views: projEntries.reduce((s, e) => s + (e.metrics?.views || 0), 0),
+                like: projEntries.reduce((s, e) => s + (e.metrics?.like || 0), 0),
+                comment: projEntries.reduce((s, e) => s + (e.metrics?.comment || 0), 0),
+                repost: projEntries.reduce((s, e) => s + (e.metrics?.repost || 0), 0),
+                share: projEntries.reduce((s, e) => s + (e.metrics?.share || 0), 0),
+                save: projEntries.reduce((s, e) => s + (e.metrics?.save || 0), 0),
+            };
+
+            const metricsConfig = [
+                { label: 'Target Feed (Konten)', target: goals.feed, actual: real.feed, color: 'bg-blue-500' },
+                { label: 'Target Story (Konten)', target: goals.story, actual: real.story, color: 'bg-teal-500' },
+                { label: 'Views', target: goals.views, actual: real.views, color: 'bg-indigo-500' },
+                { label: 'Like', target: goals.like, actual: real.like, color: 'bg-pink-500' },
+                { label: 'Comment', target: goals.comment, actual: real.comment, color: 'bg-cyan-500' },
+                { label: 'Repost', target: goals.repost, actual: real.repost, color: 'bg-purple-500' },
+                { label: 'Share', target: goals.share, actual: real.share, color: 'bg-amber-500' },
+                { label: 'Save', target: goals.save, actual: real.save, color: 'bg-emerald-500' },
+            ];
+
+            document.getElementById('sop-target-realization-grid').innerHTML = metricsConfig.map(m => {
+                const pct = m.target > 0 ? Math.min(100, Math.round((m.actual / m.target) * 100)) : (m.actual > 0 ? 100 : 0);
+                const rawPct = m.target > 0 ? ((m.actual / m.target) * 100).toFixed(1) : '0.0';
+                return `
+                    <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-zinc-300">${m.label}</span>
+                            <span class="text-xs font-bold ${pct >= 100 ? 'text-emerald-400' : 'text-indigo-400'}">${rawPct}%</span>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-lg font-bold text-white">${formatNum(m.actual)}</span>
+                            <span class="text-xs text-zinc-500">/ ${formatNum(m.target)}</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="${m.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveProjectGoals() {
+            const proj = document.getElementById('sop-project-select').value;
+            if (!proj) return;
+
+            state.projectGoals[proj] = {
+                feed: Number(document.getElementById('sop-target-feed').value) || 0,
+                story: Number(document.getElementById('sop-target-story').value) || 0,
+                desc: document.getElementById('sop-goal-desc').value.trim(),
+                views: Number(document.getElementById('sop-target-views').value) || 0,
+                like: Number(document.getElementById('sop-target-like').value) || 0,
+                comment: Number(document.getElementById('sop-target-comment').value) || 0,
+                repost: Number(document.getElementById('sop-target-repost').value) || 0,
+                share: Number(document.getElementById('sop-target-share').value) || 0,
+                save: Number(document.getElementById('sop-target-save').value) || 0
+            };
+
+            loadProjectGoalEditor();
+            renderEvaluationView();
+            showToast(`Target proyek "${proj}" berhasil diperbarui!`);
+        }
+
+        // =========================================================================
+        // RENDER TAB 3: ANALYTICS, BEST & LOW CONTENT
+        // =========================================================================
+        function renderAnalyticsView() {
+            const published = state.entries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+
+            // Overview Cards by Platform
+            const igItems = state.entries.filter(e => e.platform.toLowerCase() === 'instagram');
+            const ttItems = state.entries.filter(e => e.platform.toLowerCase() === 'tiktok');
+
+            const igViews = igItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const ttViews = ttItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalAllViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+
+            document.getElementById('analytics-overview-cards').innerHTML = `
+                <div class="glass-card rounded-2xl p-5 border-l-4 border-l-pink-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-pink-400 uppercase">Instagram Performance</span>
+                        <span class="text-xs text-zinc-400">${igItems.length} Konten</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mt-2">${formatNum(igViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 border-l-4 border-l-cyan-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-cyan-400 uppercase">TikTok Performance</span>
+                        <span class="text-xs text-zinc-400">${ttItems.length} Konten</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mt-2">${formatNum(ttViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 border-l-4 border-l-indigo-500">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-indigo-400 uppercase">Total Cross-Platform Views</span>
+                        <span class="text-xs text-zinc-400">${state.entries.length} Total Konten</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mt-2">${formatNum(totalAllViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                </div>
+            `;
+
+            // Sort Published Content by Score (Views + Engagement * 10)
+            const scored = [...published].map(item => {
+                const m = item.metrics || {};
+                const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
+                const er = m.views > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
+                return { ...item, totalEng: eng, er, score: (m.views || 0) + (eng * 10) };
+            });
+
+            const bestList = [...scored].sort((a, b) => b.score - a.score).slice(0, 5);
+            const lowList = [...scored].sort((a, b) => a.score - b.score).slice(0, 5);
+
+            document.getElementById('best-content-list').innerHTML = bestList.length ? bestList.map((item, idx) => `
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">#${idx + 1}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format})</div>
+                            <div class="text-sm font-semibold text-white truncate">${item.title}</div>
+                            <div class="text-[11px] text-emerald-400 mt-0.5">ER: ${item.er}% • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm font-bold text-white">${formatNum(item.metrics?.views)}</div>
+                        <div class="text-[11px] text-zinc-400">Views</div>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-xs text-zinc-500">Belum ada konten tayang dengan metrik views.</p>';
+
+            document.getElementById('low-content-list').innerHTML = lowList.length ? lowList.map((item, idx) => `
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format})</div>
+                            <div class="text-sm font-semibold text-white truncate">${item.title}</div>
+                            <div class="text-[11px] text-rose-400 mt-0.5">ER: ${item.er}% • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm font-bold text-white">${formatNum(item.metrics?.views)}</div>
+                        <div class="text-[11px] text-zinc-400">Views</div>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-xs text-zinc-500">Belum ada data konten untuk dievaluasi.</p>';
+
+            // Group by Content Pilar
+            const pilarMap = {};
+            state.entries.forEach(e => {
+                const p = e.pilar || 'Tanpa Pilar';
+                if (!pilarMap[p]) pilarMap[p] = { count: 0, views: 0 };
+                pilarMap[p].count++;
+                pilarMap[p].views += (e.metrics?.views || 0);
+            });
+
+            const maxPilarViews = Math.max(...Object.values(pilarMap).map(v => v.views), 1);
+            document.getElementById('pilar-analytics-list').innerHTML = Object.entries(pilarMap).map(([pilar, data]) => {
+                const pct = Math.round((data.views / maxPilarViews) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-zinc-200">${pilar} <span class="text-zinc-500">(${data.count} konten)</span></span>
+                            <span class="font-semibold text-indigo-400">${formatNum(data.views)} Views</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Group by Hook Type
+            const hookMap = {};
+            state.entries.forEach(e => {
+                const h = e.hook || 'Tanpa Kategori Hook';
+                if (!hookMap[h]) hookMap[h] = { count: 0, totalHookRate: 0, ratedCount: 0 };
+                hookMap[h].count++;
+                if ((e.metrics?.hookRate || 0) > 0) {
+                    hookMap[h].totalHookRate += e.metrics.hookRate;
+                    hookMap[h].ratedCount++;
+                }
+            });
+
+            document.getElementById('hook-analytics-list').innerHTML = Object.entries(hookMap).map(([hook, data]) => {
+                const avg = data.ratedCount ? (data.totalHookRate / data.ratedCount).toFixed(1) : '0.0';
+                const pct = Math.min(100, Math.round(Number(avg)));
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-medium text-zinc-200">${hook} <span class="text-zinc-500">(${data.count}x dipakai)</span></span>
+                            <span class="font-semibold text-amber-400">Avg Hook Rate: ${avg}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                            <div class="bg-amber-500 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // RENDER TAB 4: CREATIVE EVALUATION & LAPORAN KE MANAJER
+        // =========================================================================
+        function renderEvaluationView() {
+            const total = state.entries.length;
+            const finalItems = state.entries.filter(e => e.status === 'Final');
+            const revItems = state.entries.filter(e => e.status === 'Revisi');
+            const pendingDelayed = state.entries.filter(e => ['Pending', 'Delayed'].includes(e.status));
+
+            const totalViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalEng = state.entries.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const overallER = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
+
+            const sortedByViews = [...finalItems].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0));
+            const topContent = sortedByViews[0];
+            const lowContent = sortedByViews[sortedByViews.length - 1];
+
+            document.getElementById('auto-evaluation-blocks').innerHTML = `
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Database Konten & Performa</h4>
+                    <p class="text-xs text-zinc-300 leading-relaxed">
+                        Dari total <strong>${total} konten</strong> yang tercatat, sebanyak <strong>${finalItems.length} konten (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong> telah berstatus Final/Tayang dengan akumulasi <strong>${formatNum(totalViews)} Views</strong> dan total interaksi <strong>${formatNum(totalEng)} Engagement</strong> (Overall Engagement Rate: <strong class="text-emerald-400">${overallER}%</strong>).
+                    </p>
+                </div>
+
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Evaluasi Produksi & Revisi (SOP)</h4>
+                    <p class="text-xs text-zinc-300 leading-relaxed">
+                        Terdapat <strong>${revItems.length} konten</strong> dalam status Revisi dan <strong>${pendingDelayed.length} konten</strong> mengalami Pending/Delayed. 
+                        ${revItems.length > 0 ? `Fokus perbaikan revisi: <em>"${revItems[0].statusDetails?.revisionNotes || 'Perlu pengecekan detail brief'}"</em>.` : 'Alur produksi berjalan sesuai jadwal SOP tanpa hambatan revisi.'}
+                    </p>
+                </div>
+
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Insight Best & Low Content</h4>
+                    <p class="text-xs text-zinc-300 leading-relaxed">
+                        ${topContent ? `<strong>Best Content:</strong> "${topContent.title}" (${topContent.platform} - ${topContent.brand}) berhasil meraih <strong>${formatNum(topContent.metrics?.views)} Views</strong> dengan 3s Hook Rate <strong>${topContent.metrics?.hookRate || 0}%</strong>.` : 'Belum ada konten tayang.'}
+                        ${lowContent && lowContent.id !== topContent?.id ? `<br><strong>Perlu Optimasi:</strong> "${lowContent.title}" (${formatNum(lowContent.metrics?.views)} Views) — disarankan evaluasi ulang pada 3 detik pertama (Hook) dan jam posting.` : ''}
+                    </p>
+                </div>
+            `;
+
+            generateManagerReport();
+        }
+
+        function generateManagerReport() {
+            const brandFilter = document.getElementById('report-filter-brand').value;
+            const customNote = document.getElementById('manager-custom-note').value.trim();
+            const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const items = brandFilter === 'ALL'
+                ? state.entries
+                : state.entries.filter(e => e.brand === brandFilter);
+
+            const totalViews = items.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalLike = items.reduce((s, e) => s + (e.metrics?.like || 0), 0);
+            const totalComment = items.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
+            const totalRepost = items.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
+            const totalShare = items.reduce((s, e) => s + (e.metrics?.share || 0), 0);
+            const totalSave = items.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+
+            const finalCount = items.filter(e => e.status === 'Final').length;
+            const prodCount = items.filter(e => ['Planning', 'Produksi', 'Editing'].includes(e.status)).length;
+            const issueItems = items.filter(e => ['Revisi', 'Pending', 'Delayed'].includes(e.status));
+
+            const bestItem = [...items].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0))[0];
+
+            let reportText = `*LAPORAN HARIAN CREATIVE & CONTENT PERFORMANCE*\n`;
+            reportText += `Tanggal: ${todayStr}\n`;
+            reportText += `Brand: ${brandFilter === 'ALL' ? 'Semua Brand (' + state.brands.join(', ') + ')' : brandFilter}\n`;
+            reportText += `====================================\n\n`;
+
+            reportText += `*1. RINGKASAN PRODUKSI (SOP)*\n`;
+            reportText += `• Total Konten Terdata: ${items.length} Konten\n`;
+            reportText += `• Final / Sudah Tayang: ${finalCount} Konten\n`;
+            reportText += `• On-Progress (Plan/Prod/Edit): ${prodCount} Konten\n`;
+            reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Konten\n\n`;
+
+            reportText += `*2. REKAP PERFORMA KONTEN*\n`;
+            reportText += `• Total Views: ${formatNum(totalViews)}\n`;
+            reportText += `• Like: ${formatNum(totalLike)} | Comment: ${formatNum(totalComment)}\n`;
+            reportText += `• Repost: ${formatNum(totalRepost)} | Share: ${formatNum(totalShare)} | Save: ${formatNum(totalSave)}\n`;
+            if (bestItem && (bestItem.metrics?.views || 0) > 0) {
+                reportText += `• Top Konten: "${bestItem.title}" (${bestItem.platform} - ${formatNum(bestItem.metrics.views)} Views, Hook Rate ${bestItem.metrics.hookRate}%)\n`;
+            }
+            reportText += `\n`;
+
+            reportText += `*3. UPDATE STATUS KONTEN TERBARU*\n`;
+            items.slice(0, 6).forEach((it, i) => {
+                reportText += `${i + 1}. [${it.status.toUpperCase()}] ${it.brand} - ${it.title} (${it.platform})\n`;
+            });
+            reportText += `\n`;
+
+            if (issueItems.length > 0) {
+                reportText += `*4. CATATAN REVISI & KENDALA*\n`;
+                issueItems.forEach(it => {
+                    const sd = it.statusDetails || {};
+                    const reason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || '-';
+                    reportText += `• [${it.status}] ${it.title}: ${reason}\n`;
+                });
+                reportText += `\n`;
+            }
+
+            if (customNote) {
+                reportText += `*5. EVALUASI & RENCANA BESOK*\n`;
+                reportText += `${customNote}\n`;
+            }
+
+            document.getElementById('manager-report-output').value = reportText;
+        }
+
+        function copyManagerReport() {
+            const textarea = document.getElementById('manager-report-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Laporan berhasil disalin! Siap paste ke WhatsApp/Manajer.');
+        }
+
+        // --- EXPORT TO PDF ---
+        function exportPDF() {
+            showToast('Menyiapkan dokumen PDF... Pilih "Save as PDF" pada jendela cetak.', 'info');
+            setTimeout(() => {
+                window.print();
+            }, 400);
+        }
+    </script>
+</body>
+</html>
