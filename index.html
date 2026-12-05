@@ -12,6 +12,9 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- PDF.js for reading PDF files -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- jsPDF & AutoTable for Direct Clean PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -887,18 +890,167 @@
     <!-- ========================================================================= -->
     <script>
         // --- INITIAL STATE & PERSISTENT LOCAL STORAGE ---
-        const STORAGE_KEY = 'creative_daily_hub_state_v1';
+        const STORAGE_KEY = 'creative_daily_hub_state_v2';
         const defaultState = {
             brands: ['Azuraya', 'Sadu'],
-            projects: [],
-            platforms: [],
-            pilars: [],
-            formats: [],
+            projects: ['Konten Request', 'Program 12k Spesial Mahasiwa'],
+            platforms: ['Instagram', 'Tiktok'],
+            pilars: ['infromative', 'Promo & Campaign'],
+            formats: ['reels', 'video tiktok'],
             categoriesBcs: [],
             objectives: [],
-            hooks: [],
-            projectGoals: {},
-            entries: []
+            hooks: [
+                'Setiap Orang Punya Cara Sendiri',
+                'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember'
+            ],
+            projectGoals: {
+                'Konten Request': {
+                    feed: 2, story: 0, desc: '', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0
+                },
+                'Program 12k Spesial Mahasiwa': {
+                    feed: 4, story: 0, desc: '', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0
+                }
+            },
+            entries: [
+                {
+                    id: 'cnt-20261204-1',
+                    date: '2026-12-04',
+                    brand: 'Sadu',
+                    project: 'Konten Request',
+                    title: 'SADU Sekat Ampera',
+                    pilar: 'infromative',
+                    funnel: 'TOFU (Awareness)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '50',
+                    platform: 'Instagram',
+                    format: 'reels',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Setiap Orang Punya Cara Sendiri',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 821, reach: 0, like: 12, comment: 1, repost: 1, share: 2, save: 1,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0,
+                        hookRate: 31, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-20261204-2',
+                    date: '2026-12-04',
+                    brand: 'Sadu',
+                    project: 'Program 12k Spesial Mahasiwa',
+                    title: 'H-1 Promo Desember SADU BURGER & COFFEE Spesial untuk Mahasiswa',
+                    pilar: 'Promo & Campaign',
+                    funnel: 'BOFU (Conversion)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '22',
+                    platform: 'Tiktok',
+                    format: 'video tiktok',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
+                    metricsPlatform: 'Tiktok',
+                    metrics: {
+                        views: 217, like: 3, comment: 0, repost: 0, share: 1, save: 0,
+                        newViewers: 0, returningViewers: 0, followers: 0, nonFollowers: 0,
+                        hookRate: 27, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-20261204-3',
+                    date: '2026-12-04',
+                    brand: 'Sadu',
+                    project: 'Program 12k Spesial Mahasiwa',
+                    title: 'H-1 Promo Desember SADU BURGER & COFFEE Spesial untuk Mahasiswa',
+                    pilar: 'Promo & Campaign',
+                    funnel: 'BOFU (Conversion)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '22',
+                    platform: 'Instagram',
+                    format: 'reels',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 1876, reach: 0, like: 26, comment: 7, repost: 2, share: 14, save: 1,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0,
+                        hookRate: 42, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-20261202-1',
+                    date: '2026-12-02',
+                    brand: 'Sadu',
+                    project: 'Konten Request',
+                    title: 'SADU Sekat Ampera',
+                    pilar: 'infromative',
+                    funnel: 'TOFU (Awareness)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '50',
+                    platform: 'Instagram',
+                    format: 'reels',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Setiap Orang Punya Cara Sendiri',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 645, reach: 0, like: 11, comment: 2, repost: 1, share: 2, save: 1,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0,
+                        hookRate: 31, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-20261202-2',
+                    date: '2026-12-02',
+                    brand: 'Sadu',
+                    project: 'Program 12k Spesial Mahasiwa',
+                    title: 'H-1 Promo Desember SADU BURGER & COFFEE Spesial untuk Mahasiswa',
+                    pilar: 'Promo & Campaign',
+                    funnel: 'BOFU (Conversion)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '22',
+                    platform: 'Tiktok',
+                    format: 'video tiktok',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
+                    metricsPlatform: 'Tiktok',
+                    metrics: {
+                        views: 237, like: 4, comment: 1, repost: 0, share: 1, save: 0,
+                        newViewers: 0, returningViewers: 0, followers: 0, nonFollowers: 0,
+                        hookRate: 30, avgWatchTime: '00:00'
+                    }
+                },
+                {
+                    id: 'cnt-20261202-3',
+                    date: '2026-12-02',
+                    brand: 'Sadu',
+                    project: 'Program 12k Spesial Mahasiwa',
+                    title: 'H-1 Promo Desember SADU BURGER & COFFEE Spesial untuk Mahasiswa',
+                    pilar: 'Promo & Campaign',
+                    funnel: 'BOFU (Conversion)',
+                    status: 'Final',
+                    statusDetails: { postTime: '' },
+                    duration: '22',
+                    platform: 'Instagram',
+                    format: 'reels',
+                    categoryBcs: '',
+                    objective: '',
+                    hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
+                    metricsPlatform: 'Instagram',
+                    metrics: {
+                        views: 1582, reach: 0, like: 18, comment: 6, repost: 2, share: 9, save: 1,
+                        followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0,
+                        hookRate: 38, avgWatchTime: '00:00'
+                    }
+                }
+            ]
         };
 
         let state = loadStateFromStorage();
@@ -2347,17 +2499,287 @@
             showToast('Laporan berhasil disalin! Siap paste ke WhatsApp/Manajer.');
         }
 
-        // --- EXPORT TO PDF ---
+        // --- EXPORT TO PDF (DIRECT CLEAN PDF DOWNLOAD) ---
         function exportPDF() {
-            const payloadEl = document.getElementById('pdf-embedded-payload');
-            if (payloadEl) {
-                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-                payloadEl.textContent = `CDH_PDF_DATA_START::${encoded}::CDH_PDF_DATA_END`;
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Library PDF belum siap, coba beberapa detik lagi.', 'info');
+                return;
             }
-            showToast('Menyiapkan dokumen PDF... Pilih "Save as PDF" pada jendela cetak.', 'info');
-            setTimeout(() => {
-                window.print();
-            }, 400);
+
+            showToast('Membuat & mengunduh file PDF clean...', 'info');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 12;
+
+            const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            const brandFilter = document.getElementById('filter-brand')?.value || 'ALL';
+            const entries = [...state.entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Header Section (Clean White Style)
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(15);
+            doc.text('Creative Daily Hub — Content & Performance Report', margin, 16);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Divisi / Role: Content Strategist & Video Producer  •  Brand: ${brandFilter}  •  Total Konten: ${entries.length}`, margin, 21.5);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(30, 41, 59);
+            doc.text('Daily Content & Performance Report', pageWidth - margin, 16, { align: 'right' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Dicetak: ${todayStr}`, pageWidth - margin, 21.5, { align: 'right' });
+
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.4);
+            doc.line(margin, 24.5, pageWidth - margin, 24.5);
+
+            // 4 Clean KPI Cards
+            const totalViews = entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalReach = entries.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+            const totalEng = entries.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const erPct = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
+            const rated = entries.filter(e => (e.metrics?.hookRate || 0) > 0);
+            const avgHook = rated.length ? (rated.reduce((s, e) => s + e.metrics.hookRate, 0) / rated.length).toFixed(1) : '0.0';
+            const finalCount = entries.filter(e => e.status === 'Final').length;
+
+            const kpiCards = [
+                { title: 'VIEWS & REACH', value: formatNum(totalViews), sub: `Total Reach: ${formatNum(totalReach)} (${entries.length} konten)` },
+                { title: 'AVG. 3S HOOK RATE', value: `${avgHook}%`, sub: 'Rata-rata retensi 3 detik pertama' },
+                { title: 'ENGAGEMENT RATE & TOTAL', value: `${erPct}% (${formatNum(totalEng)})`, sub: 'Like, Comment, Repost, Share, Save' },
+                { title: 'STATUS PRODUKSI FINAL', value: `${finalCount} / ${entries.length}`, sub: 'Konten selesai & sudah tayang' }
+            ];
+
+            const cardGap = 4;
+            const cardWidth = (pageWidth - margin * 2 - cardGap * 3) / 4;
+            const cardY = 28;
+            const cardH = 19;
+
+            kpiCards.forEach((c, idx) => {
+                const x = margin + idx * (cardWidth + cardGap);
+                doc.setDrawColor(203, 213, 225);
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(x, cardY, cardWidth, cardH, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.setTextColor(100, 116, 139);
+                doc.text(c.title, x + 3.5, cardY + 5);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(15, 23, 42);
+                doc.text(c.value, x + 3.5, cardY + 11.5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.8);
+                doc.setTextColor(100, 116, 139);
+                doc.text(c.sub, x + 3.5, cardY + 16.2);
+            });
+
+            // Section 1A Header
+            let currentY = 54;
+            doc.setFillColor(30, 58, 138);
+            doc.rect(margin, currentY - 3.2, 1.2, 4, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text(`1A. DATABASE KONTEN — PERENCANAAN, STATUS PRODUKSI & SPESIFIKASI (${entries.length} KONTEN)`, margin + 3, currentY);
+
+            const body1A = entries.map((item, idx) => {
+                const sd = item.statusDetails || {};
+                let prodInfo = item.status;
+                if (item.status === 'Produksi') prodInfo += `\nDur. Prod: ${sd.shootDays || 1} Hari`;
+                else if (item.status === 'Final' && sd.postTime) prodInfo += `\nPost: ${sd.postTime}`;
+                else if (item.status === 'Planning' && (sd.startTime || sd.endTime)) prodInfo += `\nPlan: ${sd.startTime || '-'}-${sd.endTime || '-'}`;
+
+                const planTxt = sd.planResult || '-';
+                const platSpec = `${item.platform}${item.format ? ' (' + item.format + ')' : ''}\nDurasi: ${item.duration || '-'}`;
+                const catObj = `${item.categoryBcs || '-'}\n${item.objective || '-'}`;
+
+                return [
+                    idx + 1,
+                    item.date,
+                    `${item.brand}\n${item.project || '-'}`,
+                    item.title,
+                    planTxt,
+                    `${item.pilar || '-'}\n[${item.funnel || '-'}]`,
+                    prodInfo,
+                    platSpec,
+                    catObj,
+                    item.hook || '-'
+                ];
+            });
+
+            doc.autoTable({
+                startY: currentY + 3,
+                margin: { left: margin, right: margin },
+                head: [[
+                    'No', 'Tgl Tayang', 'Brand & Proyek', 'Judul Konten', 'Hasil Plan',
+                    'Pilar & Funnel', 'Status & Waktu', 'Platform, Format & Durasi', 'Category & Objective', 'Jenis Hook'
+                ]],
+                body: body1A,
+                theme: 'grid',
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 7.2,
+                    cellPadding: 2.2,
+                    textColor: [15, 23, 42],
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.2,
+                    fillColor: [255, 255, 255],
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [248, 250, 252],
+                    textColor: [15, 23, 42],
+                    fontStyle: 'bold',
+                    fontSize: 7.3,
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.25
+                },
+                columnStyles: {
+                    0: { cellWidth: 8, halign: 'center' },
+                    1: { cellWidth: 20 },
+                    2: { cellWidth: 28 },
+                    3: { cellWidth: 44, fontStyle: 'bold' },
+                    4: { cellWidth: 22 },
+                    5: { cellWidth: 26 },
+                    6: { cellWidth: 24 },
+                    7: { cellWidth: 32 },
+                    8: { cellWidth: 30 },
+                    9: { cellWidth: 'auto' }
+                }
+            });
+
+            // Section 1B: Database Performa Lengkap
+            let nextY = doc.lastAutoTable.finalY + 9;
+            if (nextY > pageHeight - 35) {
+                doc.addPage();
+                nextY = 16;
+            }
+
+            doc.setFillColor(30, 58, 138);
+            doc.rect(margin, nextY - 3.2, 1.2, 4, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text(`1B. DATABASE PERFORMA LENGKAP — METRIK INTERAKSI, AUDIENCE SPLIT, HOOK & REVISI (${entries.length} KONTEN)`, margin + 3, nextY);
+
+            const body1B = entries.map((item, idx) => {
+                const m = item.metrics || {};
+                const sd = item.statusDetails || {};
+                const pLower = (item.metricsPlatform || item.platform || '').toLowerCase();
+                const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
+                const er = m.views > 0 ? ((eng / m.views) * 100).toFixed(2) + '%' : '0.00%';
+
+                const audSplit = pLower === 'tiktok'
+                    ? `New: ${m.newViewers || 0}%\nRet: ${m.returningViewers || 0}%`
+                    : `F: ${m.followersActivity || 0}%\nNF: ${m.nonFollower || 0}%`;
+
+                const genderOrFoll = pLower === 'tiktok'
+                    ? `Foll: ${m.followers || 0}%\nNon: ${m.nonFollowers || 0}%`
+                    : `M: ${m.genderMan || 0}%\nW: ${m.genderWomen || 0}%`;
+
+                const noteIssue = sd.revisionNotes || sd.pendingReason || sd.delayedReason || '0x';
+
+                return [
+                    idx + 1,
+                    item.title,
+                    formatNum(m.views),
+                    formatNum(m.reach || 0),
+                    formatNum(m.like),
+                    formatNum(m.comment),
+                    formatNum(m.repost || 0),
+                    formatNum(m.share),
+                    formatNum(m.save),
+                    formatNum(eng),
+                    er,
+                    audSplit,
+                    genderOrFoll,
+                    `${m.hookRate || 0}%`,
+                    m.avgWatchTime || '00:00',
+                    noteIssue
+                ];
+            });
+
+            doc.autoTable({
+                startY: nextY + 3,
+                margin: { left: margin, right: margin },
+                head: [[
+                    'No', 'Judul Konten', 'Views', 'Reach', 'Like', 'Comment',
+                    'Repost', 'Share', 'Save', 'Total Eng.', 'ER (%)',
+                    'Audience Split', 'Gender / Foll', '3s Hook', 'Avg Watch', 'Revisi & Penyebab'
+                ]],
+                body: body1B,
+                theme: 'grid',
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 7.1,
+                    cellPadding: 2.1,
+                    textColor: [15, 23, 42],
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.2,
+                    fillColor: [255, 255, 255],
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [248, 250, 252],
+                    textColor: [15, 23, 42],
+                    fontStyle: 'bold',
+                    fontSize: 7.2,
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.25
+                },
+                columnStyles: {
+                    0: { cellWidth: 8, halign: 'center' },
+                    1: { cellWidth: 42, fontStyle: 'bold' },
+                    2: { cellWidth: 14, halign: 'right', fontStyle: 'bold' },
+                    3: { cellWidth: 14, halign: 'right' },
+                    4: { cellWidth: 12, halign: 'right' },
+                    5: { cellWidth: 14, halign: 'right' },
+                    6: { cellWidth: 13, halign: 'right' },
+                    7: { cellWidth: 12, halign: 'right' },
+                    8: { cellWidth: 12, halign: 'right' },
+                    9: { cellWidth: 15, halign: 'right', fontStyle: 'bold' },
+                    10: { cellWidth: 14, halign: 'right', fontStyle: 'bold' },
+                    11: { cellWidth: 20 },
+                    12: { cellWidth: 20 },
+                    13: { cellWidth: 13, halign: 'right', fontStyle: 'bold' },
+                    14: { cellWidth: 15, halign: 'center' },
+                    15: { cellWidth: 'auto' }
+                }
+            });
+
+            // Footer Page Numbering
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Creative Daily Hub — Content & Performance Report`, margin, pageHeight - 6);
+                doc.text(`${p}/${totalPages}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+            }
+
+            // Embedded Re-Import Metadata (Clean subtle text on final page bottom)
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+            doc.setPage(totalPages);
+            doc.setFontSize(3);
+            doc.setTextColor(245, 245, 245);
+            doc.text(`CDH_PDF_DATA_START::${encoded}::CDH_PDF_DATA_END`, margin, pageHeight - 2, { maxWidth: pageWidth - margin * 2 });
+
+            const fileDate = new Date().toISOString().split('T')[0];
+            doc.save(`Daily-Content-Performance-Report-${fileDate}.pdf`);
+            showToast('File PDF berhasil diunduh!');
         }
 
         // --- IMPORT DATA FROM PDF ---
