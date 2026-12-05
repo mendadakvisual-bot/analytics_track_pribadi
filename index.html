@@ -10,7 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js for reading PDF files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -134,6 +139,14 @@
                 color: #09090b !important;
                 border: 1px solid #cbd5e1 !important;
             }
+            #pdf-embedded-payload {
+                display: block !important;
+                page-break-before: always;
+                font-size: 6px !important;
+                color: #94a3b8 !important;
+                word-break: break-all !important;
+                margin-top: 20px !important;
+            }
         }
     </style>
 </head>
@@ -160,6 +173,20 @@
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Input Laporan Harian</span>
                 </button>
+                <button onclick="exportBackupJSON()" title="Simpan Cadangan Data (Backup)" class="flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium px-3 py-2.5 rounded-xl border border-zinc-700 transition-all cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="hidden md:inline">Backup</span>
+                </button>
+                <label title="Pulihkan Data dari File Backup" class="flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium px-3 py-2.5 rounded-xl border border-zinc-700 transition-all cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden md:inline">Restore</span>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+                <label title="Import Data dari File PDF" class="flex items-center justify-center gap-1.5 bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 text-sm font-medium px-3 py-2.5 rounded-xl border border-amber-500/40 transition-all cursor-pointer">
+                    <i data-lucide="file-up" class="w-4 h-4"></i>
+                    <span>Import PDF</span>
+                    <input type="file" accept=".pdf" onchange="importPDFData(event)" class="hidden">
+                </label>
                 <button onclick="exportPDF()" title="Export ke PDF" class="flex items-center justify-center gap-2 bg-rose-600/90 hover:bg-rose-500 text-white text-sm font-medium px-3.5 py-2.5 rounded-xl border border-rose-500/40 transition-all shadow-lg shadow-rose-600/20 cursor-pointer">
                     <i data-lucide="file-down" class="w-4 h-4"></i>
                     <span>Export PDF</span>
@@ -530,6 +557,9 @@
 
     </main>
 
+    <!-- Hidden Embedded Data Block for 100% Lossless PDF Re-Import -->
+    <div id="pdf-embedded-payload" class="hidden"></div>
+
     <!-- ========================================================================= -->
     <!-- MODAL: INPUT / EDIT DATA LAPORAN HARIAN (2 BAGIAN LENGKAP)                -->
     <!-- ========================================================================= -->
@@ -856,8 +886,9 @@
     <!-- JAVASCRIPT APPLICATION LOGIC                                              -->
     <!-- ========================================================================= -->
     <script>
-        // --- INITIAL STATE & DEFAULT DATA ---
-        let state = {
+        // --- INITIAL STATE & PERSISTENT LOCAL STORAGE ---
+        const STORAGE_KEY = 'creative_daily_hub_state_v1';
+        const defaultState = {
             brands: ['Azuraya', 'Sadu'],
             projects: [],
             platforms: [],
@@ -869,6 +900,30 @@
             projectGoals: {},
             entries: []
         };
+
+        let state = loadStateFromStorage();
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(defaultState)),
+                    ...parsed
+                };
+            } catch (err) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+            }
+        }
 
         // --- CORE NAVIGATION, INIT & TOAST ---
         function switchTab(tabName) {
@@ -889,6 +944,7 @@
         }
 
         function renderAllViews() {
+            saveStateToStorage();
             populateAllDropdowns();
             renderDatabaseTable();
             renderSOPView();
@@ -1232,6 +1288,25 @@
             container.innerHTML = html;
         }
 
+        // --- AUTO COMPLEMENT PERCENTAGE (100% PAIR) ---
+        function autoFillComplementPercent(sourceId, targetId) {
+            const sourceEl = document.getElementById(sourceId);
+            const targetEl = document.getElementById(targetId);
+            if (!sourceEl || !targetEl) return;
+
+            const raw = sourceEl.value.trim();
+            if (raw === '') {
+                targetEl.value = '';
+                return;
+            }
+            const val = parseFloat(raw);
+            if (!isNaN(val)) {
+                const clamped = Math.min(100, Math.max(0, val));
+                const complement = Math.round((100 - clamped) * 100) / 100;
+                targetEl.value = complement;
+            }
+        }
+
         // --- DYNAMIC PART 2 METRICS RENDERER ---
         function renderPart2Metrics(existingMetrics = {}) {
             const rawPlat = document.getElementById('f-metrics-platform').value;
@@ -1290,19 +1365,19 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-zinc-800/80">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Followers Activity (%)</label>
-                                <input type="number" step="0.1" id="m-followers-activity" placeholder="0" value="${valOrEmpty(existingMetrics.followersActivity)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-followers-activity" oninput="autoFillComplementPercent('m-followers-activity', 'm-non-follower')" placeholder="0" value="${valOrEmpty(existingMetrics.followersActivity)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Non-Follower (%)</label>
-                                <input type="number" step="0.1" id="m-non-follower" placeholder="0" value="${valOrEmpty(existingMetrics.nonFollower)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-non-follower" oninput="autoFillComplementPercent('m-non-follower', 'm-followers-activity')" placeholder="0" value="${valOrEmpty(existingMetrics.nonFollower)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Gender Man (%)</label>
-                                <input type="number" step="0.1" id="m-gender-man" placeholder="0" value="${valOrEmpty(existingMetrics.genderMan)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-gender-man" oninput="autoFillComplementPercent('m-gender-man', 'm-gender-women')" placeholder="0" value="${valOrEmpty(existingMetrics.genderMan)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Gender Women (%)</label>
-                                <input type="number" step="0.1" id="m-gender-women" placeholder="0" value="${valOrEmpty(existingMetrics.genderWomen)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-gender-women" oninput="autoFillComplementPercent('m-gender-women', 'm-gender-man')" placeholder="0" value="${valOrEmpty(existingMetrics.genderWomen)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
@@ -1348,19 +1423,19 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-zinc-800/80">
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">New Viewers (%)</label>
-                                <input type="number" step="0.1" id="m-new-viewers" placeholder="0" value="${valOrEmpty(existingMetrics.newViewers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-new-viewers" oninput="autoFillComplementPercent('m-new-viewers', 'm-returning-viewers')" placeholder="0" value="${valOrEmpty(existingMetrics.newViewers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Returning Viewers (%)</label>
-                                <input type="number" step="0.1" id="m-returning-viewers" placeholder="0" value="${valOrEmpty(existingMetrics.returningViewers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-returning-viewers" oninput="autoFillComplementPercent('m-returning-viewers', 'm-new-viewers')" placeholder="0" value="${valOrEmpty(existingMetrics.returningViewers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Followers (%)</label>
-                                <input type="number" step="0.1" id="m-followers" placeholder="0" value="${valOrEmpty(existingMetrics.followers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-followers" oninput="autoFillComplementPercent('m-followers', 'm-non-followers')" placeholder="0" value="${valOrEmpty(existingMetrics.followers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">Non-Followers (%)</label>
-                                <input type="number" step="0.1" id="m-non-followers" placeholder="0" value="${valOrEmpty(existingMetrics.nonFollowers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                                <input type="number" step="0.1" min="0" max="100" id="m-non-followers" oninput="autoFillComplementPercent('m-non-followers', 'm-followers')" placeholder="0" value="${valOrEmpty(existingMetrics.nonFollowers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
@@ -1578,6 +1653,7 @@
             state.objectives = [];
             state.hooks = [];
             state.projectGoals = {};
+            saveStateToStorage();
             closeResetConfirmModal();
             renderAllViews();
             showToast('Semua data berhasil dikosongkan. Siap mulai dari nol!');
@@ -2009,6 +2085,7 @@
                 save: Number(document.getElementById('sop-target-save').value) || 0
             };
 
+            saveStateToStorage();
             loadProjectGoalEditor();
             renderEvaluationView();
             showToast(`Target proyek "${proj}" berhasil diperbarui!`);
@@ -2272,10 +2349,186 @@
 
         // --- EXPORT TO PDF ---
         function exportPDF() {
+            const payloadEl = document.getElementById('pdf-embedded-payload');
+            if (payloadEl) {
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+                payloadEl.textContent = `CDH_PDF_DATA_START::${encoded}::CDH_PDF_DATA_END`;
+            }
             showToast('Menyiapkan dokumen PDF... Pilih "Save as PDF" pada jendela cetak.', 'info');
             setTimeout(() => {
                 window.print();
             }, 400);
+        }
+
+        // --- IMPORT DATA FROM PDF ---
+        async function importPDFData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!window.pdfjsLib) {
+                showToast('Library pembaca PDF belum siap, coba refresh halaman.', 'info');
+                event.target.value = '';
+                return;
+            }
+
+            showToast('Membaca isi file PDF...', 'info');
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageStrings = textContent.items.map(item => item.str);
+                    fullText += pageStrings.join(' ') + '\n';
+                }
+
+                // 1. Cek apakah PDF memiliki blok data terstruktur CDH_PDF_DATA
+                const compactText = fullText.replace(/\s+/g, '');
+                const match = compactText.match(/CDH_PDF_DATA_START::([A-Za-z0-9+/=]+)::CDH_PDF_DATA_END/);
+
+                if (match && match[1]) {
+                    const jsonStr = decodeURIComponent(escape(atob(match[1])));
+                    const parsed = JSON.parse(jsonStr);
+                    if (parsed && Array.isArray(parsed.entries)) {
+                        // Gabungkan tanpa duplikat ID
+                        const existingIds = new Set(state.entries.map(e => e.id));
+                        let addedCount = 0;
+
+                        parsed.entries.forEach(entry => {
+                            if (!existingIds.has(entry.id)) {
+                                state.entries.push(entry);
+                                addedCount++;
+                            }
+                            addUniqueOption(state.brands, entry.brand);
+                            addUniqueOption(state.projects, entry.project);
+                            addUniqueOption(state.platforms, entry.platform);
+                            addUniqueOption(state.pilars, entry.pilar);
+                            addUniqueOption(state.formats, entry.format);
+                            addUniqueOption(state.categoriesBcs, entry.categoryBcs);
+                            addUniqueOption(state.objectives, entry.objective);
+                            addUniqueOption(state.hooks, entry.hook);
+                        });
+
+                        if (parsed.projectGoals) {
+                            state.projectGoals = { ...parsed.projectGoals, ...state.projectGoals };
+                        }
+
+                        saveStateToStorage();
+                        renderAllViews();
+                        showToast(`Berhasil mengimpor ${addedCount} data konten dari PDF!`);
+                        event.target.value = '';
+                        return;
+                    }
+                }
+
+                // 2. Fallback parser untuk PDF lama (tanpa blok CDH_PDF_DATA) berdasarkan pola tanggal YYYY-MM-DD
+                const dateRegex = /(\d{4}-\d{2}-\d{2})/g;
+                const chunks = fullText.split(dateRegex);
+                let fallbackCount = 0;
+
+                if (chunks.length > 2) {
+                    const knownStatuses = ['Planning', 'Produksi', 'Editing', 'Revisi', 'Final', 'Pending', 'Delayed'];
+                    for (let i = 1; i < chunks.length; i += 2) {
+                        const dateStr = chunks[i];
+                        const rowText = (chunks[i + 1] || '').trim();
+                        if (!rowText) continue;
+
+                        const foundStatus = knownStatuses.find(st => rowText.includes(st)) || 'Planning';
+                        const isIG = /instagram/i.test(rowText);
+                        const isTT = /tiktok/i.test(rowText);
+                        const platform = isIG ? 'Instagram' : (isTT ? 'TikTok' : 'Instagram');
+                        const brand = /sadu/i.test(rowText) ? 'Sadu' : 'Azuraya';
+
+                        // Ambil judul ringkas dari potongan teks sebelum status
+                        const beforeStatus = rowText.split(foundStatus)[0].trim();
+                        const cleanTitle = beforeStatus.replace(/^(Post:|Plan:|\d{2}:\d{2}|-|Instagram|TikTok|Azuraya|Sadu|\s)+/gi, '').trim() || `Konten Impor (${dateStr})`;
+
+                        const newEntry = {
+                            id: 'pdf-' + Date.now() + '-' + i,
+                            date: dateStr,
+                            brand,
+                            project: 'Proyek Impor PDF',
+                            title: cleanTitle.slice(0, 100),
+                            pilar: '',
+                            funnel: 'TOFU (Awareness)',
+                            status: foundStatus,
+                            statusDetails: {},
+                            duration: '',
+                            platform,
+                            format: '',
+                            categoryBcs: '',
+                            objective: '',
+                            hook: '',
+                            metricsPlatform: platform,
+                            metrics: { views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0, hookRate: 0, avgWatchTime: '00:00' }
+                        };
+
+                        state.entries.unshift(newEntry);
+                        addUniqueOption(state.projects, 'Proyek Impor PDF');
+                        addUniqueOption(state.platforms, platform);
+                        fallbackCount++;
+                    }
+                }
+
+                if (fallbackCount > 0) {
+                    saveStateToStorage();
+                    renderAllViews();
+                    showToast(`Berhasil membaca ${fallbackCount} baris data dari PDF lama! Silakan cek & lengkapi detailnya jika perlu.`);
+                } else {
+                    showToast('Tidak ditemukan data laporan yang cocok di dalam file PDF tersebut.', 'info');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal memproses file PDF. Pastikan file tidak terproteksi password.', 'info');
+            }
+
+            event.target.value = '';
+        }
+
+        // --- BACKUP & RESTORE DATA ---
+        function exportBackupJSON() {
+            try {
+                const dataStr = JSON.stringify(state, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateStr = new Date().toISOString().split('T')[0];
+                a.href = url;
+                a.download = `backup-daily-report-${dateStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('File backup data berhasil diunduh!');
+            } catch (err) {
+                showToast('Gagal membuat file backup.', 'info');
+            }
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.entries)) {
+                        state = { ...JSON.parse(JSON.stringify(defaultState)), ...imported };
+                        saveStateToStorage();
+                        renderAllViews();
+                        showToast('Data berhasil dipulihkan dari file backup!');
+                    } else {
+                        showToast('Format file backup tidak valid.', 'info');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file backup.', 'info');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
     </script>
 </body>
