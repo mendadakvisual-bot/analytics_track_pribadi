@@ -1614,17 +1614,22 @@
                 `;
             } else if (status === 'Editing') {
                 html = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                        <div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1 items-end">
+                        <div class="md:col-span-4">
                             <label class="block text-xs text-purple-300 mb-1">Waktu Mulai Editing</label>
                             <input type="time" id="sd-edit-start-time" value="${existingDetails.editStartTime || ''}" class="w-full bg-zinc-900 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
                         </div>
-                        <div>
+                        <div class="md:col-span-4">
                             <label class="block text-xs text-purple-300 mb-1">Waktu Selesai Editing</label>
                             <input type="time" id="sd-edit-end-time" value="${existingDetails.editEndTime || ''}" class="w-full bg-zinc-900 border border-purple-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
                         </div>
+                        <div class="md:col-span-4">
+                            <button type="button" onclick="markEditingFinished()" class="w-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors cursor-pointer">
+                                Selesai Editing
+                            </button>
+                        </div>
                     </div>
-                    <p class="text-[11px] text-zinc-400">Catatan: Item Editing akan masuk ke tabel Content Production (Target vs Realisasi) setelah Waktu Selesai diisi.</p>
+                    <p id="editing-done-indicator" class="text-[11px] text-zinc-400">Catatan: Item Editing akan masuk ke tabel Content Production (Target vs Realisasi) setelah Waktu Selesai diisi atau tombol Selesai Editing diklik.</p>
                 `;
             } else if (status === 'Revisi') {
                 html = `
@@ -1654,13 +1659,33 @@
                         <input type="text" id="sd-delayed-reason" value="${existingDetails.delayedReason || ''}" placeholder="Jelaskan penyebab keterlambatan (delayed)..." class="w-full bg-zinc-900 border border-orange-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-orange-500">
                     </div>
                 `;
-            } else {
-                html = `
-                    <p class="text-xs text-zinc-400 italic">Status dalam tahap Editing. Pastikan aset dari produksi sudah lengkap.</p>
-                `;
             }
 
             container.innerHTML = html;
+        }
+
+        function markEditingFinished() {
+            const endInput = document.getElementById('sd-edit-end-time');
+            const startInput = document.getElementById('sd-edit-start-time');
+            const indicator = document.getElementById('editing-done-indicator');
+            if (!endInput) return;
+
+            if (!endInput.value) {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                endInput.value = `${hh}:${mm}`;
+            }
+            if (startInput && !startInput.value) {
+                startInput.value = endInput.value;
+            }
+            endInput.dataset.finished = 'true';
+
+            if (indicator) {
+                indicator.className = 'text-[11px] text-emerald-400 font-medium';
+                indicator.textContent = `Status: Selesai Editing (${endInput.value}) — akan masuk ke Content Production (Target vs Realisasi) saat disimpan.`;
+            }
+            showToast(`Editing ditandai selesai (${endInput.value})!`);
         }
 
         // --- AUTO COMPLEMENT PERCENTAGE (100 - VALUE) ---
