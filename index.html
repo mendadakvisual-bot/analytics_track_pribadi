@@ -765,6 +765,42 @@
         </div>
     </div>
 
+    <!-- MODAL: SELESAI PLANNING (ISI HASIL PLAN / KONSEP PLANNING) -->
+    <div id="planning-complete-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Selesaikan Planning</h3>
+                            <p id="planning-complete-subtitle" class="text-[11px] text-zinc-400 truncate max-w-[260px]"></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closePlanningCompleteModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="planning-complete-entry-id">
+                <div>
+                    <label class="block text-xs font-medium text-blue-300 mb-1.5">Hasil Plan / Konsep Planning <span class="text-rose-500">*</span></label>
+                    <textarea id="planning-complete-result" rows="3" placeholder="Masukkan hasil planning / outline konten..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePlanningCompleteModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="submitPlanningComplete()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        Selesai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: PREVIEW EXPORT PDF (CLEAN PUTIH BERSIH) -->
     <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
         <div class="min-h-full flex items-center justify-center">
@@ -1364,18 +1400,14 @@
 
             if (status === 'Planning') {
                 html = `
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-                        <div class="md:col-span-6">
-                            <label class="block text-xs text-indigo-300 mb-1">Hasil Plan / Konsep Planning</label>
-                            <input type="text" id="sd-plan-result" value="${existingDetails.planResult || ''}" placeholder="Masukkan hasil planning / outline..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs text-blue-300 mb-1">Waktu Mulai</label>
+                            <input type="time" id="sd-start-time" value="${existingDetails.startTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
                         </div>
-                        <div class="md:col-span-3">
-                            <label class="block text-xs text-indigo-300 mb-1">Waktu Mulai</label>
-                            <input type="time" id="sd-start-time" value="${existingDetails.startTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div class="md:col-span-3">
-                            <label class="block text-xs text-indigo-300 mb-1">Waktu Selesai</label>
-                            <input type="time" id="sd-end-time" value="${existingDetails.endTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <div>
+                            <label class="block text-xs text-blue-300 mb-1">Waktu Selesai</label>
+                            <input type="time" id="sd-end-time" value="${existingDetails.endTime || ''}" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
                         </div>
                     </div>
                 `;
@@ -1710,9 +1742,10 @@
             addUniqueOption(state.hooks, hookVal);
 
             const status = document.getElementById('f-status').value;
+            const existingItem = editId ? state.entries.find(e => e.id === editId) : null;
             const statusDetails = {};
             if (status === 'Planning') {
-                statusDetails.planResult = document.getElementById('sd-plan-result')?.value || '';
+                statusDetails.planResult = existingItem?.statusDetails?.planResult || '';
                 statusDetails.startTime = document.getElementById('sd-start-time')?.value || '';
                 statusDetails.endTime = document.getElementById('sd-end-time')?.value || '';
             } else if (status === 'Produksi') {
@@ -1830,6 +1863,55 @@
             saveStateToStorage();
             renderAllViews();
             showToast(`Editing "${item.title}" selesai (${state.entries[idx].statusDetails.editEndTime}) & masuk ke Content Production!`);
+        }
+
+        function openPlanningCompleteModal(id) {
+            const item = state.entries.find(e => e.id === id);
+            if (!item) return;
+            document.getElementById('planning-complete-entry-id').value = item.id;
+            document.getElementById('planning-complete-subtitle').textContent = `${item.brand} • ${item.title}`;
+            document.getElementById('planning-complete-result').value = item.statusDetails?.planResult || '';
+            document.getElementById('planning-complete-modal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => document.getElementById('planning-complete-result').focus(), 50);
+        }
+
+        function closePlanningCompleteModal() {
+            document.getElementById('planning-complete-modal').classList.add('hidden');
+        }
+
+        function submitPlanningComplete() {
+            const id = document.getElementById('planning-complete-entry-id').value;
+            const planResultVal = document.getElementById('planning-complete-result').value.trim();
+            if (!planResultVal) {
+                showToast('Harap isi Hasil Plan / Konsep Planning terlebih dahulu!', 'info');
+                return;
+            }
+
+            const idx = state.entries.findIndex(e => e.id === id);
+            if (idx === -1) return;
+
+            const item = state.entries[idx];
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const finishTime = `${hh}:${mm}`;
+            const currentDetails = item.statusDetails || {};
+
+            state.entries[idx] = {
+                ...item,
+                statusDetails: {
+                    ...currentDetails,
+                    planResult: planResultVal,
+                    startTime: currentDetails.startTime || finishTime,
+                    endTime: currentDetails.endTime || finishTime
+                }
+            };
+
+            saveStateToStorage();
+            closePlanningCompleteModal();
+            renderAllViews();
+            showToast(`Planning "${item.title}" selesai & masuk ke Content Production!`);
         }
 
         function openResetConfirmModal() {
@@ -2017,6 +2099,11 @@
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-center">
                             <div class="flex items-center justify-center gap-1">
+                                ${item.status === 'Planning' ? `
+                                    <button onclick="openPlanningCompleteModal('${item.id}')" title="Selesai Planning (Isi Hasil Plan)" class="px-2 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/45 text-blue-300 border border-blue-500/40 text-[11px] font-semibold transition-colors cursor-pointer">
+                                        Selesai
+                                    </button>
+                                ` : ''}
                                 ${item.status === 'Editing' ? `
                                     <button onclick="completeEditingFromDatabase('${item.id}')" title="Selesai Editing (Masuk ke Content Production)" class="px-2 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/45 text-purple-300 border border-purple-500/40 text-[11px] font-semibold transition-colors cursor-pointer">
                                         Selesai
@@ -2126,6 +2213,8 @@
             state.entries.forEach(e => {
                 if (e.status === 'Editing') {
                     if (e.statusDetails?.editEndTime) statusCounts['Editing']++;
+                } else if (e.status === 'Planning') {
+                    if (e.statusDetails?.planResult) statusCounts['Planning']++;
                 } else if (statusCounts[e.status] !== undefined) {
                     statusCounts[e.status]++;
                 }
