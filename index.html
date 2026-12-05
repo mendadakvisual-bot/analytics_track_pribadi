@@ -1814,6 +1814,17 @@
                                 <input type="number" step="0.1" id="m-non-followers" placeholder="0" value="${valOrEmpty(existingMetrics.nonFollowers)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
                             <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Gender Man (%)</label>
+                                <input type="number" step="0.1" id="m-gender-man" oninput="autoFillComplementPercent('m-gender-man', 'm-gender-women')" placeholder="0" value="${valOrEmpty(existingMetrics.genderMan)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-zinc-400 mb-1">Gender Women (%)</label>
+                                <input type="number" step="0.1" id="m-gender-women" placeholder="0" value="${valOrEmpty(existingMetrics.genderWomen)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
+                            <div>
                                 <label class="block text-[11px] text-zinc-400 mb-1">3s Hook Rate (%)</label>
                                 <input type="number" step="0.1" id="m-hook-rate" placeholder="0" value="${valOrEmpty(existingMetrics.hookRate)}" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-600">
                             </div>
@@ -1963,6 +1974,8 @@
                 metrics.returningViewers = Number(document.getElementById('m-returning-viewers')?.value) || 0;
                 metrics.followers = Number(document.getElementById('m-followers')?.value) || 0;
                 metrics.nonFollowers = Number(document.getElementById('m-non-followers')?.value) || 0;
+                metrics.genderMan = Number(document.getElementById('m-gender-man')?.value) || 0;
+                metrics.genderWomen = Number(document.getElementById('m-gender-women')?.value) || 0;
             } else {
                 metrics.repost = Number(document.getElementById('m-repost')?.value) || 0;
             }
@@ -2234,9 +2247,10 @@
                 `;
             } else if ((item.metricsPlatform || item.platform).toLowerCase() === 'tiktok') {
                 platformSpecificHtml = `
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800 text-xs">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-800 text-xs">
                         <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">New vs Returning Viewers</span><strong class="text-white">${m.newViewers || 0}% / ${m.returningViewers || 0}%</strong></div>
                         <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Followers vs Non-Followers</span><strong class="text-white">${m.followers || 0}% / ${m.nonFollowers || 0}%</strong></div>
+                        <div class="bg-zinc-950 p-2.5 rounded-lg"><span class="text-zinc-400 block">Gender (M / W)</span><strong class="text-white">${m.genderMan || 0}% / ${m.genderWomen || 0}%</strong></div>
                     </div>
                 `;
             }
@@ -3187,9 +3201,9 @@
                                     const er = m.views > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
                                     const pLower = (it.metricsPlatform || it.platform || '').toLowerCase();
                                     const audTxt = pLower === 'instagram'
-                                        ? `F:${m.followersActivity || 0}% / NF:${m.nonFollower || 0}% | M:${m.genderMan || 0}% W:${m.genderWomen || 0}%`
+                                        ? `F:${m.followersActivity || 0}% / NF:${m.nonFollower || 0}%\nM:${m.genderMan || 0}% W:${m.genderWomen || 0}%`
                                         : pLower === 'tiktok'
-                                        ? `New:${m.newViewers || 0}% / Ret:${m.returningViewers || 0}% | F:${m.followers || 0}%`
+                                        ? `New:${m.newViewers || 0}% / Ret:${m.returningViewers || 0}%\nF:${m.followers || 0}% | M:${m.genderMan || 0}% W:${m.genderWomen || 0}%`
                                         : '-';
                                     const revTxt = (m.revisionCount > 0 || m.revisionReason || sd.revisionNotes)
                                         ? `${m.revisionCount || 0}x ${m.revisionReason || sd.revisionNotes || ''}`.trim()
