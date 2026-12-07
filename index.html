@@ -416,12 +416,17 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 space-y-6">
                     <div class="glass-card rounded-2xl p-6 space-y-5">
-                        <div>
-                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                                <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
-                                Creative Evaluation Otomatis
-                            </h2>
-                            <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data produksi, revisi, dan metrik performa yang telah diinput.</p>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
+                                    Creative Evaluation Otomatis
+                                </h2>
+                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data produksi, revisi, dan metrik performa yang telah diinput.</p>
+                            </div>
+                            <select id="eval-filter-brand" onchange="renderEvaluationView()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none shrink-0">
+                                <option value="ALL">Semua Brand</option>
+                            </select>
                         </div>
 
                         <div id="auto-evaluation-blocks" class="space-y-4"></div>
@@ -1138,23 +1143,30 @@
         function populateAllDropdowns() {
             const filterBrand = document.getElementById('filter-brand');
             const reportBrand = document.getElementById('report-filter-brand');
+            const evalBrand = document.getElementById('eval-filter-brand');
             const currentFilterBrand = filterBrand.value;
             const currentReportBrand = reportBrand.value;
+            const currentEvalBrand = evalBrand ? evalBrand.value : 'ALL';
 
             filterBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
                 state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
             reportBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
                 state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            if (evalBrand) {
+                evalBrand.innerHTML = '<option value="ALL">Semua Brand</option>' +
+                    state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            }
 
             if (state.brands.includes(currentFilterBrand)) filterBrand.value = currentFilterBrand;
             if (state.brands.includes(currentReportBrand)) reportBrand.value = currentReportBrand;
+            if (evalBrand && state.brands.includes(currentEvalBrand)) evalBrand.value = currentEvalBrand;
 
             const filterPlatform = document.getElementById('filter-platform');
             const chartPlatform = document.getElementById('analytics-chart-platform');
             const currentFilterPlatform = filterPlatform.value;
             const currentChartPlatform = chartPlatform.value;
-
             const platOptionsHtml = state.platforms.map(p => `<option value="${p}">${p}</option>`).join('');
+
             filterPlatform.innerHTML = '<option value="ALL">Semua Platform</option>' + platOptionsHtml;
             chartPlatform.innerHTML = '<option value="ALL">Semua Platform</option>' + platOptionsHtml;
 
@@ -2873,7 +2885,11 @@
         }
 
         function renderEvaluationView() {
-            const evalData = buildCreativeEvaluationData(state.entries, false);
+            const evalBrandFilter = document.getElementById('eval-filter-brand')?.value || 'ALL';
+            const evalEntries = evalBrandFilter === 'ALL'
+                ? state.entries
+                : state.entries.filter(e => e.brand === evalBrandFilter);
+            const evalData = buildCreativeEvaluationData(evalEntries, evalBrandFilter !== 'ALL');
             const titleColors = ['text-indigo-400', 'text-amber-400', 'text-emerald-400'];
 
             document.getElementById('auto-evaluation-blocks').innerHTML = evalData.blocks.map((blk, idx) => `
