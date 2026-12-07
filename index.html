@@ -3377,7 +3377,7 @@
         }
 
         function renderPdfPreviewContent() {
-            const data = buildPdfReportData();
+            const data = buildPdfStructuredReportData();
             const {
                 bVal, prjVal, platVal, printedDateStr,
                 sortedItems, totalViews, totalReach, totalEng, overallER, finalCount, avgHook,
@@ -3752,7 +3752,7 @@
 
         function downloadPdfFromPreview() {
             try {
-                const data = buildPdfReportData();
+                const data = buildPdfStructuredReportData();
                 const {
                     bVal, prjVal, platVal, printedDateStr,
                     sortedItems, totalViews, totalReach, totalEng, overallER, finalCount, avgHook,
