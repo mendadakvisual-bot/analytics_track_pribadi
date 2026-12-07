@@ -2508,22 +2508,24 @@
 
         function renderDateTrendChart() {
             const selectedPlat = document.getElementById('analytics-chart-platform').value;
+            const analyticsEntries = state.entries.filter(e => e.status !== 'Editing');
             const subset = selectedPlat === 'ALL'
-                ? state.entries
-                : state.entries.filter(e => e.platform.toLowerCase() === selectedPlat.toLowerCase());
+                ? analyticsEntries
+                : analyticsEntries.filter(e => e.platform.toLowerCase() === selectedPlat.toLowerCase());
             const label = selectedPlat === 'ALL' ? 'Semua Platform' : selectedPlat;
             document.getElementById('analytics-date-chart-container').innerHTML = buildDateTrendSvg(subset, label, false);
         }
 
         function renderAnalyticsView() {
-            const published = state.entries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+            const analyticsEntries = state.entries.filter(e => e.status !== 'Editing');
+            const published = analyticsEntries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
 
-            const igItems = state.entries.filter(e => e.platform.toLowerCase() === 'instagram');
-            const ttItems = state.entries.filter(e => e.platform.toLowerCase() === 'tiktok');
+            const igItems = analyticsEntries.filter(e => e.platform.toLowerCase() === 'instagram');
+            const ttItems = analyticsEntries.filter(e => e.platform.toLowerCase() === 'tiktok');
 
             const igViews = igItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
             const ttViews = ttItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
-            const totalAllViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalAllViews = analyticsEntries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
 
             document.getElementById('analytics-overview-cards').innerHTML = `
                 <div class="glass-card rounded-2xl p-5 border-l-4 border-l-pink-500">
@@ -2543,7 +2545,7 @@
                 <div class="glass-card rounded-2xl p-5 border-l-4 border-l-indigo-500">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-indigo-400 uppercase">Total Cross-Platform Views</span>
-                        <span class="text-xs text-zinc-400">${state.entries.length} Total Konten</span>
+                        <span class="text-xs text-zinc-400">${analyticsEntries.length} Total Konten</span>
                     </div>
                     <div class="text-2xl font-bold text-white mt-2">${formatNum(totalAllViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
                 </div>
@@ -2596,7 +2598,7 @@
             `).join('') : '<p class="text-xs text-zinc-500">Belum ada data konten untuk dievaluasi.</p>';
 
             const pilarMap = {};
-            state.entries.forEach(e => {
+            analyticsEntries.forEach(e => {
                 const p = e.pilar || 'Tanpa Pilar';
                 if (!pilarMap[p]) pilarMap[p] = { count: 0, views: 0 };
                 pilarMap[p].count++;
@@ -2620,7 +2622,7 @@
             }).join('');
 
             const hookMap = {};
-            state.entries.forEach(e => {
+            analyticsEntries.forEach(e => {
                 const h = e.hook || 'Tanpa Kategori Hook';
                 if (!hookMap[h]) hookMap[h] = { count: 0, totalHookRate: 0, ratedCount: 0 };
                 hookMap[h].count++;
@@ -2747,7 +2749,8 @@
             });
 
             // --- DATA TAB 3: ANALYTICS, TREN TANGGAL, PILAR, HOOK, BEST & LOW CONTENT ---
-            const publishedOrViewed = entriesSubset.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+            const analyticsSubset = entriesSubset.filter(e => e.status !== 'Editing');
+            const publishedOrViewed = analyticsSubset.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
             const scored = [...publishedOrViewed].map(item => {
                 const m = item.metrics || {};
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
@@ -2762,7 +2765,7 @@
             const hookTotals = {};
             const platTotals = {};
             const dateTotals = {};
-            entriesSubset.forEach(e => {
+            analyticsSubset.forEach(e => {
                 const m = e.metrics || {};
                 const v = m.views || 0;
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
@@ -3386,11 +3389,12 @@
             );
 
             // Section 3A: Charts per Platform
+            const analyticsSortedItems = sortedItems.filter(e => e.status !== 'Editing');
             const chartPlatforms = platVal !== 'ALL' ? [platVal] : ['ALL', ...state.platforms];
             const charts = chartPlatforms.map(pKey => {
                 const subset = pKey === 'ALL'
-                    ? sortedItems
-                    : sortedItems.filter(i => i.platform.toLowerCase() === pKey.toLowerCase());
+                    ? analyticsSortedItems
+                    : analyticsSortedItems.filter(i => i.platform.toLowerCase() === pKey.toLowerCase());
                 const title = pKey === 'ALL'
                     ? `3A. GRAFIK TREN PERFORMA PER TANGGAL - SEMUA PLATFORM (GABUNGAN) (${subset.length} KONTEN)`
                     : `3A. GRAFIK TREN PERFORMA PER TANGGAL - PLATFORM ${pKey.toUpperCase()} (${subset.length} KONTEN)`;
@@ -3398,7 +3402,7 @@
             });
 
             // Section 3B: Best Top 5 & Low Bottom 5
-            const publishedOrViewed = sortedItems.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+            const publishedOrViewed = analyticsSortedItems.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
             const scored = publishedOrViewed.map(item => {
                 const m = item.metrics || {};
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
@@ -3411,7 +3415,7 @@
             // Section 3C: Pilar & Hook
             const pilarMap = {};
             const hookMap = {};
-            sortedItems.forEach(e => {
+            analyticsSortedItems.forEach(e => {
                 const p = e.pilar || 'Tanpa Pilar';
                 if (!pilarMap[p]) pilarMap[p] = { count: 0, views: 0 };
                 pilarMap[p].count += 1;
