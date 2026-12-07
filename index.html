@@ -2278,9 +2278,24 @@
                 `;
             }).join('');
 
-            const issueEntries = state.entries.filter(e => ['Revisi', 'Pending', 'Delayed'].includes(e.status));
+            const issueEntries = state.entries.filter(e =>
+                ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
+                (e.metrics?.revisionCount || 0) > 0 ||
+                Boolean(e.metrics?.revisionReason?.trim())
+            );
+            const totalRevRecorded = state.entries.filter(e =>
+                e.status === 'Revisi' ||
+                (e.metrics?.revisionCount || 0) > 0 ||
+                Boolean(e.metrics?.revisionReason?.trim())
+            ).length;
+            const totalRevFrequency = state.entries.reduce((sum, e) => {
+                const cnt = Number(e.metrics?.revisionCount) || 0;
+                if (cnt > 0) return sum + cnt;
+                if (e.status === 'Revisi' || Boolean(e.metrics?.revisionReason?.trim())) return sum + 1;
+                return sum;
+            }, 0);
             document.getElementById('revision-summary-badges').innerHTML = `
-                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold">Revisi: ${statusCounts['Revisi']}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold">Revisi: ${totalRevRecorded} Konten (${totalRevFrequency}x)</span>
                 <span class="px-2.5 py-1 rounded-lg bg-yellow-500/15 text-yellow-400 text-xs font-semibold">Pending: ${statusCounts['Pending']}</span>
                 <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-semibold">Delayed: ${statusCounts['Delayed']}</span>
             `;
@@ -2291,14 +2306,23 @@
             } else {
                 revTbody.innerHTML = issueEntries.map(item => {
                     const sd = item.statusDetails || {};
-                    const reason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || 'Belum ada keterangan detail.';
+                    const revCount = Number(item.metrics?.revisionCount) || 0;
+                    const revReason = item.metrics?.revisionReason?.trim() || '';
+                    const metricRevText = (revCount > 0 || revReason)
+                        ? `Revisi ${revCount > 0 ? revCount + 'x' : ''}${revReason ? (revCount > 0 ? ' — ' : '') + revReason : ''}`
+                        : '';
+                    const statusReason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || '';
+                    const combinedReason = [statusReason, metricRevText].filter(Boolean).join(' | ') || 'Belum ada keterangan detail.';
+                    const displayBadge = ['Revisi', 'Pending', 'Delayed'].includes(item.status)
+                        ? getStatusBadge(item.status)
+                        : `${getStatusBadge(item.status)} <span class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Revisi ${revCount > 0 ? revCount + 'x' : 'Tercatat'}</span>`;
                     return `
                         <tr class="hover:bg-zinc-800/40">
                             <td class="py-3 px-4 whitespace-nowrap text-xs text-zinc-300">${item.date}</td>
                             <td class="py-3 px-4 whitespace-nowrap text-xs"><strong class="text-white">${item.brand}</strong><br><span class="text-zinc-400">${item.project}</span></td>
                             <td class="py-3 px-4 font-medium text-zinc-200">${item.title}</td>
-                            <td class="py-3 px-4 whitespace-nowrap">${getStatusBadge(item.status)}</td>
-                            <td class="py-3 px-4 text-xs text-rose-200">${reason}</td>
+                            <td class="py-3 px-4 whitespace-nowrap">${displayBadge}</td>
+                            <td class="py-3 px-4 text-xs text-rose-200">${combinedReason}</td>
                         </tr>
                     `;
                 }).join('');
@@ -2323,7 +2347,7 @@
             document.getElementById('sop-target-share').value = goals.share || 0;
             document.getElementById('sop-target-save').value = goals.save || 0;
 
-            const projEntries = state.entries.filter(e => e.project === proj);
+            const projEntries = state.entries.filter(e => e.project === proj && e.status === 'Final');
             const storyCount = projEntries.filter(e => (e.format || '').toLowerCase().includes('story') || (e.format || '').toLowerCase().includes('stories')).length;
             const feedCount = projEntries.length - storyCount;
 
@@ -2617,38 +2641,172 @@
         function renderEvaluationView() {
             const total = state.entries.length;
             const finalItems = state.entries.filter(e => e.status === 'Final');
-            const revItems = state.entries.filter(e => e.status === 'Revisi');
+            const planningAll = state.entries.filter(e => e.status === 'Planning');
+            const planningDone = planningAll.filter(e => e.statusDetails?.planResult).length;
+            const editingAll = state.entries.filter(e => e.status === 'Editing');
+            const editingDone = editingAll.filter(e => e.statusDetails?.editEndTime).length;
+            const inProd = state.entries.filter(e => e.status === 'Produksi');
+            const totalShootDays = inProd.reduce((s, e) => s + (Number(e.statusDetails?.shootDays) || 1), 0);
+
+            const revItems = state.entries.filter(e =>
+                e.status === 'Revisi' ||
+                (e.metrics?.revisionCount || 0) > 0 ||
+                Boolean(e.metrics?.revisionReason?.trim())
+            );
+            const totalRevFreq = state.entries.reduce((s, e) => {
+                const cnt = Number(e.metrics?.revisionCount) || 0;
+                if (cnt > 0) return s + cnt;
+                if (e.status === 'Revisi' || Boolean(e.metrics?.revisionReason?.trim())) return s + 1;
+                return s;
+            }, 0);
             const pendingDelayed = state.entries.filter(e => ['Pending', 'Delayed'].includes(e.status));
 
+            // --- DATA TAB 1: DATABASE KONTEN & PERFORMA ---
             const totalViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
-            const totalEng = state.entries.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const totalReach = state.entries.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+            const totalLike = state.entries.reduce((s, e) => s + (e.metrics?.like || 0), 0);
+            const totalComment = state.entries.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
+            const totalRepost = state.entries.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
+            const totalShare = state.entries.reduce((s, e) => s + (e.metrics?.share || 0), 0);
+            const totalSave = state.entries.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+            const totalEng = totalLike + totalComment + totalRepost + totalShare + totalSave;
             const overallER = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
 
-            const sortedByViews = [...finalItems].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0));
-            const topContent = sortedByViews[0];
-            const lowContent = sortedByViews[sortedByViews.length - 1];
+            const hookRated = state.entries.filter(e => (e.metrics?.hookRate || 0) > 0);
+            const meanHook = hookRated.length
+                ? (hookRated.reduce((s, e) => s + e.metrics.hookRate, 0) / hookRated.length).toFixed(1)
+                : '0.0';
+
+            const brandStats = {};
+            const funnelStats = {};
+            state.entries.forEach(e => {
+                const b = e.brand || 'Tanpa Brand';
+                if (!brandStats[b]) brandStats[b] = { count: 0, views: 0 };
+                brandStats[b].count += 1;
+                brandStats[b].views += (e.metrics?.views || 0);
+
+                const f = e.funnel || 'Umum';
+                funnelStats[f] = (funnelStats[f] || 0) + 1;
+            });
+            const brandBreakdownStr = Object.entries(brandStats)
+                .map(([b, d]) => `${b}: <strong>${d.count}</strong> konten (${formatNum(d.views)} Views)`)
+                .join(' • ');
+            const funnelBreakdownStr = Object.entries(funnelStats)
+                .map(([f, c]) => `${f}: <strong>${c}</strong>`)
+                .join(' | ');
+
+            // --- DATA TAB 2: PRODUKSI, GOALS PROYEK & REVISI (SOP) ---
+            const allProjectNames = [...new Set([...Object.keys(state.projectGoals), ...state.entries.map(e => e.project).filter(Boolean)])];
+            const projectSummaryLines = allProjectNames.map(pName => {
+                const g = state.projectGoals[pName] || {};
+                const pFinal = finalItems.filter(e => e.project === pName);
+                const storyCount = pFinal.filter(e => (e.format || '').toLowerCase().includes('story') || (e.format || '').toLowerCase().includes('stories')).length;
+                const feedCount = pFinal.length - storyCount;
+                const pViews = pFinal.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+                const pLike = pFinal.reduce((s, e) => s + (e.metrics?.like || 0), 0);
+                const pComment = pFinal.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
+                const pRepost = pFinal.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
+                const pShare = pFinal.reduce((s, e) => s + (e.metrics?.share || 0), 0);
+                const pSave = pFinal.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+                return `<strong>${pName}</strong>${g.desc ? ` (<em>${g.desc}</em>)` : ''}: Feed ${feedCount}/${g.feed || 0}, Story ${storyCount}/${g.story || 0}, Views ${formatNum(pViews)}/${formatNum(g.views || 0)}, Like ${formatNum(pLike)}/${formatNum(g.like || 0)}, Comment ${formatNum(pComment)}/${formatNum(g.comment || 0)}, Repost ${formatNum(pRepost)}/${formatNum(g.repost || 0)}, Share ${formatNum(pShare)}/${formatNum(g.share || 0)}, Save ${formatNum(pSave)}/${formatNum(g.save || 0)}`;
+            });
+
+            const revNotesList = revItems.map(it => {
+                const cnt = Number(it.metrics?.revisionCount) || 0;
+                const rsn = it.metrics?.revisionReason?.trim() || it.statusDetails?.revisionNotes || '';
+                return `"${it.title}" [${it.brand}] (${cnt > 0 ? cnt + 'x revisi' : 'Revisi'}${rsn ? ': ' + rsn : ''})`;
+            });
+            const kendalaNotesList = pendingDelayed.map(it => {
+                const rsn = it.statusDetails?.pendingReason || it.statusDetails?.delayedReason || 'Tanpa keterangan';
+                return `"${it.title}" [${it.status}]: ${rsn}`;
+            });
+
+            // --- DATA TAB 3: ANALYTICS, TREN TANGGAL, PILAR, HOOK, BEST & LOW CONTENT ---
+            const publishedOrViewed = state.entries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+            const scored = [...publishedOrViewed].map(item => {
+                const m = item.metrics || {};
+                const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
+                const er = m.views > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
+                return { ...item, totalEng: eng, er, score: (m.views || 0) + (eng * 10) };
+            }).sort((a, b) => b.score - a.score);
+
+            const topContent = scored[0];
+            const lowContent = scored[scored.length - 1];
+
+            const pilarTotals = {};
+            const hookTotals = {};
+            const platTotals = {};
+            const dateTotals = {};
+            state.entries.forEach(e => {
+                const m = e.metrics || {};
+                const v = m.views || 0;
+                const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
+
+                const p = e.pilar || 'Tanpa Pilar';
+                if (!pilarTotals[p]) pilarTotals[p] = { count: 0, views: 0 };
+                pilarTotals[p].count += 1;
+                pilarTotals[p].views += v;
+
+                if (e.hook) {
+                    if (!hookTotals[e.hook]) hookTotals[e.hook] = { sum: 0, n: 0, count: 0 };
+                    hookTotals[e.hook].count += 1;
+                    if ((m.hookRate || 0) > 0) {
+                        hookTotals[e.hook].sum += m.hookRate;
+                        hookTotals[e.hook].n += 1;
+                    }
+                }
+
+                const pl = e.platform || 'Lainnya';
+                if (!platTotals[pl]) platTotals[pl] = { count: 0, views: 0, eng: 0 };
+                platTotals[pl].count += 1;
+                platTotals[pl].views += v;
+                platTotals[pl].eng += eng;
+
+                const dt = e.date || 'Tanpa Tanggal';
+                if (!dateTotals[dt]) dateTotals[dt] = { views: 0, eng: 0 };
+                dateTotals[dt].views += v;
+                dateTotals[dt].eng += eng;
+            });
+
+            const sortedPilars = Object.entries(pilarTotals).sort((a, b) => b[1].views - a[1].views);
+            const bestPilar = sortedPilars[0];
+            const bestHook = Object.entries(hookTotals)
+                .filter(([, d]) => d.n > 0)
+                .map(([h, d]) => [h, (d.sum / d.n).toFixed(1), d.count])
+                .sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+            const peakDate = Object.entries(dateTotals).sort((a, b) => b[1].views - a[1].views)[0];
+            const platBreakdownStr = Object.entries(platTotals)
+                .map(([pl, d]) => `${pl}: <strong>${formatNum(d.views)}</strong> Views / <strong>${formatNum(d.eng)}</strong> Eng (${d.count} konten)`)
+                .join(' • ');
 
             document.getElementById('auto-evaluation-blocks').innerHTML = `
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Database Konten & Performa</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Tab Database Konten & Performa</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        Dari total <strong>${total} konten</strong> yang tercatat, sebanyak <strong>${finalItems.length} konten (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong> telah berstatus Final/Tayang dengan akumulasi <strong>${formatNum(totalViews)} Views</strong> dan total interaksi <strong>${formatNum(totalEng)} Engagement</strong> (Overall Engagement Rate: <strong class="text-emerald-400">${overallER}%</strong>).
+                        Total <strong>${total} konten</strong> terdata (${brandBreakdownStr || '-'}). Status saat ini: <strong>${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong>, <strong>${inProd.length} Produksi</strong> (${totalShootDays} hari syuting), <strong>${editingDone}/${editingAll.length} Editing Selesai</strong>, dan <strong>${planningDone}/${planningAll.length} Planning Selesai</strong>.<br>
+                        Akumulasi performa mencapai <strong>${formatNum(totalViews)} Views</strong> (Reach: <strong>${formatNum(totalReach)}</strong>), total interaksi <strong>${formatNum(totalEng)} Engagement</strong> (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER <strong class="text-emerald-400">${overallER}%</strong>, rata-rata 3s Hook Rate <strong class="text-amber-400">${meanHook}%</strong>, serta sebaran Funnel (${funnelBreakdownStr || '-'}).
                     </p>
                 </div>
 
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Evaluasi Produksi & Revisi (SOP)</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Evaluasi Tab Produksi, Goals Proyek & Revisi (SOP)</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        Terdapat <strong>${revItems.length} konten</strong> dalam status Revisi dan <strong>${pendingDelayed.length} konten</strong> mengalami Pending/Delayed. 
-                        ${revItems.length > 0 ? `Fokus perbaikan revisi: <em>"${revItems[0].statusDetails?.revisionNotes || 'Perlu pengecekan detail brief'}"</em>.` : 'Alur produksi berjalan sesuai jadwal SOP tanpa hambatan revisi.'}
+                        ${projectSummaryLines.length ? `<strong>Realisasi Goals Proyek (Status Final):</strong><br>${projectSummaryLines.map(line => `• ${line}`).join('<br>')}<br>` : ''}
+                        <strong>Revision Records & Kendala:</strong> Tercatat <strong>${revItems.length} konten (${totalRevFreq}x revisi)</strong> dan <strong>${pendingDelayed.length} konten</strong> berstatus Pending/Delayed.
+                        ${revNotesList.length > 0 ? `<br>• <em>Detail Revisi:</em> ${revNotesList.join('; ')}.` : ''}
+                        ${kendalaNotesList.length > 0 ? `<br>• <em>Kendala Pending/Delayed:</em> ${kendalaNotesList.join('; ')}.` : ''}
+                        ${revNotesList.length === 0 && kendalaNotesList.length === 0 ? ' Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.' : ''}
                     </p>
                 </div>
 
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Insight Best & Low Content</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Evaluasi Tab Analytics, Tren Tanggal, Best & Low Content</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        ${topContent ? `<strong>Best Content:</strong> "${topContent.title}" (${topContent.platform} - ${topContent.brand}) berhasil meraih <strong>${formatNum(topContent.metrics?.views)} Views</strong> dengan 3s Hook Rate <strong>${topContent.metrics?.hookRate || 0}%</strong>.` : 'Belum ada konten tayang.'}
-                        ${lowContent && lowContent.id !== topContent?.id ? `<br><strong>Perlu Optimasi:</strong> "${lowContent.title}" (${formatNum(lowContent.metrics?.views)} Views) — disarankan evaluasi ulang pada 3 detik pertama (Hook) dan jam posting.` : ''}
+                        ${platBreakdownStr ? `<strong>Performa Lintas Platform:</strong> ${platBreakdownStr}.` : ''}
+                        ${peakDate ? ` Puncak performa harian pada tanggal <strong>${peakDate[0]}</strong> (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).` : ''}<br>
+                        ${topContent ? `<strong>Best Content:</strong> "${topContent.title}" (${topContent.platform} - ${topContent.brand}) meraih <strong>${formatNum(topContent.metrics?.views)} Views</strong>, ${formatNum(topContent.totalEng)} Engagement (ER ${topContent.er}%), Hook Rate <strong>${topContent.metrics?.hookRate || 0}%</strong>, Avg Watch Time <strong>${topContent.metrics?.avgWatchTime || '00:00'}</strong>.` : 'Belum ada konten tayang.'}
+                        ${lowContent && lowContent.id !== topContent?.id ? `<br><strong>Low Content (Perlu Optimasi):</strong> "${lowContent.title}" (${lowContent.platform} - ${lowContent.brand}) dengan <strong>${formatNum(lowContent.metrics?.views)} Views</strong>, ${formatNum(lowContent.totalEng)} Engagement (ER ${lowContent.er}%), Hook Rate <strong>${lowContent.metrics?.hookRate || 0}%</strong>.` : ''}
+                        ${bestPilar ? `<br><strong>Content Pilar & Jenis Hook Terkuat:</strong> Pilar <em>"${bestPilar[0]}"</em> (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten)${bestHook ? ` & Hook <em>"${bestHook[0]}"</em> (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.` : ''}
                     </p>
                 </div>
             `;
@@ -2663,15 +2821,23 @@
                 : sourceEntries.filter(e => e.brand === brandFilter);
 
             const totalViews = items.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalReach = items.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
             const totalLike = items.reduce((s, e) => s + (e.metrics?.like || 0), 0);
             const totalComment = items.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
             const totalRepost = items.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
             const totalShare = items.reduce((s, e) => s + (e.metrics?.share || 0), 0);
             const totalSave = items.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+            const totalEng = totalLike + totalComment + totalRepost + totalShare + totalSave;
+            const overallER = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
 
-            const finalCount = items.filter(e => e.status === 'Final').length;
+            const finalItems = items.filter(e => e.status === 'Final');
+            const finalCount = finalItems.length;
             const prodCount = items.filter(e => ['Planning', 'Produksi', 'Editing'].includes(e.status)).length;
-            const issueItems = items.filter(e => ['Revisi', 'Pending', 'Delayed'].includes(e.status));
+            const issueItems = items.filter(e =>
+                ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
+                (e.metrics?.revisionCount || 0) > 0 ||
+                Boolean(e.metrics?.revisionReason?.trim())
+            );
             const bestItem = [...items].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0))[0];
 
             let reportText = `*LAPORAN HARIAN CREATIVE & CONTENT PERFORMANCE*\n`;
@@ -2679,14 +2845,26 @@
             reportText += `Brand: ${brandFilter === 'ALL' ? 'Semua Brand (' + state.brands.join(', ') + ')' : brandFilter}\n`;
             reportText += `====================================\n\n`;
 
-            reportText += `*1. RINGKASAN PRODUKSI (SOP)*\n`;
+            reportText += `*1. RINGKASAN PRODUKSI & GOALS PROYEK (SOP)*\n`;
             reportText += `• Total Konten Terdata: ${items.length} Konten\n`;
             reportText += `• Final / Sudah Tayang: ${finalCount} Konten\n`;
             reportText += `• On-Progress (Plan/Prod/Edit): ${prodCount} Konten\n`;
-            reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Konten\n\n`;
+            reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Konten\n`;
 
-            reportText += `*2. REKAP PERFORMA KONTEN*\n`;
-            reportText += `• Total Views: ${formatNum(totalViews)}\n`;
+            const relevantProjects = [...new Set(items.map(i => i.project).filter(Boolean))];
+            relevantProjects.forEach(pName => {
+                const g = state.projectGoals[pName];
+                if (g) {
+                    const pFinal = finalItems.filter(i => i.project === pName);
+                    const pViews = pFinal.reduce((s, i) => s + (i.metrics?.views || 0), 0);
+                    reportText += `• Goal Proyek [${pName}]: ${pFinal.length}/${(g.feed || 0) + (g.story || 0)} Konten Final | ${formatNum(pViews)}/${formatNum(g.views || 0)} Views\n`;
+                }
+            });
+            reportText += `\n`;
+
+            reportText += `*2. REKAP PERFORMA KONTEN & ANALYTICS*\n`;
+            reportText += `• Total Views: ${formatNum(totalViews)}${totalReach > 0 ? ` (Reach: ${formatNum(totalReach)})` : ''}\n`;
+            reportText += `• Total Engagement: ${formatNum(totalEng)} (ER: ${overallER}%)\n`;
             reportText += `• Like: ${formatNum(totalLike)} | Comment: ${formatNum(totalComment)}\n`;
             reportText += `• Repost: ${formatNum(totalRepost)} | Share: ${formatNum(totalShare)} | Save: ${formatNum(totalSave)}\n`;
             if (bestItem && (bestItem.metrics?.views || 0) > 0) {
@@ -2704,8 +2882,15 @@
                 reportText += `*4. CATATAN REVISI & KENDALA*\n`;
                 issueItems.forEach(it => {
                     const sd = it.statusDetails || {};
-                    const reason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || '-';
-                    reportText += `• [${it.status}] ${it.title}: ${reason}\n`;
+                    const revCount = Number(it.metrics?.revisionCount) || 0;
+                    const revReason = it.metrics?.revisionReason?.trim() || '';
+                    const metricRevText = (revCount > 0 || revReason)
+                        ? `Revisi ${revCount > 0 ? revCount + 'x' : ''}${revReason ? (revCount > 0 ? ' - ' : '') + revReason : ''}`
+                        : '';
+                    const statusReason = sd.revisionNotes || sd.pendingReason || sd.delayedReason || '';
+                    const combined = [statusReason, metricRevText].filter(Boolean).join(' | ') || '-';
+                    const labelStatus = ['Revisi', 'Pending', 'Delayed'].includes(it.status) ? it.status : `${it.status} / Pernah Revisi`;
+                    reportText += `• [${labelStatus}] ${it.title}: ${combined}\n`;
                 });
                 reportText += `\n`;
             }
@@ -2796,7 +2981,9 @@
             const activeProjects = prjVal !== 'ALL' ? [prjVal] : [...new Set(items.map(i => i.project).filter(Boolean))];
             const goalsHtml = activeProjects.length ? activeProjects.map(proj => {
                 const g = state.projectGoals[proj] || { feed: 0, story: 0, desc: '-', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0 };
-                const pItems = items.filter(i => i.project === proj);
+                const pItems = items.filter(i => i.project === proj && i.status === 'Final');
+                const storyCount = pItems.filter(i => (i.format || '').toLowerCase().includes('story') || (i.format || '').toLowerCase().includes('stories')).length;
+                const feedCount = pItems.length - storyCount;
                 const rViews = pItems.reduce((s, i) => s + (i.metrics?.views || 0), 0);
                 const rLike = pItems.reduce((s, i) => s + (i.metrics?.like || 0), 0);
                 const rComment = pItems.reduce((s, i) => s + (i.metrics?.comment || 0), 0);
@@ -2807,7 +2994,7 @@
                     <div class="border border-zinc-300 rounded-lg p-3 text-xs space-y-1">
                         <div class="font-bold text-zinc-900">Proyek: ${proj}</div>
                         <div class="text-zinc-700">1. Goal Proyek: ${g.desc || '-'}</div>
-                        <div class="text-zinc-700">2. Target Feed: ${pItems.length}/${g.feed || 0} | 3. Target Story: 0/${g.story || 0}</div>
+                        <div class="text-zinc-700">2. Target Feed: ${feedCount}/${g.feed || 0} | 3. Target Story: ${storyCount}/${g.story || 0}</div>
                         <div class="text-zinc-700">4. Views: ${formatNum(rViews)}/${formatNum(g.views)} | 5. Like: ${formatNum(rLike)}/${formatNum(g.like)} | 6. Comment: ${formatNum(rComment)}/${formatNum(g.comment)}</div>
                         <div class="text-zinc-700">7. Repost: ${formatNum(rRepost)}/${formatNum(g.repost)} | 8. Share: ${formatNum(rShare)}/${formatNum(g.share)} | 9. Save: ${formatNum(rSave)}/${formatNum(g.save)}</div>
                     </div>
