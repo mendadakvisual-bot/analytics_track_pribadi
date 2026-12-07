@@ -4322,20 +4322,6 @@
                     doc.text(`Halaman ${p} dari ${totalReportPages}`, pageW - marginX, pageH - 5.5, { align: 'right' });
                 }
 
-                // Embedded payload for Import PDF compatibility
-                const payload = {
-                    __CREATIVE_DAILY_HUB_EXPORT__: true,
-                    exportedAt: new Date().toISOString(),
-                    state
-                };
-                const encodedPayload = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-                doc.addPage();
-                doc.setFontSize(8);
-                doc.setTextColor(113, 113, 122);
-                doc.text('SYSTEM_DATA_PAYLOAD_DO_NOT_EDIT:', marginX, 14);
-                doc.setFontSize(6);
-                doc.text(doc.splitTextToSize(encodedPayload, usableW), marginX, 20);
-
                 doc.save(`Daily-Content-Performance-Report-${new Date().toISOString().split('T')[0]}.pdf`);
                 showToast('File PDF berhasil diunduh!');
             } catch (err) {
@@ -4343,83 +4329,4 @@
                 showToast('Gagal membuat file PDF. Pastikan koneksi library aktif.', 'info');
             }
         }
-
-        async function handleImportPDF(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (!window.pdfjsLib) {
-                showToast('Library PDF.js belum siap.', 'info');
-                return;
-            }
-
-            try {
-                showToast('Membaca isi file PDF...', 'info');
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-                let fullText = '';
-                for (let p = 1; p <= pdf.numPages; p++) {
-                    const page = await pdf.getPage(p);
-                    const content = await page.getTextContent();
-                    fullText += content.items.map(item => item.str).join(' ') + '\n';
-                }
-
-                const payloadMatch = fullText.match(/SYSTEM_DATA_PAYLOAD_DO_NOT_EDIT:\s*([A-Za-z0-9+/=]+)/);
-                if (payloadMatch && payloadMatch[1]) {
-                    const cleanBase64 = payloadMatch[1].replace(/\s+/g, '');
-                    const decodedJson = decodeURIComponent(escape(atob(cleanBase64)));
-                    const parsed = JSON.parse(decodedJson);
-                    if (parsed && parsed.__CREATIVE_DAILY_HUB_EXPORT__ && parsed.state) {
-                        state = parsed.state;
-                        saveStateToStorage();
-                        renderAllViews();
-                        showToast(`Import PDF berhasil! ${state.entries.length} data laporan dimuat utuh.`);
-                        event.target.value = '';
-                        return;
-                    }
-                }
-
-                const dateRegex = /\b(20\d{2}-\d{2}-\d{2})\b/g;
-                const datesFound = [...fullText.matchAll(dateRegex)].map(m => m[1]);
-                if (datesFound.length > 0) {
-                    const uniqueDates = [...new Set(datesFound)];
-                    uniqueDates.forEach((dStr, idx) => {
-                        state.entries.unshift({
-                            id: 'pdf-imp-' + Date.now() + '-' + idx,
-                            date: dStr,
-                            brand: 'Sadu',
-                            project: 'Import PDF',
-                            title: `Konten Import PDF (${dStr})`,
-                            pilar: 'Umum',
-                            funnel: 'TOFU (Awareness)',
-                            status: 'Final',
-                            statusDetails: { postTime: '12:00' },
-                            duration: '-',
-                            platform: 'Instagram',
-                            format: 'reels',
-                            categoryBcs: '-',
-                            objective: '-',
-                            hook: '-',
-                            metricsPlatform: 'Instagram',
-                            metrics: {
-                                views: 0, reach: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0,
-                                followersActivity: 0, nonFollower: 0, genderMan: 0, genderWomen: 0,
-                                hookRate: 0, avgWatchTime: '00:00', revisionCount: 0, revisionReason: ''
-                            }
-                        });
-                    });
-                    saveStateToStorage();
-                    renderAllViews();
-                    showToast(`Berhasil menarik ${uniqueDates.length} entri tanggal dari PDF!`);
-                } else {
-                    showToast('Tidak ditemukan data laporan yang bisa di-import pada PDF ini.', 'info');
-                }
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal meng-import file PDF.', 'info');
-            }
-            event.target.value = '';
-        }
-    </script>
-</body>
-</html>
+// ... existing code ... -->
