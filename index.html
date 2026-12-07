@@ -3177,15 +3177,12 @@
                 left: `${pilar} (${d.count} konten)`,
                 right: `${formatNum(d.views)} Views`
             }));
-            const hookIndividualRows = [];
-            analyticsItems.forEach(e => {
-                if (!e.hook) return;
-                const m = e.metrics || {};
-                const hr = (m.hookRate || 0) > 0 ? `${m.hookRate}%` : '0.0%';
-                hookIndividualRows.push({
-                    hookName: e.hook,
-                    hookMeta: `${e.title} (${e.platform}) — Hook Rate: ${hr}`
-                });
+            const hookRows = Object.entries(hookMap).map(([hook, d]) => {
+                const avg = d.n ? (d.sum / d.n).toFixed(1) : '0.0';
+                return {
+                    left: `${hook} (${d.count}x)`,
+                    right: `Avg Hook Rate: ${avg}%`
+                };
             });
 
             const evalResult = buildCreativeEvaluationBlocks(items);
@@ -3211,7 +3208,7 @@
                 top5,
                 low5,
                 pilarRows,
-                hookIndividualRows,
+                hookRows,
                 evalPlainText: evalResult.plainText,
                 evalHtmlBlocks: evalResult.htmlBlocks,
                 managerReport
@@ -3231,17 +3228,17 @@
                 return `<div class="border border-zinc-300 rounded-lg p-3 bg-white">${buildDateTrendSvg(subset, label, true)}</div>`;
             }).join('');
 
-            const maxPilarHookLen = Math.max(d.pilarRows.length, d.hookIndividualRows.length);
+            const maxPilarHookLen = Math.max(d.pilarRows.length, d.hookRows.length);
             let pilarHookHtmlRows = '';
             for (let i = 0; i < maxPilarHookLen; i++) {
                 const pRow = d.pilarRows[i] || { left: '-', right: '-' };
-                const hRow = d.hookIndividualRows[i] || { hookName: '-', hookMeta: '-' };
+                const hRow = d.hookRows[i] || { left: '-', right: '-' };
                 pilarHookHtmlRows += `
                     <tr>
                         <td class="border border-zinc-300 p-2">${pRow.left}</td>
                         <td class="border border-zinc-300 p-2 font-semibold">${pRow.right}</td>
-                        <td class="border border-zinc-300 p-2">${hRow.hookName}</td>
-                        <td class="border border-zinc-300 p-2 font-semibold">${hRow.hookMeta}</td>
+                        <td class="border border-zinc-300 p-2">${hRow.left}</td>
+                        <td class="border border-zinc-300 p-2 font-semibold">${hRow.right}</td>
                     </tr>
                 `;
             }
@@ -4001,12 +3998,12 @@
                 doc.setTextColor(15, 23, 42);
                 doc.text('3C. PERFORMA BERDASARKAN CONTENT PILAR & EFEKTIVITAS JENIS HOOK', margin, curY);
 
-                const maxPH = Math.max(d.pilarRows.length, d.hookIndividualRows.length);
+                const maxPH = Math.max(d.pilarRows.length, d.hookRows.length);
                 const phBody = [];
                 for (let i = 0; i < maxPH; i++) {
                     const pr = d.pilarRows[i] || { left: '-', right: '-' };
-                    const hr = d.hookIndividualRows[i] || { hookName: '-', hookMeta: '-' };
-                    phBody.push([pr.left, pr.right, hr.hookName, hr.hookMeta]);
+                    const hr = d.hookRows[i] || { left: '-', right: '-' };
+                    phBody.push([pr.left, pr.right, hr.left, hr.right]);
                 }
 
                 doc.autoTable({
@@ -4016,7 +4013,7 @@
                     styles: { fontSize: 7, cellPadding: 2, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2 },
                     headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
                     alternateRowStyles: { fillColor: [248, 250, 252] },
-                    head: [['Content Pilar', 'Akumulasi Views Pilar', 'Jenis Hook (3 Detik Pertama)', 'Detail / Hook Rate Per Hook']],
+                    head: [['Content Pilar', 'Akumulasi Views Pilar', 'Jenis Hook (3 Detik Pertama)', 'Rata-Rata Hook Rate']],
                     body: phBody.length ? phBody : [['-', '-', '-', '-']]
                 });
 
