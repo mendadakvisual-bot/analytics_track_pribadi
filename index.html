@@ -151,6 +151,9 @@
         <section id="view-database" class="space-y-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="db-kpi-cards"></div>
 
+            <!-- Folder Arsip Per Bulan & Tahun -->
+            <div id="db-month-folders" class="glass-card rounded-2xl p-4 space-y-3"></div>
+
             <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 flex-1">
                     <div class="relative flex-1 min-w-[200px]">
@@ -580,7 +583,13 @@
 
                         <div>
                             <label class="block text-xs font-medium text-zinc-300 mb-1.5">Judul / Ide Konten <span class="text-rose-500">*</span></label>
-                            <input type="text" id="f-title" required placeholder="Ketik judul atau ide utama konten..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <select id="f-title-select" onchange="handleTitleSelectChange()" class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <option value="">-- Pilih Judul / Ide Tersimpan --</option>
+                                </select>
+                                <input type="text" id="f-title" required placeholder="Ketik judul atau ide utama konten..." class="w-full bg-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <p class="text-[11px] text-zinc-500 mt-1.5">Pilih dari dropdown di kiri untuk mengisi otomatis detail konten sebelumnya, atau ketik judul baru di kanan.</p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -816,6 +825,9 @@
                         <p class="text-xs text-zinc-600">Filter Brand, Proyek, dan Platform lalu klik Download PDF Sekarang.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <select id="pdf-filter-period" onchange="renderPdfPreviewContent();" class="bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-800">
+                            <option value="ALL">Semua Bulan & Tahun</option>
+                        </select>
                         <select id="pdf-filter-brand" onchange="populatePdfProjectFilter(); renderPdfPreviewContent();" class="bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-800">
                             <option value="ALL">Semua Brand</option>
                         </select>
@@ -1012,6 +1024,7 @@
         }
 
         let state = loadStateFromStorage();
+        let selectedMonthYear = 'ALL';
 
         function loadStateFromStorage() {
             try {
@@ -1213,6 +1226,14 @@
             populateCustomFieldDropdown('f-category-bcs-select', state.categoriesBcs, '-- Pilih Category --');
             populateCustomFieldDropdown('f-objective-select', state.objectives, '-- Pilih Objective --');
             populateCustomFieldDropdown('f-hook-select', state.hooks, '-- Pilih Hook --');
+
+            const uniqueTitles = [];
+            state.entries.forEach(e => {
+                if (e.title && !uniqueTitles.some(t => t.toLowerCase() === e.title.toLowerCase())) {
+                    uniqueTitles.push(e.title);
+                }
+            });
+            populateCustomFieldDropdown('f-title-select', uniqueTitles, '-- Pilih Judul / Ide Tersimpan --');
         }
 
         function populateCustomFieldDropdown(selectId, items, placeholder) {
@@ -1286,6 +1307,10 @@
                 fillProjectGoalsInForm(item.project);
 
                 document.getElementById('f-title').value = item.title;
+                const matchedTitleOpt = Array.from(document.getElementById('f-title-select').options)
+                    .find(opt => opt.value.toLowerCase() === (item.title || '').toLowerCase());
+                document.getElementById('f-title-select').value = matchedTitleOpt ? matchedTitleOpt.value : '';
+
                 document.getElementById('f-pilar').value = item.pilar || '';
                 if (state.pilars.includes(item.pilar)) document.getElementById('f-pilar-select').value = item.pilar;
 
@@ -1322,6 +1347,7 @@
                 document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
                 document.getElementById('f-project-select').value = '';
                 document.getElementById('f-project-custom').value = '';
+                document.getElementById('f-title-select').value = '';
                 fillProjectGoalsInForm('');
 
                 document.getElementById('f-platform-select').value = '';
@@ -1364,6 +1390,57 @@
             if (state.projectGoals[val]) {
                 fillProjectGoalsInForm(val);
             }
+        }
+
+        function handleTitleSelectChange() {
+            const selectedTitle = document.getElementById('f-title-select').value;
+            document.getElementById('f-title').value = selectedTitle;
+            if (!selectedTitle) return;
+
+            const matched = state.entries.find(e => e.title && e.title.toLowerCase() === selectedTitle.toLowerCase());
+            if (!matched) return;
+
+            // 1. Content Pilar
+            document.getElementById('f-pilar').value = matched.pilar || '';
+            const matchedPilarOpt = Array.from(document.getElementById('f-pilar-select').options)
+                .find(opt => opt.value.toLowerCase() === (matched.pilar || '').toLowerCase());
+            document.getElementById('f-pilar-select').value = matchedPilarOpt ? matchedPilarOpt.value : '';
+
+            // 2. Funnel
+            if (matched.funnel) {
+                const funnelSelect = document.getElementById('f-funnel');
+                const matchedFunnelOpt = Array.from(funnelSelect.options).find(opt => opt.value === matched.funnel);
+                if (matchedFunnelOpt) funnelSelect.value = matched.funnel;
+            }
+
+            // 3. Status Produksi
+            if (matched.status) {
+                document.getElementById('f-status').value = matched.status;
+                handleStatusChange(matched.statusDetails || {});
+            }
+
+            // 4. Durasi Video
+            document.getElementById('f-duration').value = matched.duration || '';
+
+            // 5. Category (BCS)
+            document.getElementById('f-category-bcs').value = matched.categoryBcs || '';
+            const matchedCatOpt = Array.from(document.getElementById('f-category-bcs-select').options)
+                .find(opt => opt.value.toLowerCase() === (matched.categoryBcs || '').toLowerCase());
+            document.getElementById('f-category-bcs-select').value = matchedCatOpt ? matchedCatOpt.value : '';
+
+            // 6. Objective Konten
+            document.getElementById('f-objective').value = matched.objective || '';
+            const matchedObjOpt = Array.from(document.getElementById('f-objective-select').options)
+                .find(opt => opt.value.toLowerCase() === (matched.objective || '').toLowerCase());
+            document.getElementById('f-objective-select').value = matchedObjOpt ? matchedObjOpt.value : '';
+
+            // 7. Jenis Hook (3 Detik Pertama)
+            document.getElementById('f-hook').value = matched.hook || '';
+            const matchedHookOpt = Array.from(document.getElementById('f-hook-select').options)
+                .find(opt => opt.value.toLowerCase() === (matched.hook || '').toLowerCase());
+            document.getElementById('f-hook-select').value = matchedHookOpt ? matchedHookOpt.value : '';
+
+            showToast('Detail konten otomatis terisi dari data sebelumnya!', 'info');
         }
 
         function fillProjectGoalsInForm(projectName) {
@@ -2002,7 +2079,93 @@
         // =========================================================================
         // RENDER TAB 1: DATABASE KONTEN & PERFORMA
         // =========================================================================
+        function formatMonthYearLabel(ym) {
+            if (!ym || ym === 'ALL') return 'Semua Bulan & Tahun';
+            const parts = ym.split('-');
+            if (parts.length < 2) return ym;
+            const year = parts[0];
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            return `${monthNames[monthIdx] || parts[1]} ${year}`;
+        }
+
+        function selectMonthYearFolder(ym) {
+            selectedMonthYear = ym;
+            renderDatabaseTable();
+        }
+
+        function renderMonthYearFolders() {
+            const container = document.getElementById('db-month-folders');
+            if (!container) return;
+
+            const monthMap = {};
+            state.entries.forEach(item => {
+                if (!item.date || item.date.length < 7) return;
+                const ym = item.date.slice(0, 7);
+                if (!monthMap[ym]) monthMap[ym] = { count: 0, views: 0 };
+                monthMap[ym].count += 1;
+                monthMap[ym].views += (item.metrics?.views || 0);
+            });
+
+            const sortedKeys = Object.keys(monthMap).sort((a, b) => b.localeCompare(a));
+            if (selectedMonthYear !== 'ALL' && !sortedKeys.includes(selectedMonthYear)) {
+                selectedMonthYear = 'ALL';
+            }
+
+            const totalAllCount = state.entries.length;
+            const totalAllViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+
+            const allCardActive = selectedMonthYear === 'ALL';
+            const allCardHtml = `
+                <button type="button" onclick="selectMonthYearFolder('ALL')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${allCardActive ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md shadow-indigo-500/10' : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60'}">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${allCardActive ? 'bg-indigo-600 text-white' : 'bg-zinc-800 text-zinc-400'}">
+                        <i data-lucide="${allCardActive ? 'folder-open' : 'folder'}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">Semua Bulan & Tahun</div>
+                        <div class="text-[11px] ${allCardActive ? 'text-indigo-300' : 'text-zinc-500'}">${totalAllCount} Konten • ${formatNum(totalAllViews)} Views</div>
+                    </div>
+                </button>
+            `;
+
+            const monthCardsHtml = sortedKeys.map(ym => {
+                const info = monthMap[ym];
+                const isActive = selectedMonthYear === ym;
+                return `
+                    <button type="button" onclick="selectMonthYearFolder('${ym}')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${isActive ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md shadow-indigo-500/10' : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60'}">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isActive ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40' : 'bg-zinc-800 text-amber-400/80'}">
+                            <i data-lucide="${isActive ? 'folder-open' : 'folder'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${formatMonthYearLabel(ym)}</div>
+                            <div class="text-[11px] ${isActive ? 'text-indigo-300' : 'text-zinc-500'}">${info.count} Konten • ${formatNum(info.views)} Views</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="folder-kanban" class="w-4 h-4 text-amber-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-200">Folder Arsip Data Per Bulan & Tahun</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-400">${sortedKeys.length} Folder</span>
+                    </div>
+                    <span class="text-[11px] text-zinc-400">Klik folder bulan untuk menampilkan & siap Export PDF periode tersebut</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                    ${allCardHtml}
+                    ${monthCardsHtml}
+                </div>
+            `;
+        }
+
         function renderDatabaseTable() {
+            renderMonthYearFolders();
+
             const search = document.getElementById('search-input').value.toLowerCase();
             const brandFilter = document.getElementById('filter-brand').value;
             const platformFilter = document.getElementById('filter-platform').value;
@@ -2010,13 +2173,14 @@
             const sortOrder = document.getElementById('sort-date').value;
 
             let filtered = state.entries.filter(item => {
+                const matchMonth = selectedMonthYear === 'ALL' || (item.date && item.date.startsWith(selectedMonthYear));
                 const matchSearch = item.title.toLowerCase().includes(search) ||
                     item.project.toLowerCase().includes(search) ||
                     (item.hook && item.hook.toLowerCase().includes(search));
                 const matchBrand = brandFilter === 'ALL' || item.brand === brandFilter;
                 const matchPlatform = platformFilter === 'ALL' || item.platform.toLowerCase() === platformFilter.toLowerCase();
                 const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
-                return matchSearch && matchBrand && matchPlatform && matchStatus;
+                return matchMonth && matchSearch && matchBrand && matchPlatform && matchStatus;
             });
 
             filtered.sort((a, b) => {
@@ -3019,8 +3183,19 @@
         // PREVIEW EXPORT PDF & DIRECT PDF DOWNLOAD (SESUAI LAMPIRAN PDF)
         // =========================================================================
         function openExportPreviewModal() {
+            const periodSel = document.getElementById('pdf-filter-period');
             const bSel = document.getElementById('pdf-filter-brand');
             const platSel = document.getElementById('pdf-filter-platform');
+
+            const monthKeys = [...new Set(
+                state.entries
+                    .filter(e => e.date && e.date.length >= 7)
+                    .map(e => e.date.slice(0, 7))
+            )].sort((a, b) => b.localeCompare(a));
+
+            periodSel.innerHTML = '<option value="ALL">Semua Bulan & Tahun</option>' +
+                monthKeys.map(ym => `<option value="${ym}">${formatMonthYearLabel(ym)}</option>`).join('');
+            periodSel.value = monthKeys.includes(selectedMonthYear) ? selectedMonthYear : 'ALL';
 
             bSel.innerHTML = '<option value="ALL">Semua Brand</option>' +
                 state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
@@ -3052,15 +3227,17 @@
         }
 
         function getFilteredPdfEntries() {
+            const periodVal = document.getElementById('pdf-filter-period')?.value || 'ALL';
             const bVal = document.getElementById('pdf-filter-brand')?.value || 'ALL';
             const prjVal = document.getElementById('pdf-filter-project')?.value || 'ALL';
             const platVal = document.getElementById('pdf-filter-platform')?.value || 'ALL';
 
             return state.entries.filter(e => {
+                const okPeriod = periodVal === 'ALL' || (e.date && e.date.startsWith(periodVal));
                 const okBrand = bVal === 'ALL' || e.brand === bVal;
                 const okProj = prjVal === 'ALL' || e.project === prjVal;
                 const okPlat = platVal === 'ALL' || e.platform.toLowerCase() === platVal.toLowerCase();
-                return okBrand && okProj && okPlat;
+                return okPeriod && okBrand && okProj && okPlat;
             });
         }
 
@@ -3084,6 +3261,7 @@
 
         function buildPdfStructuredReportData() {
             const items = getFilteredPdfEntries();
+            const periodVal = document.getElementById('pdf-filter-period')?.value || 'ALL';
             const bVal = document.getElementById('pdf-filter-brand')?.value || 'ALL';
             const prjVal = document.getElementById('pdf-filter-project')?.value || 'ALL';
             const platVal = document.getElementById('pdf-filter-platform')?.value || 'ALL';
@@ -3191,6 +3369,8 @@
 
             return {
                 items,
+                periodVal,
+                periodLabel: formatMonthYearLabel(periodVal),
                 bVal,
                 prjVal,
                 platVal,
@@ -3266,7 +3446,7 @@
                         <p class="text-xs text-zinc-600 mt-0.5">SOP Marketing & Analytics Report (Lengkap)</p>
                     </div>
                     <div class="text-xs text-zinc-700 sm:text-right space-y-0.5">
-                        <div><strong>Brand:</strong> ${d.bVal} &nbsp;|&nbsp; <strong>Proyek:</strong> ${d.prjVal} &nbsp;|&nbsp; <strong>Platform:</strong> ${d.platVal}</div>
+                        <div><strong>Periode:</strong> ${d.periodLabel} &nbsp;|&nbsp; <strong>Brand:</strong> ${d.bVal} &nbsp;|&nbsp; <strong>Proyek:</strong> ${d.prjVal} &nbsp;|&nbsp; <strong>Platform:</strong> ${d.platVal}</div>
                         <div>Dicetak: ${printedAt}</div>
                     </div>
                 </div>
@@ -3718,7 +3898,7 @@
 
                 doc.setFont('helvetica', 'bold');
                 doc.setTextColor(30, 41, 59);
-                doc.text(`Brand: ${d.bVal}   |   Proyek: ${d.prjVal}   |   Platform: ${d.platVal}`, pageW - margin, 14, { align: 'right' });
+                doc.text(`Periode: ${d.periodLabel}   |   Brand: ${d.bVal}   |   Proyek: ${d.prjVal}   |   Platform: ${d.platVal}`, pageW - margin, 14, { align: 'right' });
                 doc.setFont('helvetica', 'normal');
                 doc.setTextColor(71, 85, 105);
                 doc.text(`Dicetak: ${printedAt}`, pageW - margin, 19, { align: 'right' });
