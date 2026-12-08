@@ -1679,6 +1679,7 @@
                     </div>
                 `;
                 bindComplementPercentage('m-followers-activity', 'm-non-follower');
+                bindComplementPercentage('m-non-follower', 'm-followers-activity');
                 bindComplementPercentage('m-gender-man', 'm-gender-women');
                 bindComplementPercentage('m-gender-women', 'm-gender-man');
             } else if (platform === 'tiktok') {
@@ -1751,7 +1752,9 @@
                     </div>
                 `;
                 bindComplementPercentage('m-new-viewers', 'm-returning-viewers');
+                bindComplementPercentage('m-returning-viewers', 'm-new-viewers');
                 bindComplementPercentage('m-followers', 'm-non-followers');
+                bindComplementPercentage('m-non-followers', 'm-followers');
                 bindComplementPercentage('m-gender-man', 'm-gender-women');
                 bindComplementPercentage('m-gender-women', 'm-gender-man');
             } else {
