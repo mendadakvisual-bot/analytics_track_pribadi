@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creative Daily Hub — Storytelling & Performance Tracker</title>
+    <title>Creative Daily Hub — Content & Performance Tracker</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -91,15 +91,12 @@
     <header class="sticky top-0 z-40 glass-card border-b border-zinc-800/80 px-4 sm:px-8 py-4">
         <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3 w-full lg:w-auto">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-                    <i data-lucide="book-open-check" class="w-5 h-5 text-white"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg font-bold tracking-tight text-white">Creative Daily Hub</h1>
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">Storytelling Edition</span>
-                    </div>
-                    <p class="text-xs text-zinc-400">HEIA + 5 Kalimat Story Spine • Content Production & Performance Tracker</p>
+                    <h1 class="text-lg font-bold tracking-tight text-white">Creative Daily Hub</h1>
+                    <p class="text-xs text-zinc-400">Content Production, SOP & Multi-Platform Performance Tracker</p>
                 </div>
             </div>
 
@@ -133,11 +130,7 @@
 
         <!-- Main Navigation Tabs -->
         <nav class="max-w-7xl mx-auto mt-4 flex overflow-x-auto gap-2 pb-1 no-scrollbar">
-            <button type="button" onclick="switchTab('storytelling')" id="tab-storytelling" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 cursor-pointer">
-                <i data-lucide="feather" class="w-4 h-4"></i>
-                Storytelling Studio (HEIA & 5 Kalimat)
-            </button>
-            <button type="button" onclick="switchTab('database')" id="tab-database" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50 border border-transparent cursor-pointer">
+            <button type="button" onclick="switchTab('database')" id="tab-database" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 cursor-pointer">
                 <i data-lucide="database" class="w-4 h-4"></i>
                 Database Konten & Performa
             </button>
@@ -160,304 +153,9 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6">
 
         <!-- ===================================================================== -->
-        <!-- TAB 1: STORYTELLING STUDIO (HEIA + 5 KALIMAT + 3 TEKNIK)              -->
+        <!-- TAB 1: DATABASE KONTEN & PERFORMA                                     -->
         <!-- ===================================================================== -->
-        <section id="view-storytelling" class="space-y-6">
-            <!-- Banner Konsep Utama Buku -->
-            <div class="glass-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-rose-500">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-xs font-bold">THE ART OF STORY TELLING</span>
-                            <span class="text-xs text-zinc-400">Framework Praktis Produksi Konten</span>
-                        </div>
-                        <h2 class="text-lg sm:text-xl font-bold text-white">Gabungkan <span class="text-rose-400">Wadah (HEIA)</span> dengan <span class="text-indigo-400">Isi Cerita (5 Kalimat Story Spine)</span></h2>
-                        <p class="text-xs sm:text-sm text-zinc-400 max-w-3xl">
-                            Rancang skrip video pendek (Reels / TikTok) dengan meletakkan kalimat ke-3 (<strong class="text-rose-300">"Suatu hari..."</strong> — nyawa cerita) sebagai <strong class="text-white">Hook (0–3 detik)</strong>, lalu pecah bagian <strong class="text-amber-300">"Gara-gara itu"</strong> menggunakan teknik <strong class="text-white">Rantai, Detail, dan Tempo</strong>.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button type="button" onclick="loadStoryPreset('blank')" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700 transition-all cursor-pointer">
-                            + Mulai Kosong
-                        </button>
-                        <button type="button" onclick="loadStoryPreset('kreator')" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-xs font-semibold border border-rose-500/40 transition-all cursor-pointer">
-                            Contoh Buku: Kreator
-                        </button>
-                        <button type="button" onclick="loadStoryPreset('fnb')" class="px-3 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 text-xs font-semibold border border-amber-500/40 transition-all cursor-pointer">
-                            Contoh: Coffee Shop / F&B
-                        </button>
-                        <button type="button" onclick="loadStoryPreset('jasa')" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 text-xs font-semibold border border-indigo-500/40 transition-all cursor-pointer">
-                            Contoh: Jasa Kreatif
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Interactive Builder Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left Column: Form Builder Wadah HEIA + Isi 5 Kalimat -->
-                <div class="lg:col-span-7 space-y-5">
-                    <!-- Identitas Konten -->
-                    <div class="glass-card rounded-2xl p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
-                                Identitas & Value Konten
-                            </h3>
-                            <span class="text-[11px] text-zinc-400">Otomatis sinkron ke Database Konten</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs text-zinc-400 mb-1">Brand</label>
-                                <input type="text" id="st-brand" list="st-brand-list" onkeyup="updateLiveStoryScript()" onchange="updateLiveStoryScript()" placeholder="Contoh: Sadu / Azuraya" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                                <datalist id="st-brand-list"></datalist>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-zinc-400 mb-1">Nama Proyek / Campaign</label>
-                                <input type="text" id="st-project" list="st-project-list" onkeyup="updateLiveStoryScript()" onchange="updateLiveStoryScript()" placeholder="Contoh: Program 12k Spesial Mahasiswa" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                                <datalist id="st-project-list"></datalist>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-zinc-400 mb-1">Judul / Ide Utama Konten</label>
-                                <input type="text" id="st-title" onkeyup="updateLiveStoryScript()" placeholder="Judul singkat konten..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-xs text-zinc-400 mb-1">Platform</label>
-                                    <select id="st-platform" onchange="updateLiveStoryScript()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                                        <option value="Instagram">Instagram (Reels)</option>
-                                        <option value="Tiktok">TikTok</option>
-                                        <option value="YouTube Shorts">YouTube Shorts</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-zinc-400 mb-1">Value Utama (I)</label>
-                                    <select id="st-value-type" onchange="updateLiveStoryScript()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                                        <option value="Edukasi">Edukasi</option>
-                                        <option value="Hiburan">Hiburan</option>
-                                        <option value="Motivasi">Motivasi</option>
-                                        <option value="Soft-Selling & Solusi">Soft-Selling & Solusi</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 1: H — HOOK (03. SUATU HARI... - NYAWANYA CERITA) -->
-                    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-rose-500 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center">H</span>
-                                <div>
-                                    <h4 class="text-sm font-bold text-white">HOOK — Kalimat 03: "Suatu hari, ____." <span class="text-rose-400">(Nyawanya Cerita!)</span></h4>
-                                    <p class="text-[11px] text-zinc-400">Detik 0–3 • Gangguan/kejutan yang memecahkan keadaan normal & bikin orang mikir "terus gimana?"</p>
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 text-[11px] font-semibold">Stop Scroll</span>
-                        </div>
-                        <div class="space-y-2.5">
-                            <div>
-                                <label class="block text-xs text-rose-300 mb-1">Kalimat Pembuka / Kejadian Pemicu ("Suatu hari...")</label>
-                                <textarea id="st-hook-suatu-hari" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Klien sempat minta revisi 5 kali cuma gara-gara warna di videonya kelihatan 'kurang mahal'..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-rose-500"></textarea>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-zinc-400 mb-1">Label Pola Hook (Untuk Tracking Hook Rate di Analytics)</label>
-                                <input type="text" id="st-hook-pattern" onkeyup="updateLiveStoryScript()" placeholder="Contoh: In Media Res / Konflik Klien / Pertanyaan Relate" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-rose-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 2: E — EMPATI (01. DULU ADA & 02. SETIAP HARI) -->
-                    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-amber-500 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 text-xs font-bold flex items-center justify-center">E</span>
-                                <div>
-                                    <h4 class="text-sm font-bold text-white">EMPATI — Kalimat 01 "Dulu ada" & Kalimat 02 "Setiap hari"</h4>
-                                    <p class="text-[11px] text-zinc-400">Detik 3–10 • Babak Dunia Biasa & Baseline agar audiens merasa "ini gue banget"</p>
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-[11px] font-semibold">Ini Gue Banget</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs text-amber-300 mb-1">01 — Dulu ada... (Siapa tokoh & dunianya?)</label>
-                                <textarea id="st-empati-dulu" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Karyawan yang tiap malam scroll TikTok sambil iri sama orang yang kontennya rame." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500"></textarea>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-amber-300 mb-1">02 — Setiap hari... (Kondisi normal / keresahannya?)</label>
-                                <textarea id="st-empati-setiap-hari" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Dia cuma jadi penonton, pengen bikin konten, tapi selalu nunda karena bingung mau bikin apa." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500"></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 3: I — ISI / VALUE (04. GARA-GARA ITU + 3 TEKNIK: RANTAI, DETAIL, TEMPO) -->
-                    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-indigo-500 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">I</span>
-                                <div>
-                                    <h4 class="text-sm font-bold text-white">ISI (Value) — Kalimat 04 "Gara-gara itu" + 3 Teknik Penguat</h4>
-                                    <p class="text-[11px] text-zinc-400">Detik 10–45 • Babak Ujian, Titik Terendah & Titik Balik (Edukasi / Hiburan / Motivasi)</p>
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 text-[11px] font-semibold">Rantai • Detail • Tempo</span>
-                        </div>
-
-                        <!-- Teknik 01: RANTAI -->
-                        <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <span class="text-xs font-bold text-indigo-400">01 — TEKNIK RANTAI (Pecah "Gara-gara itu" Jadi Sebab-Akibat)</span>
-                                    <p class="text-[11px] text-zinc-500">Buat 2–4 kejadian beruntun yang makin menanjak menuju Titik Balik.</p>
-                                </div>
-                                <button type="button" onclick="addChainStep()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Rantai
-                                </button>
-                            </div>
-                            <div id="st-chain-container" class="space-y-2"></div>
-                        </div>
-
-                        <!-- Teknik 02: DETAIL & Teknik 03: TEMPO -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3.5 space-y-1.5">
-                                <label class="block text-xs font-bold text-cyan-400">02 — TEKNIK DETAIL (Zoom-In Momen Kunci)</label>
-                                <p class="text-[11px] text-zinc-500">Visual/suara/perasaan spesifik di titik balik.</p>
-                                <textarea id="st-teknik-detail" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Close-up ekspresi kaget pas notif HP bunyi 100.000 views jam 2 pagi..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg p-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-cyan-500"></textarea>
-                            </div>
-                            <div class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3.5 space-y-1.5">
-                                <label class="block text-xs font-bold text-purple-400">03 — TEKNIK TEMPO (Atur Pacing Editing)</label>
-                                <p class="text-[11px] text-zinc-500">Percepat penghubung, perlambat momen baper.</p>
-                                <textarea id="st-teknik-tempo" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Jump-cut cepat saat proses upload video 1-10; slow-mo + mute musik 1 detik pas video ke-10 flop..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg p-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-purple-500"></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 4: A — AKSI (05. SAMPAI AKHIRNYA + CTA) -->
-                    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-emerald-500 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">A</span>
-                                <div>
-                                    <h4 class="text-sm font-bold text-white">AKSI — Kalimat 05 "Sampai akhirnya" & Call-to-Action</h4>
-                                    <p class="text-[11px] text-zinc-400">Detik 45–60 • Babak Pulang Berubah (Keadaan baru) + Ajak penonton bertindak</p>
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Pulang Berubah</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs text-emerald-300 mb-1">05 — Sampai akhirnya... (Perubahan / Hasil Baru)</label>
-                                <textarea id="st-aksi-akhirnya" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Konten jadi penghasilan utamanya, dan dia berhenti jadi penonton hidup orang lain." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
-                            </div>
-                            <div>
-                                <label class="block text-xs text-emerald-300 mb-1">Aksi / CTA (Ajakan ke Audiens)</label>
-                                <textarea id="st-aksi-cta" rows="2" onkeyup="updateLiveStoryScript()" placeholder="Contoh: Simpan video ini dan mulai rekam 1 video pertamamu malam ini sebelum tidur!" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column: Live Script Output & Action Buttons -->
-                <div class="lg:col-span-5">
-                    <div class="glass-card rounded-2xl p-5 space-y-4 sticky top-28 border border-indigo-500/30">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                                    <i data-lucide="file-audio" class="w-4 h-4 text-rose-400"></i>
-                                    Skrip Utuh & Panduan Syuting
-                                </h3>
-                                <p class="text-xs text-zinc-400">Otomatis tersusun sesuai urutan HEIA + 5 Kalimat.</p>
-                            </div>
-                            <div id="st-duration-badge" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-semibold text-amber-400">
-                                ~0 Kata • ~0 dtk
-                            </div>
-                        </div>
-
-                        <div id="st-visual-preview" class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3 text-xs max-h-[430px] overflow-y-auto leading-relaxed"></div>
-
-                        <textarea id="st-raw-script-copy" class="sr-only" readonly></textarea>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" onclick="copyStoryScript()" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3.5 rounded-xl border border-zinc-700 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="copy" class="w-4 h-4 text-indigo-400"></i>
-                                Salin Skrip Lengkap
-                            </button>
-                            <button type="button" onclick="saveStoryDirectlyToDatabase()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-3.5 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20 cursor-pointer">
-                                <i data-lucide="database-backup" class="w-4 h-4"></i>
-                                Simpan ke Database
-                            </button>
-                        </div>
-                        <button type="button" onclick="sendStoryToInputModal()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 cursor-pointer">
-                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                            Lanjut Isi Tanggal, Status & Metrik di Form Laporan
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Peta Referensi Teori Buku (5 Babak <-> 5 Kalimat + 3 Teknik) -->
-            <div class="glass-card rounded-2xl p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-                    <div>
-                        <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="compass" class="w-5 h-5 text-rose-400"></i>
-                            Peta Contekan Teori: 5 Babak Cerita ↔ 5 Kalimat Kunci ↔ Rumus HEIA
-                        </h3>
-                        <p class="text-xs text-zinc-400">Gunakan tabel ini sebagai panduan cepat saat mengarahkan talent, menulis voice-over, maupun saat editing.</p>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="border-b border-zinc-800 bg-zinc-900/90 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                                <th class="py-3 px-4">5 Babak Cerita</th>
-                                <th class="py-3 px-4">5 Kalimat Kunci</th>
-                                <th class="py-3 px-4">Posisi di Wadah HEIA</th>
-                                <th class="py-3 px-4">Tugas Utama & Teknik Eksekusi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-800/70">
-                            <tr class="hover:bg-zinc-800/30">
-                                <td class="py-3 px-4 font-semibold text-zinc-200">01. Dunia Biasa</td>
-                                <td class="py-3 px-4 font-bold text-amber-400">01 — Dulu ada</td>
-                                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">E — EMPATI</span></td>
-                                <td class="py-3 px-4 text-zinc-300">Ngenalin tokoh dan dunia zona nyamannya yang bakal diikuti penonton.</td>
-                            </tr>
-                            <tr class="hover:bg-zinc-800/30">
-                                <td class="py-3 px-4 font-semibold text-zinc-200">02. Baseline / Rutinitas</td>
-                                <td class="py-3 px-4 font-bold text-amber-400">02 — Setiap hari</td>
-                                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">E — EMPATI</span></td>
-                                <td class="py-3 px-4 text-zinc-300">Nunjukin kondisi normal atau masalah berulang ("ini gue banget").</td>
-                            </tr>
-                            <tr class="bg-rose-950/20 hover:bg-rose-950/30">
-                                <td class="py-3 px-4 font-semibold text-rose-300">02/03. Panggilan (Gangguan)</td>
-                                <td class="py-3 px-4 font-bold text-rose-400">03 — Suatu hari, ____.</td>
-                                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">H — HOOK (0–3 Detik)</span></td>
-                                <td class="py-3 px-4 text-rose-200"><strong>Nyawanya cerita!</strong> Gangguan yang memecahkan keadaan normal & bikin orang mikir <em>"terus gimana?"</em>.</td>
-                            </tr>
-                            <tr class="hover:bg-zinc-800/30">
-                                <td class="py-3 px-4 font-semibold text-zinc-200">03 & 04. Ujian, Titik Terendah & Titik Balik</td>
-                                <td class="py-3 px-4 font-bold text-indigo-400">04 — Gara-gara itu</td>
-                                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-semibold">I — ISI (Value)</span></td>
-                                <td class="py-3 px-4 text-zinc-300">Konsekuensi beruntun. Terapkan <strong>Rantai</strong> (pecah kejadian), <strong>Detail</strong> (zoom-in momen kunci), dan <strong>Tempo</strong> (perlambat momen baper).</td>
-                            </tr>
-                            <tr class="hover:bg-zinc-800/30">
-                                <td class="py-3 px-4 font-semibold text-zinc-200">05. Pulang Berubah</td>
-                                <td class="py-3 px-4 font-bold text-emerald-400">05 — Sampai akhirnya</td>
-                                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">A — AKSI (CTA)</span></td>
-                                <td class="py-3 px-4 text-zinc-300">Keadaan baru setelah tokoh berubah, lalu tutup dengan ajakan bertindak (CTA).</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================== -->
-        <!-- TAB 2: DATABASE KONTEN & PERFORMA                                     -->
-        <!-- ===================================================================== -->
-        <section id="view-database" class="hidden space-y-6">
+        <section id="view-database" class="space-y-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="db-kpi-cards"></div>
 
             <!-- Folder Arsip Per Bulan & Tahun -->
@@ -509,7 +207,7 @@
                                 <th class="py-3.5 px-4 whitespace-nowrap">Waktu (Plan/Post)</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Platform & Format</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Brand & Proyek</th>
-                                <th class="py-3.5 px-4 min-w-[230px]">Judul / Ide & Kerangka HEIA</th>
+                                <th class="py-3.5 px-4 min-w-[220px]">Judul / Ide Konten</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Status Produksi</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Pilar & Funnel</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Cat. (BCS) / Obj / Hook</th>
@@ -527,7 +225,7 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 3: PRODUKSI & REVISI (SOP)                                        -->
+        <!-- TAB 2: PRODUKSI & REVISI (SOP)                                        -->
         <!-- ===================================================================== -->
         <section id="view-sop" class="hidden space-y-6">
             <div class="glass-card rounded-2xl p-6 space-y-6">
@@ -653,7 +351,7 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 4: ANALYTICS, BEST & LOW CONTENT                                  -->
+        <!-- TAB 3: ANALYTICS, BEST & LOW CONTENT                                  -->
         <!-- ===================================================================== -->
         <section id="view-analytics" class="hidden space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="analytics-overview-cards"></div>
@@ -706,7 +404,7 @@
                 <div class="glass-card rounded-2xl p-6 space-y-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
-                        Performa Berdasarkan Content Pilar & Value HEIA
+                        Performa Berdasarkan Content Pilar
                     </h3>
                     <div id="pilar-analytics-list" class="space-y-3"></div>
                 </div>
@@ -714,7 +412,7 @@
                 <div class="glass-card rounded-2xl p-6 space-y-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
-                        Efektivitas Huruf H — Hook ("Suatu hari..." 3 Detik Pertama)
+                        Efektivitas Jenis Hook (3 Detik Pertama)
                     </h3>
                     <div id="hook-analytics-list" class="space-y-3"></div>
                 </div>
@@ -722,7 +420,7 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- TAB 5: CREATIVE EVALUATION & LAPORAN                                  -->
+        <!-- TAB 4: CREATIVE EVALUATION & LAPORAN                                  -->
         <!-- ===================================================================== -->
         <section id="view-evaluation" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -732,9 +430,9 @@
                             <div>
                                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
                                     <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
-                                    Creative Evaluation Otomatis (Termasuk Audit HEIA)
+                                    Creative Evaluation Otomatis (Seluruh Tab)
                                 </h2>
-                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data produksi, revisi, struktur storytelling, dan metrik performa.</p>
+                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data di tab Database, SOP Produksi, dan Analytics.</p>
                             </div>
                             <select id="eval-filter-brand" onchange="renderEvaluationView()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-indigo-500 shrink-0">
                                 <option value="ALL">Semua Brand</option>
@@ -783,7 +481,7 @@
     </main>
 
     <!-- ========================================================================= -->
-    <!-- MODAL: INPUT / EDIT DATA LAPORAN HARIAN (2 BAGIAN LENGKAP + HEIA)         -->
+    <!-- MODAL: INPUT / EDIT DATA LAPORAN HARIAN (2 BAGIAN LENGKAP)                -->
     <!-- ========================================================================= -->
     <div id="input-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
         <div class="min-h-full flex items-center justify-center">
@@ -795,7 +493,7 @@
                         </div>
                         <div>
                             <h2 id="modal-title" class="text-base font-bold text-white">Input Laporan Harian & Performa Konten</h2>
-                            <p class="text-xs text-zinc-400">Lengkapi Bagian 1 (Produksi & Kerangka Storytelling HEIA) dan Bagian 2 (Metrik Performa Platform).</p>
+                            <p class="text-xs text-zinc-400">Lengkapi Bagian 1 (Produksi & Konten) dan Bagian 2 (Metrik Performa Platform).</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeInputModal()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer">
@@ -903,7 +601,7 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Content Pilar (Edukasi / Hiburan / Motivasi / dll)</label>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Content Pilar</label>
                                 <div class="flex flex-col sm:flex-row gap-2">
                                     <select id="f-pilar-select" onchange="syncDropdownToInput('f-pilar-select', 'f-pilar')" class="sm:w-1/2 bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
                                         <option value="">-- Pilih Pilar --</option>
@@ -988,49 +686,12 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Jenis Hook (3 Detik Pertama / Huruf H)</label>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Jenis Hook (3 Detik Pertama)</label>
                                 <div class="flex flex-col sm:flex-row gap-2">
                                     <select id="f-hook-select" onchange="syncDropdownToInput('f-hook-select', 'f-hook')" class="sm:w-1/2 bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
                                         <option value="">-- Pilih Hook --</option>
                                     </select>
                                     <input type="text" id="f-hook" placeholder="Ketik jenis hook baru..." class="sm:w-1/2 bg-zinc-950 border border-zinc-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- KERANGKA STORYTELLING (HEIA & 5 KALIMAT + 3 TEKNIK) -->
-                        <div class="bg-zinc-950/75 border border-rose-500/30 rounded-xl p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <i data-lucide="feather" class="w-4 h-4 text-rose-400"></i>
-                                    <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Kerangka Storytelling (HEIA + 5 Kalimat + 3 Teknik)</span>
-                                </div>
-                                <span class="text-[11px] text-zinc-500">Opsional • Tersimpan di Detail Konten</span>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-[11px] text-rose-300 mb-1">H — Hook ("Suatu hari, ____." — Nyawa Cerita)</label>
-                                    <input type="text" id="f-st-hook" placeholder="Kejadian gangguan/kejutan di 3 detik pertama..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-amber-300 mb-1">E — Empati ("Dulu ada..." & "Setiap hari...")</label>
-                                    <input type="text" id="f-st-empati" placeholder="Tokoh & rutinitas/masalah yang bikin audiens relate..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-indigo-300 mb-1">I — Isi / Rantai ("Gara-gara itu...")</label>
-                                    <input type="text" id="f-st-isi" placeholder="Rantai sebab-akibat / edukasi / hiburan / motivasi..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-emerald-300 mb-1">A — Aksi ("Sampai akhirnya..." + CTA)</label>
-                                    <input type="text" id="f-st-aksi" placeholder="Perubahan akhir tokoh & ajakan bertindak..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-cyan-300 mb-1">Teknik Detail (Zoom-In Momen Kunci)</label>
-                                    <input type="text" id="f-st-detail" placeholder="Detail spesifik visual/audio yang di-zoom..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-purple-300 mb-1">Teknik Tempo (Pacing Editing)</label>
-                                    <input type="text" id="f-st-tempo" placeholder="Bagian dipercepat vs momen baper diperlambat..." class="w-full bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
                                 </div>
                             </div>
                         </div>
@@ -1088,7 +749,7 @@
                 <div class="flex items-center justify-between px-6 py-4 bg-zinc-950 border-b border-zinc-800">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i>
-                        Detail Lengkap Konten, Blueprint Storytelling & Performa
+                        Detail Lengkap Konten & Performa
                     </h3>
                     <button type="button" onclick="document.getElementById('detail-modal').classList.add('hidden')" class="text-zinc-400 hover:text-white p-1 rounded-lg cursor-pointer">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1146,7 +807,7 @@
                 <input type="hidden" id="planning-complete-entry-id">
                 <div>
                     <label class="block text-xs font-medium text-blue-300 mb-1.5">Hasil Plan / Konsep Planning <span class="text-rose-500">*</span></label>
-                    <textarea id="planning-complete-result" rows="3" placeholder="Masukkan hasil planning / outline HEIA..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
+                    <textarea id="planning-complete-result" rows="3" placeholder="Masukkan hasil planning / konsep konten yang telah disusun..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closePlanningCompleteModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors cursor-pointer">
@@ -1202,21 +863,21 @@
     <!-- JAVASCRIPT APPLICATION LOGIC                                              -->
     <!-- ========================================================================= -->
     <script>
-        const STORAGE_KEY = 'creative_daily_hub_state_v2';
+        const STORAGE_KEY = 'creative_daily_hub_state_v1';
 
         function getInitialSeedState() {
             return {
                 brands: ['Azuraya', 'Sadu'],
                 projects: ['Konten Request', 'Program 12k Spesial Mahasiwa'],
                 platforms: ['Instagram', 'Tiktok'],
-                pilars: ['Edukasi', 'Hiburan', 'Motivasi', 'Informative', 'Promo & Campaign'],
+                pilars: ['Informative', 'Promo & Campaign'],
                 formats: ['reels', 'video tiktok'],
-                categoriesBcs: ['Storytelling (HEIA)', 'Entertainment', 'Soft-Selling'],
+                categoriesBcs: ['Storytelling', 'Entertainment'],
                 objectives: ['Brand Awareness & Reach', 'Leads & Store Conversion'],
-                hooks: ['Suatu hari (In Media Res)', 'Setiap Orang Punya Cara Sendiri', 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember'],
+                hooks: ['Setiap Orang Punya Cara Sendiri', 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember'],
                 projectGoals: {
                     'Konten Request': {
-                        desc: 'Konten request & highlight lokasi/menu SADU dengan pendekatan storytelling',
+                        desc: 'Konten request & highlight lokasi/menu SADU',
                         feed: 2, story: 0, views: 1466, like: 22, comment: 3, repost: 3, share: 6, save: 0
                     },
                     'Program 12k Spesial Mahasiwa': {
@@ -1238,17 +899,9 @@
                         duration: '50',
                         platform: 'Instagram',
                         format: 'reels',
-                        categoryBcs: 'Storytelling (HEIA)',
+                        categoryBcs: 'Storytelling',
                         objective: 'Brand Awareness & Reach',
                         hook: 'Setiap Orang Punya Cara Sendiri',
-                        storytelling: {
-                            hook: 'Suatu hari, ada pelanggan yang duduk 4 jam di sudut Sekat Ampera dan bilang tempat ini menyelamatkan skripsinya.',
-                            empati: 'Dulu banyak mahasiswa bingung cari tempat nugas yang kopinya enak tapi suasananya tetap tenang.',
-                            isi: 'Gara-gara keluhan itu, kita tata ulang pencahayaan & jarak meja -> barista meracik kopi yang ramah di lambung -> lahirlah sudut favorit WFC.',
-                            aksi: 'Sampai akhirnya Sekat Ampera jadi rumah kedua buat nugas. Mampir besok pas deadline kamu numpuk!',
-                            detail: 'Close-up uap kopi hangat & suara ketikan keyboard pelan di sudut ruangan.',
-                            tempo: 'Percepat transisi pagi hari, perlambat momen pelanggan menyeruput kopi pertama.'
-                        },
                         metricsPlatform: 'Instagram',
                         metrics: {
                             views: 821, reach: 538, like: 11, comment: 0, repost: 3, share: 3, save: 0,
@@ -1272,14 +925,6 @@
                         categoryBcs: 'Entertainment',
                         objective: 'Leads & Store Conversion',
                         hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
-                        storytelling: {
-                            hook: 'Ssstttt, jangan berisik. Besok tanggal 1 Desember ada menu 12 ribuan yang bikin tanggal tua serasa gajian.',
-                            empati: 'Setiap hari mahasiswa harus mikir dua kali buat jajan burger & kopi enak di akhir bulan.',
-                            isi: 'Gara-gara pengen semua mahasiswa tetap bisa nongkrong tanpa mikir dompet -> tim dapur uji coba paket 12k -> stok disiapkan khusus jam istirahat.',
-                            aksi: 'Sampai akhirnya paket 12k resmi dibuka besok! Tag teman kampusmu di kolom komentar sekarang.',
-                            detail: 'Zoom-in patty burger yang baru diangkat dari panggangan & bunyi es batu dituang.',
-                            tempo: 'Cut cepat 0.8 detik per scene di awal, tahan 2 detik saat harga 12k muncul.'
-                        },
                         metricsPlatform: 'Tiktok',
                         metrics: {
                             views: 217, like: 4, comment: 0, repost: 0, share: 0, save: 0,
@@ -1304,14 +949,6 @@
                         categoryBcs: 'Entertainment',
                         objective: 'Leads & Store Conversion',
                         hook: 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember',
-                        storytelling: {
-                            hook: 'Ssstttt, jangan berisik. Besok tanggal 1 Desember ada menu 12 ribuan yang bikin tanggal tua serasa gajian.',
-                            empati: 'Setiap hari mahasiswa harus mikir dua kali buat jajan burger & kopi enak di akhir bulan.',
-                            isi: 'Gara-gara pengen semua mahasiswa tetap bisa nongkrong tanpa mikir dompet -> tim dapur uji coba paket 12k -> stok disiapkan khusus jam istirahat.',
-                            aksi: 'Sampai akhirnya paket 12k resmi dibuka besok! Simpan Reels ini buat ditunjukin ke kasir.',
-                            detail: 'Zoom-in patty burger yang baru diangkat dari panggangan & bunyi es batu dituang.',
-                            tempo: 'Cut cepat 0.8 detik per scene di awal, tahan 2 detik saat harga 12k muncul.'
-                        },
                         metricsPlatform: 'Instagram',
                         metrics: {
                             views: 1876, reach: 1290, like: 22, comment: 8, repost: 2, share: 18, save: 0,
@@ -1325,11 +962,10 @@
 
         let state = loadStateFromStorage();
         let selectedMonthYear = 'ALL';
-        let studioChainSteps = [];
 
         function loadStateFromStorage() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('creative_daily_hub_state_v1');
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('creative_daily_hub_state_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.entries)) {
@@ -1373,372 +1009,6 @@
             }
         }
 
-        // =========================================================================
-        // TAB 1: STORYTELLING STUDIO (HEIA + 5 KALIMAT + 3 TEKNIK)
-        // =========================================================================
-        const STORY_PRESETS = {
-            blank: {
-                brand: '',
-                project: '',
-                title: '',
-                platform: 'Instagram',
-                valueType: 'Edukasi',
-                hookSuatuHari: '',
-                hookPattern: '',
-                empatiDulu: '',
-                empatiSetiapHari: '',
-                chains: ['', ''],
-                teknikDetail: '',
-                teknikTempo: '',
-                aksiAkhirnya: '',
-                aksiCta: ''
-            },
-            kreator: {
-                brand: 'Personal Brand',
-                project: 'Perjalanan Seorang Kreator',
-                title: 'Dari Penonton TikTok Jadi Kreator 100K Views',
-                platform: 'Tiktok',
-                valueType: 'Motivasi',
-                hookSuatuHari: 'Suatu hari, video ke-10 yang kubuat niat banget malah flop total, tapi justru dari situ aku nemu pola 100.000 views.',
-                hookPattern: 'Suatu Hari (Konflik & Titik Balik)',
-                empatiDulu: 'Dulu ada seorang karyawan yang tiap malam cuma scroll TikTok sambil iri sama orang-orang yang kontennya rame.',
-                empatiSetiapHari: 'Setiap hari dia cuma jadi penonton—pengen bikin konten, tapi selalu nunda karena bingung mau mulai dari mana.',
-                chains: [
-                    'Gara-gara iseng ngerekam 1 video receh sebelum tidur dan dapet 200 views, dia nekat bikin video ke-2.',
-                    'Gara-gara video ke-10 flop total, dia berhenti sebentar dan mulai ngebedah pola hook kreator lain.',
-                    'Gara-gara nemuin pola hook 3 detik pertama, video ke-50 akhirnya tembus 100.000 views dan DM endorse pertamanya masuk.'
-                ],
-                teknikDetail: 'Zoom-in ke layar HP jam 01.30 malam saat notifikasi views terus naik dan tangan gemetar baca DM endorse pertama.',
-                teknikTempo: 'Percepat (jump cut cepat) montase upload video ke-2 sampai ke-9; perlambat + heningkan musik 1 detik pas grafik video ke-10 anjlok.',
-                aksiAkhirnya: 'Sampai akhirnya konten yang awalnya cuma iseng berubah jadi sumber penghasilan utamanya, dan dia berhenti jadi penonton hidup orang lain.',
-                aksiCta: 'Simpan video ini kalau kamu masih ragu mulai, dan rekam 1 video pertamamu malam ini sebelum tidur!'
-            },
-            fnb: {
-                brand: 'Sadu',
-                project: 'Konten Request',
-                title: 'Sudut WFC Tanpa Drama di Sekat Ampera',
-                platform: 'Instagram',
-                valueType: 'Soft-Selling & Solusi',
-                hookSuatuHari: 'Suatu hari, ada pelanggan yang duduk 4 jam nonstop di sudut kafe kami dan bilang tempat ini menyelamatkan skripsinya.',
-                hookPattern: 'Suatu Hari (Cerita Pelanggan)',
-                empatiDulu: 'Dulu tiap kali mau kerja atau nugas di luar, kita sering kejebak dua pilihan: kopinya enak tapi berisik, atau tempatnya sepi tapi kopinya asal jadi.',
-                empatiSetiapHari: 'Setiap hari baru 15 menit duduk udah pengen pulang gara-gara kursinya bikin sakit pinggang dan colokan susah.',
-                chains: [
-                    'Gara-gara capek pindah-pindah tempat, kami ukur ulang tinggi meja dan pilih kursi yang aman buat duduk berjam-jam.',
-                    'Gara-gara fokus ke kenyamanan kerja, kami racik biji kopi yang tetap ramah di lambung pas diminum sambil ngejar deadline.',
-                    'Gara-gara itu, sudut Sekat Ampera jadi spot langganan mahasiswa dan pekerja kreatif.'
-                ],
-                teknikDetail: 'Close-up uap kopi hangat baru turun dari mesin, suara ketikan laptop pelan, dan cahaya lampu hangat di meja kayu.',
-                teknikTempo: 'Percepat transisi suasana kafe yang ramai di awal; perlambat tempo saat kamera menyorot ketenangan meja sudut & tegukan kopi pertama.',
-                aksiAkhirnya: 'Sampai akhirnya lahirlah ruang favorit buat produktif tanpa drama di tengah kota.',
-                aksiCta: 'Coba mampir ke SADU Sekat Ampera besok kalau deadline kamu lagi numpuk!'
-            },
-            jasa: {
-                brand: 'Azuraya',
-                project: 'Behind The Scene Produksi',
-                title: 'Revisi 5 Kali Gara-Gara Warna Video Kurang Mahal',
-                platform: 'Instagram',
-                valueType: 'Edukasi',
-                hookSuatuHari: 'Suatu hari, klien minta revisi 5 kali cuma gara-gara warna di videonya kelihatan "kurang mahal", padahal kameranya udah spek tinggi.',
-                hookPattern: 'Suatu Hari (Masalah Produksi)',
-                empatiDulu: 'Dulu waktu awal ngerjain proyek komersial, aku sering mikir kalau kualitas visual 100% ditentukan dari mahalnya gear kamera.',
-                empatiSetiapHari: 'Setiap hari fokus upgrade lensa dan setting kamera, tapi pas hasil akhirnya jadi tetap terasa datar.',
-                chains: [
-                    'Gara-gara revisi 5 kali tadi, aku sadar ada yang keliru di tahap post-production dan pencahayaan.',
-                    'Gara-gara itu, aku mulai bongkar ulang cara baca skin tone, kontras cahaya, dan ritme pemotongan gambar.',
-                    'Gara-gara paham polanya, hasil akhir video klien jauh lebih hidup tanpa harus ganti kamera baru.'
-                ],
-                teknikDetail: 'Split-screen before-after warna kulit (skin tone) yang pucat vs setelah di-grading dengan pencahayaan tepat.',
-                teknikTempo: 'Percepat layar timeline editing yang penuh layer revisi; perlambat saat menampilkan perbandingan hasil akhir yang sinematik.',
-                aksiAkhirnya: 'Sampai akhirnya tahap color grading & pacing justru jadi nilai jual utama di setiap proyek yang kami pegang.',
-                aksiCta: 'Simpan video ini kalau kamu sering mentok di tahap finishing editing!'
-            }
-        };
-
-        function initStorytellingStudio() {
-            loadStoryPreset('kreator', true);
-        }
-
-        function loadStoryPreset(key, silent = false) {
-            const preset = STORY_PRESETS[key] || STORY_PRESETS.blank;
-            document.getElementById('st-brand').value = preset.brand || '';
-            document.getElementById('st-project').value = preset.project || '';
-            document.getElementById('st-title').value = preset.title || '';
-            document.getElementById('st-platform').value = preset.platform || 'Instagram';
-            document.getElementById('st-value-type').value = preset.valueType || 'Edukasi';
-            document.getElementById('st-hook-suatu-hari').value = preset.hookSuatuHari || '';
-            document.getElementById('st-hook-pattern').value = preset.hookPattern || '';
-            document.getElementById('st-empati-dulu').value = preset.empatiDulu || '';
-            document.getElementById('st-empati-setiap-hari').value = preset.empatiSetiapHari || '';
-            document.getElementById('st-teknik-detail').value = preset.teknikDetail || '';
-            document.getElementById('st-teknik-tempo').value = preset.teknikTempo || '';
-            document.getElementById('st-aksi-akhirnya').value = preset.aksiAkhirnya || '';
-            document.getElementById('st-aksi-cta').value = preset.aksiCta || '';
-
-            studioChainSteps = [...(preset.chains || ['', ''])];
-            renderStudioChainInputs();
-            updateLiveStoryScript();
-
-            if (!silent) {
-                showToast(key === 'blank' ? 'Kanvas cerita dikosongkan. Silakan isi 5 kalimatmu!' : 'Template contoh cerita berhasil dimuat!');
-            }
-        }
-
-        function renderStudioChainInputs() {
-            const container = document.getElementById('st-chain-container');
-            if (!container) return;
-
-            container.innerHTML = studioChainSteps.map((val, idx) => `
-                <div class="flex items-start gap-2">
-                    <span class="px-2 py-2 rounded-lg bg-indigo-500/15 text-indigo-300 text-[11px] font-bold shrink-0 mt-0.5">Rantai ${idx + 1}</span>
-                    <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="updateChainStepValue(${idx}, this.value)" placeholder="Gara-gara ..., akibatnya ..." class="flex-1 bg-zinc-900 border border-zinc-700/80 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500">
-                    ${studioChainSteps.length > 1 ? `
-                        <button type="button" onclick="removeChainStep(${idx})" title="Hapus rantai ini" class="p-2 rounded-lg bg-zinc-900 hover:bg-rose-600/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 transition-colors cursor-pointer">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                    ` : ''}
-                </div>
-            `).join('');
-            safeCreateIcons();
-        }
-
-        function addChainStep() {
-            studioChainSteps.push('');
-            renderStudioChainInputs();
-            updateLiveStoryScript();
-        }
-
-        function removeChainStep(idx) {
-            studioChainSteps.splice(idx, 1);
-            renderStudioChainInputs();
-            updateLiveStoryScript();
-        }
-
-        function updateChainStepValue(idx, val) {
-            studioChainSteps[idx] = val;
-            updateLiveStoryScript();
-        }
-
-        function getStoryBuilderData() {
-            return {
-                brand: document.getElementById('st-brand')?.value.trim() || state.brands[0] || 'Azuraya',
-                project: document.getElementById('st-project')?.value.trim() || 'Konten Storytelling',
-                title: document.getElementById('st-title')?.value.trim() || 'Konten Storytelling HEIA',
-                platform: document.getElementById('st-platform')?.value || 'Instagram',
-                valueType: document.getElementById('st-value-type')?.value || 'Edukasi',
-                hookSuatuHari: document.getElementById('st-hook-suatu-hari')?.value.trim() || '',
-                hookPattern: document.getElementById('st-hook-pattern')?.value.trim() || 'Suatu Hari (In Media Res)',
-                empatiDulu: document.getElementById('st-empati-dulu')?.value.trim() || '',
-                empatiSetiapHari: document.getElementById('st-empati-setiap-hari')?.value.trim() || '',
-                chains: studioChainSteps.map(s => s.trim()).filter(Boolean),
-                teknikDetail: document.getElementById('st-teknik-detail')?.value.trim() || '',
-                teknikTempo: document.getElementById('st-teknik-tempo')?.value.trim() || '',
-                aksiAkhirnya: document.getElementById('st-aksi-akhirnya')?.value.trim() || '',
-                aksiCta: document.getElementById('st-aksi-cta')?.value.trim() || ''
-            };
-        }
-
-        function updateLiveStoryScript() {
-            const d = getStoryBuilderData();
-            const chainText = d.chains.length
-                ? d.chains.map((c, i) => `   ${i + 1}. ${c}`).join('\n')
-                : '   (Belum diisi — pecah bagian "Gara-gara itu" menjadi rangkaian sebab-akibat)';
-
-            const spokenParts = [
-                d.hookSuatuHari,
-                d.empatiDulu,
-                d.empatiSetiapHari,
-                ...d.chains,
-                d.aksiAkhirnya,
-                d.aksiCta
-            ].filter(Boolean).join(' ');
-
-            const words = spokenParts ? spokenParts.split(/\s+/).length : 0;
-            // Rata-rata kecepatan bicara video pendek ~2.5 kata/detik
-            const estSeconds = words > 0 ? Math.max(5, Math.round(words / 2.4)) : 0;
-
-            const badge = document.getElementById('st-duration-badge');
-            if (badge) badge.textContent = `~${words} Kata • Est. ${estSeconds} dtk`;
-
-            const visualPreview = document.getElementById('st-visual-preview');
-            if (visualPreview) {
-                visualPreview.innerHTML = `
-                    <div class="pb-2 border-b border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
-                        <span><strong class="text-white">${d.title}</strong> (${d.brand} • ${d.platform})</span>
-                        <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-semibold">${d.valueType}</span>
-                    </div>
-
-                    <div class="space-y-1">
-                        <div class="text-[11px] font-bold text-rose-400">[00:00 – 00:03] H — HOOK (03. Suatu hari...)</div>
-                        <p class="text-zinc-100">${d.hookSuatuHari || '<span class="text-zinc-600 italic">Isi kejadian gangguan/kejutan di awal...</span>'}</p>
-                    </div>
-
-                    <div class="space-y-1">
-                        <div class="text-[11px] font-bold text-amber-400">[00:03 – 00:10] E — EMPATI (01. Dulu ada & 02. Setiap hari)</div>
-                        <p class="text-zinc-200">${d.empatiDulu || '<span class="text-zinc-600 italic">Kenalkan tokoh & dunia biasanya...</span>'}</p>
-                        <p class="text-zinc-200">${d.empatiSetiapHari || '<span class="text-zinc-600 italic">Tunjukkan kondisi normal/masalah berulang...</span>'}</p>
-                    </div>
-
-                    <div class="space-y-1">
-                        <div class="text-[11px] font-bold text-indigo-400">[00:10 – 00:45] I — ISI / VALUE (04. Gara-gara itu — Rantai)</div>
-                        ${d.chains.length
-                            ? d.chains.map((c, idx) => `<p class="text-zinc-200 pl-2 border-l-2 border-indigo-500/50"><span class="text-indigo-300 font-semibold">#${idx + 1}:</span> ${c}</p>`).join('')
-                            : '<p class="text-zinc-600 italic">Tambahkan rantai kejadian sebab-akibat...</p>'
-                        }
-                    </div>
-
-                    <div class="space-y-1">
-                        <div class="text-[11px] font-bold text-emerald-400">[00:45 – 00:60] A — AKSI (05. Sampai akhirnya & CTA)</div>
-                        <p class="text-zinc-200">${d.aksiAkhirnya || '<span class="text-zinc-600 italic">Tunjukkan perubahan baru setelah tokoh bangkit...</span>'}</p>
-                        <p class="text-emerald-300 font-medium">${d.aksiCta || '<span class="text-zinc-600 italic">Tulis ajakan bertindak (CTA)...</span>'}</p>
-                    </div>
-
-                    <div class="pt-2 border-t border-zinc-800 space-y-1 text-[11px]">
-                        <div class="font-bold text-zinc-300">CATATAN PRODUKSI & EDITING:</div>
-                        <p class="text-cyan-300">• <strong>Detail (Zoom-In):</strong> ${d.teknikDetail || '-'}</p>
-                        <p class="text-purple-300">• <strong>Tempo (Pacing):</strong> ${d.teknikTempo || '-'}</p>
-                    </div>
-                `;
-            }
-
-            const plainScript =
-`SKRIP KONTEN STORYTELLING (HEIA + 5 KALIMAT)
-Judul: ${d.title}
-Brand / Proyek: ${d.brand} — ${d.project}
-Platform: ${d.platform} | Value Utama: ${d.valueType} | Estimasi Durasi: ~${estSeconds} detik
-==================================================
-
-[00:00 - 00:03] H — HOOK (Kalimat 03: Suatu hari...)
-${d.hookSuatuHari || '-'}
-
-[00:03 - 00:10] E — EMPATI (Kalimat 01: Dulu ada & 02: Setiap hari)
-• ${d.empatiDulu || '-'}
-• ${d.empatiSetiapHari || '-'}
-
-[00:10 - 00:45] I — ISI / VALUE (Kalimat 04: Gara-gara itu - Rantai Kejadian)
-${chainText}
-
-[00:45 - 00:60] A — AKSI (Kalimat 05: Sampai akhirnya & CTA)
-• ${d.aksiAkhirnya || '-'}
-• CTA: ${d.aksiCta || '-'}
-
---------------------------------------------------
-CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
-• Teknik Detail (Zoom-In): ${d.teknikDetail || '-'}
-• Teknik Tempo (Pacing): ${d.teknikTempo || '-'}`;
-
-            const rawBox = document.getElementById('st-raw-script-copy');
-            if (rawBox) rawBox.value = plainScript;
-        }
-
-        function copyStoryScript() {
-            const textarea = document.getElementById('st-raw-script-copy');
-            if (!textarea) return;
-            textarea.classList.remove('sr-only');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            document.execCommand('copy');
-            textarea.classList.add('sr-only');
-            showToast('Skrip HEIA + 5 Kalimat berhasil disalin ke clipboard!');
-        }
-
-        function saveStoryDirectlyToDatabase() {
-            const d = getStoryBuilderData();
-            if (!d.hookSuatuHari && !d.title) {
-                showToast('Isi minimal Judul atau kalimat Hook terlebih dahulu!', 'info');
-                return;
-            }
-
-            if (d.brand && !state.brands.includes(d.brand)) state.brands.push(d.brand);
-            if (d.project && !state.projects.includes(d.project)) state.projects.push(d.project);
-            addUniqueOption(state.platforms, d.platform);
-            addUniqueOption(state.pilars, d.valueType);
-            addUniqueOption(state.categoriesBcs, 'Storytelling (HEIA)');
-            addUniqueOption(state.hooks, d.hookPattern);
-
-            const spokenWords = [d.hookSuatuHari, d.empatiDulu, d.empatiSetiapHari, ...d.chains, d.aksiAkhirnya, d.aksiCta]
-                .filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
-            const estSec = spokenWords > 0 ? Math.max(10, Math.round(spokenWords / 2.4)) : 30;
-
-            const newEntry = {
-                id: 'st-' + Date.now(),
-                date: new Date().toISOString().split('T')[0],
-                brand: d.brand,
-                project: d.project,
-                title: d.title,
-                pilar: d.valueType,
-                funnel: 'TOFU (Awareness)',
-                status: 'Planning',
-                statusDetails: {
-                    planResult: `HEIA Blueprint: Hook "${d.hookSuatuHari.slice(0, 70)}..."`
-                },
-                duration: String(estSec),
-                platform: d.platform,
-                format: d.platform.toLowerCase() === 'tiktok' ? 'video tiktok' : 'reels',
-                categoryBcs: 'Storytelling (HEIA)',
-                objective: 'Brand Awareness & Engagement',
-                hook: d.hookPattern,
-                storytelling: {
-                    hook: d.hookSuatuHari,
-                    empati: [d.empatiDulu, d.empatiSetiapHari].filter(Boolean).join(' '),
-                    isi: d.chains.join(' -> '),
-                    aksi: [d.aksiAkhirnya, d.aksiCta].filter(Boolean).join(' | '),
-                    detail: d.teknikDetail,
-                    tempo: d.teknikTempo
-                },
-                metricsPlatform: d.platform,
-                metrics: {
-                    views: 0, reach: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0,
-                    hookRate: 0, avgWatchTime: '00:00', revisionCount: 0, revisionReason: ''
-                }
-            };
-
-            state.entries.unshift(newEntry);
-            saveStateToStorage();
-            renderAllViews();
-            switchTab('database');
-            showToast(`Skrip "${d.title}" tersimpan ke Database Konten!`);
-        }
-
-        function sendStoryToInputModal() {
-            const d = getStoryBuilderData();
-            const spokenWords = [d.hookSuatuHari, d.empatiDulu, d.empatiSetiapHari, ...d.chains, d.aksiAkhirnya, d.aksiCta]
-                .filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
-            const estSec = spokenWords > 0 ? Math.max(10, Math.round(spokenWords / 2.4)) : 30;
-
-            openInputModal();
-
-            if (state.brands.includes(d.brand)) {
-                document.getElementById('f-brand-select').value = d.brand;
-            } else if (d.brand) {
-                document.getElementById('f-brand-select').value = 'CUSTOM';
-                document.getElementById('f-brand-custom').classList.remove('hidden');
-                document.getElementById('f-brand-custom').value = d.brand;
-            }
-
-            document.getElementById('f-project-custom').value = d.project;
-            document.getElementById('f-title').value = d.title;
-            document.getElementById('f-pilar').value = d.valueType;
-            document.getElementById('f-duration').value = String(estSec);
-            document.getElementById('f-platform-custom').value = d.platform;
-            syncPlatformToPart2(d.platform);
-            document.getElementById('f-format').value = d.platform.toLowerCase() === 'tiktok' ? 'video tiktok' : 'reels';
-            document.getElementById('f-category-bcs').value = 'Storytelling (HEIA)';
-            document.getElementById('f-hook').value = d.hookPattern;
-
-            document.getElementById('f-st-hook').value = d.hookSuatuHari;
-            document.getElementById('f-st-empati').value = [d.empatiDulu, d.empatiSetiapHari].filter(Boolean).join(' ');
-            document.getElementById('f-st-isi').value = d.chains.join(' -> ');
-            document.getElementById('f-st-aksi').value = [d.aksiAkhirnya, d.aksiCta].filter(Boolean).join(' | ');
-            document.getElementById('f-st-detail').value = d.teknikDetail;
-            document.getElementById('f-st-tempo').value = d.teknikTempo;
-
-            showToast('Kerangka HEIA & 5 Kalimat berhasil dipindahkan ke Form Laporan!', 'info');
-        }
-
-        // =========================================================================
-        // BACKUP, RESTORE, NAVIGATION & INIT
-        // =========================================================================
         function exportBackupJSON() {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1784,6 +1054,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             event.target.value = '';
         }
 
+        // --- NAVIGATION & INIT ---
         function switchTab(tabName) {
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
             const activeSection = document.getElementById('view-' + tabName);
@@ -1828,7 +1099,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
         function initApp() {
             if (window.__hubInitialized) return;
             window.__hubInitialized = true;
-            initStorytellingStudio();
             renderAllViews();
         }
 
@@ -1837,11 +1107,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
 
         // --- POPULATE DROPDOWNS ---
         function populateAllDropdowns() {
-            const stBrandList = document.getElementById('st-brand-list');
-            const stProjList = document.getElementById('st-project-list');
-            if (stBrandList) stBrandList.innerHTML = state.brands.map(b => `<option value="${b}">`).join('');
-            if (stProjList) stProjList.innerHTML = state.projects.map(p => `<option value="${p}">`).join('');
-
             const filterBrand = document.getElementById('filter-brand');
             const reportBrand = document.getElementById('report-filter-brand');
             const evalBrand = document.getElementById('eval-filter-brand');
@@ -2009,14 +1274,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 document.getElementById('f-hook').value = item.hook || '';
                 if (state.hooks.includes(item.hook)) document.getElementById('f-hook-select').value = item.hook;
 
-                const st = item.storytelling || {};
-                document.getElementById('f-st-hook').value = st.hook || '';
-                document.getElementById('f-st-empati').value = st.empati || '';
-                document.getElementById('f-st-isi').value = st.isi || '';
-                document.getElementById('f-st-aksi').value = st.aksi || '';
-                document.getElementById('f-st-detail').value = st.detail || '';
-                document.getElementById('f-st-tempo').value = st.tempo || '';
-
                 const mPlat = item.metricsPlatform || item.platform;
                 syncPlatformToPart2(mPlat);
                 renderPart2Metrics(item.metrics);
@@ -2114,15 +1371,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 .find(opt => opt.value.toLowerCase() === (matched.hook || '').toLowerCase());
             document.getElementById('f-hook-select').value = matchedHookOpt ? matchedHookOpt.value : '';
 
-            const st = matched.storytelling || {};
-            document.getElementById('f-st-hook').value = st.hook || '';
-            document.getElementById('f-st-empati').value = st.empati || '';
-            document.getElementById('f-st-isi').value = st.isi || '';
-            document.getElementById('f-st-aksi').value = st.aksi || '';
-            document.getElementById('f-st-detail').value = st.detail || '';
-            document.getElementById('f-st-tempo').value = st.tempo || '';
-
-            showToast('Detail konten & kerangka HEIA otomatis terisi dari data sebelumnya!', 'info');
+            showToast('Detail konten otomatis terisi dari data sebelumnya!', 'info');
         }
 
         function fillProjectGoalsInForm(projectName) {
@@ -2231,7 +1480,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 html = `
                     <div class="pt-1">
                         <label class="block text-xs text-rose-300 mb-1">Kenapa Direvisi & Seberapa Banyak Revisinya?</label>
-                        <input type="text" id="sd-revision-notes" value="${existingDetails.revisionNotes || ''}" placeholder="Contoh: Revisi 2x - Perbaiki hook 'Suatu hari' di 3 detik awal..." class="w-full bg-zinc-900 border border-rose-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500">
+                        <input type="text" id="sd-revision-notes" value="${existingDetails.revisionNotes || ''}" placeholder="Contoh: Revisi 2x - Perbaiki hook di 3 detik awal dan ganti musik..." class="w-full bg-zinc-900 border border-rose-500/40 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500">
                     </div>
                 `;
             } else if (status === 'Final') {
@@ -2586,15 +1835,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 metrics.repost = Number(document.getElementById('m-repost')?.value) || 0;
             }
 
-            const storytelling = {
-                hook: document.getElementById('f-st-hook')?.value?.trim() || '',
-                empati: document.getElementById('f-st-empati')?.value?.trim() || '',
-                isi: document.getElementById('f-st-isi')?.value?.trim() || '',
-                aksi: document.getElementById('f-st-aksi')?.value?.trim() || '',
-                detail: document.getElementById('f-st-detail')?.value?.trim() || '',
-                tempo: document.getElementById('f-st-tempo')?.value?.trim() || ''
-            };
-
             const entryObj = {
                 id: editId || 'cnt-' + Date.now(),
                 date,
@@ -2611,7 +1851,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 categoryBcs: categoryBcsVal,
                 objective: objectiveVal,
                 hook: hookVal,
-                storytelling,
                 metricsPlatform,
                 metrics
             };
@@ -2772,7 +2011,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
         }
 
         // =========================================================================
-        // RENDER TAB 2: DATABASE KONTEN & PERFORMA
+        // RENDER TAB 1: DATABASE KONTEN & PERFORMA
         // =========================================================================
         function formatMonthYearLabel(ym) {
             if (!ym || ym === 'ALL') return 'Semua Bulan & Tahun';
@@ -2871,8 +2110,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 const matchMonth = selectedMonthYear === 'ALL' || (item.date && item.date.startsWith(selectedMonthYear));
                 const matchSearch = item.title.toLowerCase().includes(search) ||
                     item.project.toLowerCase().includes(search) ||
-                    (item.hook && item.hook.toLowerCase().includes(search)) ||
-                    (item.storytelling?.hook && item.storytelling.hook.toLowerCase().includes(search));
+                    (item.hook && item.hook.toLowerCase().includes(search));
                 const matchBrand = brandFilter === 'ALL' || item.brand === brandFilter;
                 const matchPlatform = platformFilter === 'ALL' || item.platform.toLowerCase() === platformFilter.toLowerCase();
                 const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
@@ -2918,7 +2156,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
 
             tbody.innerHTML = filtered.map(item => {
                 const m = item.metrics || {};
-                const hasHeia = Boolean(item.storytelling?.hook || item.storytelling?.isi);
                 const platBadgeColor = item.platform.toLowerCase() === 'instagram'
                     ? 'bg-pink-500/15 text-pink-400 border-pink-500/30'
                     : item.platform.toLowerCase() === 'tiktok'
@@ -2941,7 +2178,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                         </td>
                         <td class="py-3.5 px-4">
                             <div class="font-medium text-zinc-100 line-clamp-2" title="${item.title}">${item.title}</div>
-                            ${hasHeia ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">HEIA + 5 Kalimat</span>` : ''}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">${getStatusBadge(item.status)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -3019,7 +2255,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             if (!item) return;
             const m = item.metrics || {};
             const sd = item.statusDetails || {};
-            const st = item.storytelling || {};
 
             let statusExtraHtml = '';
             if (item.status === 'Planning') statusExtraHtml = `<p><span class="text-zinc-400">Hasil Plan:</span> ${sd.planResult || '-'} (${sd.startTime || '-'} s/d ${sd.endTime || '-'})</p>`;
@@ -3029,21 +2264,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             if (item.status === 'Final') statusExtraHtml = `<p class="text-emerald-300"><span class="text-zinc-400">Waktu Posting:</span> ${sd.postTime || '-'}</p>`;
             if (item.status === 'Pending') statusExtraHtml = `<p class="text-amber-300"><span class="text-zinc-400">Alasan Pending:</span> ${sd.pendingReason || '-'}</p>`;
             if (item.status === 'Delayed') statusExtraHtml = `<p class="text-orange-300"><span class="text-zinc-400">Alasan Delayed:</span> ${sd.delayedReason || '-'}</p>`;
-
-            const hasStorytelling = Boolean(st.hook || st.empati || st.isi || st.aksi || st.detail || st.tempo);
-            const storytellingHtml = hasStorytelling ? `
-                <div class="bg-zinc-950/90 border border-rose-500/30 rounded-xl p-3.5 space-y-2 text-xs">
-                    <h5 class="text-xs font-bold uppercase tracking-wider text-rose-400">Blueprint Storytelling (HEIA + 5 Kalimat + 3 Teknik)</h5>
-                    <p><strong class="text-rose-300">H — Hook (Suatu hari):</strong> ${st.hook || '-'}</p>
-                    <p><strong class="text-amber-300">E — Empati (Dulu ada & Setiap hari):</strong> ${st.empati || '-'}</p>
-                    <p><strong class="text-indigo-300">I — Isi / Rantai (Gara-gara itu):</strong> ${st.isi || '-'}</p>
-                    <p><strong class="text-emerald-300">A — Aksi (Sampai akhirnya & CTA):</strong> ${st.aksi || '-'}</p>
-                    <div class="pt-1.5 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        <p><strong class="text-cyan-300">Teknik Detail:</strong> ${st.detail || '-'}</p>
-                        <p><strong class="text-purple-300">Teknik Tempo:</strong> ${st.tempo || '-'}</p>
-                    </div>
-                </div>
-            ` : '';
 
             let platformSpecificHtml = '';
             if ((item.metricsPlatform || item.platform).toLowerCase() === 'instagram') {
@@ -3077,7 +2297,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                         <p><span class="text-zinc-400">Objective:</span> ${item.objective} | <span class="text-zinc-400">Jenis Hook:</span> ${item.hook} | <span class="text-zinc-400">Durasi:</span> ${item.duration}</p>
                         ${statusExtraHtml}
                     </div>
-                    ${storytellingHtml}
                     <div>
                         <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Metrik Performa (${item.metricsPlatform || item.platform})</h5>
                         <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
@@ -3104,7 +2323,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
         }
 
         // =========================================================================
-        // RENDER TAB 3: PRODUKSI & REVISI (SOP)
+        // RENDER TAB 2: PRODUKSI & REVISI (SOP)
         // =========================================================================
         function renderSOPView() {
             loadProjectGoalEditor();
@@ -3321,7 +2540,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
         }
 
         // =========================================================================
-        // RENDER TAB 4: ANALYTICS, BEST & LOW CONTENT
+        // RENDER TAB 3: ANALYTICS, BEST & LOW CONTENT
         // =========================================================================
         function buildDateTrendSvg(entriesSubset, titleLabel, isCleanLight = false) {
             const nonEditingEntries = entriesSubset.filter(item => item.status !== 'Editing');
@@ -3546,7 +2765,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
         }
 
         // =========================================================================
-        // RENDER TAB 5: CREATIVE EVALUATION & LAPORAN KE MANAJER
+        // RENDER TAB 4: CREATIVE EVALUATION & LAPORAN KE MANAJER
         // =========================================================================
         function buildCreativeEvaluationBlocks(sourceEntries) {
             const total = sourceEntries.length;
@@ -3557,8 +2776,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             const editingDone = editingAll.filter(e => e.statusDetails?.editEndTime).length;
             const inProd = sourceEntries.filter(e => e.status === 'Produksi');
             const totalShootDays = inProd.reduce((s, e) => s + (Number(e.statusDetails?.shootDays) || 1), 0);
-
-            const heiaReadyCount = sourceEntries.filter(e => Boolean(e.storytelling?.hook || e.storytelling?.isi)).length;
 
             const revItems = sourceEntries.filter(e =>
                 e.status === 'Revisi' ||
@@ -3716,13 +2933,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 .join(' • ');
 
             const htmlBlocks = `
-                <div class="bg-zinc-950/80 border border-rose-500/30 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400">0. Audit Penerapan Storytelling (HEIA + 5 Kalimat + 3 Teknik)</h4>
-                    <p class="text-xs text-zinc-300 leading-relaxed">
-                        Sebanyak <strong>${heiaReadyCount} dari ${total} konten (${total ? Math.round((heiaReadyCount/total)*100) : 0}%)</strong> sudah dilengkapi kerangka <strong>HEIA & 5 Kalimat Story Spine</strong>. Rata-rata retensi 3 detik pertama (efektivitas Huruf <strong>H — Hook / "Suatu hari..."</strong>) berada di angka <strong class="text-amber-400">${meanHook}%</strong>${Number(meanHook) >= 30 ? ' (sudah melampaui standar sehat >30%)' : ' (perlu dipertajam lagi konflik/kejutan di 3 detik awal)'}.
-                    </p>
-                </div>
-
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Tab Database Konten & Performa</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
@@ -3754,10 +2964,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 </div>
             `;
 
-            let plainText = `0. AUDIT PENERAPAN STORYTELLING (HEIA + 5 KALIMAT)\n`;
-            plainText += `Sebanyak ${heiaReadyCount} dari ${total} konten (${total ? Math.round((heiaReadyCount/total)*100) : 0}%) sudah dilengkapi kerangka HEIA & 5 Kalimat Story Spine. Rata-rata 3s Hook Rate (Huruf H - Suatu hari) adalah ${meanHook}%.\n\n`;
-
-            plainText += `1. EVALUASI TAB DATABASE KONTEN & PERFORMA\n`;
+            let plainText = `1. EVALUASI TAB DATABASE KONTEN & PERFORMA\n`;
             plainText += `Total ${total} konten terdata (${brandBreakdownPlain || '-'}). Status saat ini: ${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%), ${inProd.length} Produksi (${totalShootDays} hari syuting), ${editingDone}/${editingAll.length} Editing Selesai, dan ${planningDone}/${planningAll.length} Planning Selesai.\n`;
             plainText += `Akumulasi performa mencapai ${formatNum(totalViews)} Views (Reach: ${formatNum(totalReach)}), total interaksi ${formatNum(totalEng)} Engagement (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER ${overallER}%, rata-rata 3s Hook Rate ${meanHook}%, serta sebaran Funnel (${funnelBreakdownPlain || '-'}).\n\n`;
 
@@ -3818,7 +3025,6 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             const finalItems = items.filter(e => e.status === 'Final');
             const finalCount = finalItems.length;
             const prodCount = items.filter(e => ['Planning', 'Produksi', 'Editing'].includes(e.status)).length;
-            const heiaCount = items.filter(e => Boolean(e.storytelling?.hook || e.storytelling?.isi)).length;
             const issueItems = items.filter(e =>
                 ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
                 (e.metrics?.revisionCount || 0) > 0 ||
@@ -3826,13 +3032,13 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             );
             const bestItem = [...items.filter(e => e.status !== 'Editing')].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0))[0];
 
-            let reportText = `*LAPORAN HARIAN CREATIVE & STORYTELLING PERFORMANCE*\n`;
+            let reportText = `*LAPORAN HARIAN CREATIVE & SOCIAL MEDIA PERFORMANCE*\n`;
             reportText += `Tanggal: ${todayStr}\n`;
             reportText += `Brand: ${brandFilter === 'ALL' ? 'Semua Brand (' + state.brands.join(', ') + ')' : brandFilter}\n`;
             reportText += `====================================\n\n`;
 
-            reportText += `*1. RINGKASAN PRODUKSI, HEIA & GOALS PROYEK*\n`;
-            reportText += `• Total Konten Terdata: ${items.length} Konten (${heiaCount} berbasis HEIA + 5 Kalimat)\n`;
+            reportText += `*1. RINGKASAN PRODUKSI & GOALS PROYEK*\n`;
+            reportText += `• Total Konten Terdata: ${items.length} Konten\n`;
             reportText += `• Final / Sudah Tayang: ${finalCount} Konten\n`;
             reportText += `• On-Progress (Plan/Prod/Edit): ${prodCount} Konten\n`;
             reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Konten\n`;
@@ -4116,7 +3322,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 <!-- Header Laporan -->
                 <div class="border-b-2 border-zinc-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
-                        <h1 class="text-xl font-bold text-zinc-900 tracking-tight">DAILY CONTENT, STORYTELLING & PERFORMANCE REPORT</h1>
+                        <h1 class="text-xl font-bold text-zinc-900 tracking-tight">DAILY CONTENT & PERFORMANCE REPORT</h1>
                         <p class="text-xs text-zinc-600 mt-1">
                             Periode: <strong>${data.periodLabel}</strong> | Brand: <strong>${data.bVal}</strong> | Proyek: <strong>${data.prjVal}</strong> | Platform: <strong>${data.platVal}</strong>
                         </p>
@@ -4365,7 +3571,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(14);
             doc.setTextColor(20, 20, 25);
-            doc.text('DAILY CONTENT, STORYTELLING & PERFORMANCE REPORT', 14, currentY);
+            doc.text('DAILY CONTENT & PERFORMANCE REPORT', 14, currentY);
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(9);
@@ -4490,7 +3696,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                 theme: 'grid',
                 styles: { fontSize: 8, cellPadding: 3, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
                 headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Creative Evaluation Otomatis (Semua Tab & Audit HEIA)', 'Laporan Ringkas ke Manajer']],
+                head: [['Creative Evaluation Otomatis (Semua Tab)', 'Laporan Ringkas ke Manajer']],
                 body: [[data.evalPlainText, data.managerText]]
             });
 
@@ -4645,7 +3851,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                     duration: '00:30',
                     platform: detectedPlatform,
                     format: detectedPlatform === 'Tiktok' ? 'video tiktok' : 'reels',
-                    categoryBcs: 'Storytelling (HEIA)',
+                    categoryBcs: 'Storytelling',
                     objective: 'Brand Awareness & Reach',
                     hook: 'Import PDF',
                     metricsPlatform: detectedPlatform,
@@ -4686,7 +3892,7 @@ CATATAN PRODUKSI & EDITING (3 TEKNIK PENGUAT):
                     duration: '-',
                     platform: 'Instagram',
                     format: 'reels',
-                    categoryBcs: 'Storytelling (HEIA)',
+                    categoryBcs: 'Storytelling',
                     objective: 'Brand Awareness & Reach',
                     hook: 'Dokumen PDF',
                     metricsPlatform: 'Instagram',
