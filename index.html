@@ -156,6 +156,22 @@
         <!-- TAB 1: DATABASE KONTEN & PERFORMA                                     -->
         <!-- ===================================================================== -->
         <section id="view-database" class="space-y-6">
+            <!-- Mode Kalkulasi Bar -->
+            <div class="glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-indigo-500/20">
+                <div class="flex items-center gap-2 text-xs text-zinc-300">
+                    <i data-lucide="layers" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                    <span><strong>Mode Perhitungan Metrik:</strong> Otomatis mengambil <em>snapshot tanggal terbaru</em> per judul konten unik agar tidak menghitung ganda (double counting) saat tracking harian.</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 shrink-0">
+                    <button type="button" id="btn-dedup-unique" onclick="setDeduplicationMode(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer">
+                        Snapshot Terbaru (Unik)
+                    </button>
+                    <button type="button" id="btn-dedup-all" onclick="setDeduplicationMode(false)" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer">
+                        Semua Log Harian
+                    </button>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="db-kpi-cards"></div>
 
             <!-- Folder Arsip Per Bulan & Tahun -->
@@ -235,7 +251,7 @@
                             <i data-lucide="target" class="w-5 h-5 text-indigo-400"></i>
                             Goals & Target per Proyek (Target vs Realisasi Otomatis)
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-1">Pilih proyek untuk mengatur/memperbarui target KPI dan memantau akumulasi realisasi seluruh konten di proyek tersebut.</p>
+                        <p class="text-xs text-zinc-400 mt-1">Pilih proyek untuk mengatur/memperbarui target KPI dan memantau realisasi berdasarkan snapshot terbaru tiap konten unik.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <label class="text-xs text-zinc-400">Pilih Proyek:</label>
@@ -303,7 +319,7 @@
                                 <i data-lucide="clapperboard" class="w-4 h-4 text-emerald-400"></i>
                                 Content Production (Target vs Realisasi)
                             </h3>
-                            <p class="text-xs text-zinc-400">Perbandingan total rencana konten vs status Final (Tayang) & Editing selesai.</p>
+                            <p class="text-xs text-zinc-400">Perbandingan status konten unik (Final, Editing selesai, Produksi, Planning).</p>
                         </div>
                         <span id="prod-completion-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0% Selesai</span>
                     </div>
@@ -362,9 +378,9 @@
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i data-lucide="activity" class="w-5 h-5 text-indigo-400"></i>
-                            Grafik Performa Per Tanggal Tayang / Plan
+                            Grafik Tren Performa Per Tanggal (Views & Engagement)
                         </h3>
-                        <p class="text-xs text-zinc-400">Tren akumulasi Views dan Engagement berdasarkan tanggal yang diinput (tidak termasuk laporan Editing).</p>
+                        <p class="text-xs text-zinc-400">Perkembangan akumulasi Views dan Engagement harian berdasarkan tanggal pengumpulan data.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <label class="text-xs text-zinc-400">Platform Grafik:</label>
@@ -376,14 +392,26 @@
                 <div id="analytics-date-chart-container" class="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 overflow-x-auto"></div>
             </div>
 
+            <!-- Perbandingan Visual Platform -->
+            <div class="glass-card rounded-2xl p-6 space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-cyan-400"></i>
+                        Perbandingan Performa Lintas Platform (Snapshot Terbaru)
+                    </h3>
+                    <p class="text-xs text-zinc-400">Komparasi rasio Views, Engagement, dan Rata-rata 3s Hook Rate antar platform tanpa duplikasi harian.</p>
+                </div>
+                <div id="analytics-platform-comparison" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 space-y-4">
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i data-lucide="trophy" class="w-5 h-5 text-emerald-400"></i>
-                            Best Performing Content (Top 5)
+                            Best Performing Content (Top 5 Konten Unik)
                         </h3>
-                        <p class="text-xs text-zinc-400">Konten dengan performa Views & Engagement tertinggi.</p>
+                        <p class="text-xs text-zinc-400">5 video unik dengan performa Views & Engagement tertinggi (berdasarkan snapshot terbaru).</p>
                     </div>
                     <div id="best-content-list" class="space-y-3"></div>
                 </div>
@@ -392,9 +420,9 @@
                     <div>
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
                             <i data-lucide="trending-down" class="w-5 h-5 text-rose-400"></i>
-                            Low Performing Content (Bottom 5)
+                            Low Performing Content (Bottom 5 Konten Unik)
                         </h3>
-                        <p class="text-xs text-zinc-400">Konten yang sudah tayang dengan performa perlu evaluasi.</p>
+                        <p class="text-xs text-zinc-400">5 video unik yang sudah tayang dengan performa perlu evaluasi.</p>
                     </div>
                     <div id="low-content-list" class="space-y-3"></div>
                 </div>
@@ -404,7 +432,7 @@
                 <div class="glass-card rounded-2xl p-6 space-y-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
-                        Performa Berdasarkan Content Pilar
+                        Performa Berdasarkan Content Pilar (Snapshot Terbaru)
                     </h3>
                     <div id="pilar-analytics-list" class="space-y-3"></div>
                 </div>
@@ -432,7 +460,7 @@
                                     <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
                                     Creative Evaluation Otomatis (Seluruh Tab)
                                 </h2>
-                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan seluruh data di tab Database, SOP Produksi, dan Analytics.</p>
+                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan snapshot terbaru seluruh konten unik di tab Database, SOP Produksi, dan Analytics.</p>
                             </div>
                             <select id="eval-filter-brand" onchange="renderEvaluationView()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-indigo-500 shrink-0">
                                 <option value="ALL">Semua Brand</option>
@@ -822,14 +850,14 @@
         </div>
     </div>
 
-    <!-- MODAL: PREVIEW EXPORT PDF (CLEAN PUTIH BERSIH) -->
+    <!-- MODAL: PREVIEW EXPORT PDF (CLEAN PUTIH BERSIH & GRAFIK RESOLUSI TINGGI) -->
     <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
         <div class="min-h-full flex items-center justify-center">
             <div class="bg-white text-zinc-900 rounded-2xl w-full max-w-6xl shadow-2xl overflow-hidden my-6 border border-zinc-300">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-6 py-4 bg-zinc-100 border-b border-zinc-300">
                     <div>
-                        <h3 class="text-base font-bold text-zinc-900">Preview Export PDF — Clean Report</h3>
-                        <p class="text-xs text-zinc-600">Filter Brand, Proyek, dan Platform lalu klik Download PDF Sekarang.</p>
+                        <h3 class="text-base font-bold text-zinc-900">Preview Export PDF — Executive Report & Visual Analytics</h3>
+                        <p class="text-xs text-zinc-600">Seluruh data, grafik visual resolusi tinggi, SOP produksi, & evaluasi otomatis masuk ke dalam PDF.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="pdf-filter-period" onchange="renderPdfPreviewContent();" class="bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-800">
@@ -844,7 +872,7 @@
                         <select id="pdf-filter-platform" onchange="renderPdfPreviewContent();" class="bg-white border border-zinc-300 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-800">
                             <option value="ALL">Semua Platform</option>
                         </select>
-                        <button type="button" onclick="downloadPdfFromPreview()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="downloadPdfFromPreview()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-sm">
                             <i data-lucide="file-down" class="w-4 h-4"></i>
                             Download PDF Sekarang
                         </button>
@@ -864,6 +892,7 @@
     <!-- ========================================================================= -->
     <script>
         const STORAGE_KEY = 'creative_daily_hub_state_v1';
+        let useDeduplicatedMetrics = true; // Default: ambil snapshot tanggal terbaru per konten unik
 
         function getInitialSeedState() {
             return {
@@ -960,6 +989,37 @@
             };
         }
 
+        // Normalisasi ringan untuk memperbaiki typo pilar umum tanpa menghapus data tersimpan
+        function normalizeTypoInState(targetState) {
+            let changed = false;
+            const fixPilar = (val) => {
+                if (!val) return val;
+                if (val.trim().toLowerCase() === 'infromative') {
+                    changed = true;
+                    return 'Informative';
+                }
+                return val;
+            };
+
+            if (Array.isArray(targetState.pilars)) {
+                const cleaned = [];
+                targetState.pilars.forEach(p => {
+                    const fixed = fixPilar(p);
+                    if (fixed && !cleaned.some(x => x.toLowerCase() === fixed.toLowerCase())) {
+                        cleaned.push(fixed);
+                    }
+                });
+                targetState.pilars = cleaned;
+            }
+
+            if (Array.isArray(targetState.entries)) {
+                targetState.entries.forEach(entry => {
+                    if (entry.pilar) entry.pilar = fixPilar(entry.pilar);
+                });
+            }
+            return changed;
+        }
+
         let state = loadStateFromStorage();
         let selectedMonthYear = 'ALL';
 
@@ -969,7 +1029,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.entries)) {
-                        return {
+                        const loaded = {
                             brands: parsed.brands || ['Azuraya', 'Sadu'],
                             projects: parsed.projects || [],
                             platforms: parsed.platforms || [],
@@ -981,6 +1041,10 @@
                             projectGoals: parsed.projectGoals || {},
                             entries: parsed.entries
                         };
+                        if (normalizeTypoInState(loaded)) {
+                            saveStateToStorage(loaded);
+                        }
+                        return loaded;
                     }
                 }
             } catch (err) {
@@ -997,6 +1061,93 @@
             } catch (err) {
                 console.warn('Gagal menyimpan ke localStorage:', err);
             }
+        }
+
+        // =========================================================================
+        // DEDUPLICATION ENGINE (SNAPSHOT TANGGAL TERBARU PER KONTEN UNIK)
+        // =========================================================================
+        function normalizeContentKey(item) {
+            const brand = (item.brand || '').trim().toLowerCase();
+            const plat = (item.platform || '').trim().toLowerCase();
+            const title = (item.title || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[.,!?]+/g, '')
+                .replace(/\s+/g, ' ');
+            return `${brand}||${plat}||${title}`;
+        }
+
+        /**
+         * Mengambil 1 snapshot terbaru untuk setiap kombinasi unik (Brand + Platform + Judul)
+         * sehingga pencatatan harian atas video yang sama tidak menyebabkan double counting.
+         */
+        function getLatestUniqueEntries(entriesList) {
+            const map = new Map();
+            entriesList.forEach((item, index) => {
+                const key = normalizeContentKey(item);
+                const existing = map.get(key);
+                if (!existing) {
+                    map.set(key, { item, index, logCount: 1 });
+                    return;
+                }
+                existing.logCount += 1;
+
+                const currDate = item.date || '';
+                const prevDate = existing.item.date || '';
+
+                let isNewer = false;
+                if (currDate > prevDate) {
+                    isNewer = true;
+                } else if (currDate === prevDate) {
+                    const currFinal = item.status === 'Final' ? 1 : 0;
+                    const prevFinal = existing.item.status === 'Final' ? 1 : 0;
+                    if (currFinal > prevFinal) {
+                        isNewer = true;
+                    } else if (currFinal === prevFinal) {
+                        const currViews = item.metrics?.views || 0;
+                        const prevViews = existing.item.metrics?.views || 0;
+                        if (currViews > prevViews) {
+                            isNewer = true;
+                        } else if (currViews === prevViews && index < existing.index) {
+                            // Item baru ditambahkan di awal array (unshift)
+                            isNewer = true;
+                        }
+                    }
+                }
+
+                if (isNewer) {
+                    existing.item = item;
+                    existing.index = index;
+                }
+            });
+
+            return Array.from(map.values()).map(v => ({
+                ...v.item,
+                _trackingDaysCount: v.logCount
+            }));
+        }
+
+        function getEffectiveEntries(entriesList) {
+            return useDeduplicatedMetrics ? getLatestUniqueEntries(entriesList) : entriesList;
+        }
+
+        function setDeduplicationMode(isUniqueMode) {
+            useDeduplicatedMetrics = isUniqueMode;
+            const btnUnique = document.getElementById('btn-dedup-unique');
+            const btnAll = document.getElementById('btn-dedup-all');
+            if (btnUnique && btnAll) {
+                if (isUniqueMode) {
+                    btnUnique.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer';
+                    btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer';
+                } else {
+                    btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer';
+                    btnUnique.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-all cursor-pointer';
+                }
+            }
+            renderAllViews();
+            showToast(isUniqueMode
+                ? 'Mode: Snapshot Terbaru per Konten Unik (Anti Double-Counting)'
+                : 'Mode: Akumulasi Seluruh Log Harian');
         }
 
         function safeCreateIcons() {
@@ -1043,6 +1194,7 @@
                         projectGoals: parsed.projectGoals || {},
                         entries: parsed.entries
                     };
+                    normalizeTypoInState(state);
                     saveStateToStorage();
                     renderAllViews();
                     showToast(`Berhasil me-restore ${state.entries.length} data laporan!`);
@@ -1765,7 +1917,8 @@
             let platform = document.getElementById('f-platform-custom').value.trim() || document.getElementById('f-platform-select').value;
             addUniqueOption(state.platforms, platform);
 
-            const pilarVal = document.getElementById('f-pilar').value.trim();
+            let pilarVal = document.getElementById('f-pilar').value.trim();
+            if (pilarVal.toLowerCase() === 'infromative') pilarVal = 'Informative';
             const formatVal = document.getElementById('f-format').value.trim();
             const categoryBcsVal = document.getElementById('f-category-bcs').value.trim();
             const objectiveVal = document.getElementById('f-objective').value.trim();
@@ -2039,9 +2192,8 @@
             state.entries.forEach(item => {
                 if (!item.date || item.date.length < 7) return;
                 const ym = item.date.slice(0, 7);
-                if (!monthMap[ym]) monthMap[ym] = { count: 0, views: 0 };
-                monthMap[ym].count += 1;
-                monthMap[ym].views += (item.metrics?.views || 0);
+                if (!monthMap[ym]) monthMap[ym] = [];
+                monthMap[ym].push(item);
             });
 
             const sortedKeys = Object.keys(monthMap).sort((a, b) => b.localeCompare(a));
@@ -2049,8 +2201,9 @@
                 selectedMonthYear = 'ALL';
             }
 
-            const totalAllCount = state.entries.length;
-            const totalAllViews = state.entries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const effectiveAll = getEffectiveEntries(state.entries);
+            const totalAllUnique = effectiveAll.length;
+            const totalAllViews = effectiveAll.reduce((s, e) => s + (e.metrics?.views || 0), 0);
 
             const allCardActive = selectedMonthYear === 'ALL';
             const allCardHtml = `
@@ -2060,13 +2213,14 @@
                     </div>
                     <div class="min-w-0">
                         <div class="text-xs font-bold truncate">Semua Bulan & Tahun</div>
-                        <div class="text-[11px] ${allCardActive ? 'text-indigo-300' : 'text-zinc-500'}">${totalAllCount} Konten • ${formatNum(totalAllViews)} Views</div>
+                        <div class="text-[11px] ${allCardActive ? 'text-indigo-300' : 'text-zinc-500'}">${totalAllUnique} ${useDeduplicatedMetrics ? 'Konten Unik' : 'Log'} • ${formatNum(totalAllViews)} Views</div>
                     </div>
                 </button>
             `;
 
             const monthCardsHtml = sortedKeys.map(ym => {
-                const info = monthMap[ym];
+                const effMonth = getEffectiveEntries(monthMap[ym]);
+                const mViews = effMonth.reduce((s, e) => s + (e.metrics?.views || 0), 0);
                 const isActive = selectedMonthYear === ym;
                 return `
                     <button type="button" onclick="selectMonthYearFolder('${ym}')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${isActive ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md shadow-indigo-500/10' : 'bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/60'}">
@@ -2075,7 +2229,7 @@
                         </div>
                         <div class="min-w-0">
                             <div class="text-xs font-bold truncate">${formatMonthYearLabel(ym)}</div>
-                            <div class="text-[11px] ${isActive ? 'text-indigo-300' : 'text-zinc-500'}">${info.count} Konten • ${formatNum(info.views)} Views</div>
+                            <div class="text-[11px] ${isActive ? 'text-indigo-300' : 'text-zinc-500'}">${effMonth.length} ${useDeduplicatedMetrics ? 'Konten Unik' : 'Log'} • ${formatNum(mViews)} Views</div>
                         </div>
                     </button>
                 `;
@@ -2123,28 +2277,38 @@
                 return sortOrder === 'newest' ? db - da : da - db;
             });
 
-            const totalViews = filtered.reduce((sum, i) => sum + (i.metrics?.views || 0), 0);
-            const totalEng = filtered.reduce((sum, i) => sum + (i.metrics?.like || 0) + (i.metrics?.comment || 0) + (i.metrics?.repost || 0) + (i.metrics?.share || 0) + (i.metrics?.save || 0), 0);
-            const finalCount = filtered.filter(i => i.status === 'Final').length;
-            const avgHook = filtered.filter(i => i.metrics?.hookRate > 0);
+            // Hitung KPI berdasarkan mode deduplikasi (snapshot terbaru per konten unik)
+            const kpiSource = getEffectiveEntries(filtered);
+            const totalViews = kpiSource.reduce((sum, i) => sum + (i.metrics?.views || 0), 0);
+            const totalEng = kpiSource.reduce((sum, i) => sum + (i.metrics?.like || 0) + (i.metrics?.comment || 0) + (i.metrics?.repost || 0) + (i.metrics?.share || 0) + (i.metrics?.save || 0), 0);
+            const finalCount = kpiSource.filter(i => i.status === 'Final').length;
+            const avgHook = kpiSource.filter(i => i.metrics?.hookRate > 0);
             const meanHook = avgHook.length ? (avgHook.reduce((s, i) => s + i.metrics.hookRate, 0) / avgHook.length).toFixed(1) : '0.0';
+            const overallER = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
+
+            // Tandai baris mana saja yang merupakan snapshot terbaru untuk badge visual di tabel
+            const latestIds = new Set(getLatestUniqueEntries(filtered).map(e => e.id));
 
             document.getElementById('db-kpi-cards').innerHTML = `
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="text-xs text-zinc-400">Total Konten Terdata</div>
-                    <div class="text-2xl font-bold text-white mt-1">${filtered.length} <span class="text-xs font-normal text-emerald-400">(${finalCount} Final)</span></div>
+                    <div class="text-xs text-zinc-400">${useDeduplicatedMetrics ? 'Konten Unik (Terbaru)' : 'Total Log Harian'}</div>
+                    <div class="text-2xl font-bold text-white mt-1">${kpiSource.length} <span class="text-xs font-normal text-emerald-400">(${finalCount} Final)</span></div>
+                    <div class="text-[11px] text-zinc-500 mt-0.5">Dari ${filtered.length} baris log harian</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="text-xs text-zinc-400">Akumulasi Views</div>
+                    <div class="text-xs text-zinc-400">Akumulasi Views ${useDeduplicatedMetrics ? '(Terbaru)' : '(Semua Log)'}</div>
                     <div class="text-2xl font-bold text-indigo-400 mt-1">${formatNum(totalViews)}</div>
+                    <div class="text-[11px] text-zinc-500 mt-0.5">${useDeduplicatedMetrics ? 'Snapshot terakhir tiap video' : 'Total seluruh baris'}</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
                     <div class="text-xs text-zinc-400">Total Engagement</div>
-                    <div class="text-2xl font-bold text-emerald-400 mt-1">${formatNum(totalEng)}</div>
+                    <div class="text-2xl font-bold text-emerald-400 mt-1">${formatNum(totalEng)} <span class="text-xs font-normal text-zinc-400">(${overallER}%)</span></div>
+                    <div class="text-[11px] text-zinc-500 mt-0.5">Like, Comment, Repost, Share, Save</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
                     <div class="text-xs text-zinc-400">Rata-Rata 3s Hook Rate</div>
                     <div class="text-2xl font-bold text-amber-400 mt-1">${meanHook}%</div>
+                    <div class="text-[11px] text-zinc-500 mt-0.5">Retensi 3 detik pertama</div>
                 </div>
             `;
 
@@ -2156,6 +2320,7 @@
 
             tbody.innerHTML = filtered.map(item => {
                 const m = item.metrics || {};
+                const isLatestSnapshot = latestIds.has(item.id);
                 const platBadgeColor = item.platform.toLowerCase() === 'instagram'
                     ? 'bg-pink-500/15 text-pink-400 border-pink-500/30'
                     : item.platform.toLowerCase() === 'tiktok'
@@ -2164,7 +2329,10 @@
 
                 return `
                     <tr class="hover:bg-zinc-800/40 transition-colors">
-                        <td class="py-3.5 px-4 whitespace-nowrap font-medium text-zinc-200">${item.date}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-medium text-zinc-200">
+                            <div>${item.date}</div>
+                            ${isLatestSnapshot ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-300 text-[10px] font-medium">Latest Snapshot</span>` : ''}
+                        </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-xs">${getWaktuDisplay(item)}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="flex flex-col gap-1">
@@ -2328,12 +2496,13 @@
         function renderSOPView() {
             loadProjectGoalEditor();
 
-            const totalPlanned = state.entries.length;
+            const effectiveEntries = getEffectiveEntries(state.entries);
+            const totalPlanned = effectiveEntries.length;
             const statusCounts = {
                 'Final': 0, 'Editing': 0, 'Produksi': 0, 'Planning': 0, 'Revisi': 0, 'Pending': 0, 'Delayed': 0
             };
 
-            state.entries.forEach(e => {
+            effectiveEntries.forEach(e => {
                 if (e.status === 'Editing') {
                     if (e.statusDetails?.editEndTime) statusCounts['Editing']++;
                 } else if (e.status === 'Planning') {
@@ -2372,7 +2541,7 @@
                 `;
             }).join('');
 
-            document.getElementById('sop-production-logs').innerHTML = state.entries.map(item => {
+            document.getElementById('sop-production-logs').innerHTML = effectiveEntries.map(item => {
                 const sd = item.statusDetails || {};
                 let extraInfo = `<span class="text-zinc-400">Durasi Video: ${item.duration || '-'}</span>`;
                 if (item.status === 'Produksi') {
@@ -2391,7 +2560,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
                                 <span class="text-[11px] font-semibold text-indigo-400">${item.brand}</span>
-                                <span class="text-[11px] text-zinc-500">• ${item.date}</span>
+                                <span class="text-[11px] text-zinc-500">• ${item.date} (${item.platform})</span>
                             </div>
                             <div class="text-sm font-medium text-zinc-100 truncate">${item.title}</div>
                             <div class="text-xs mt-1">${extraInfo}</div>
@@ -2470,7 +2639,8 @@
             document.getElementById('sop-target-share').value = goals.share || 0;
             document.getElementById('sop-target-save').value = goals.save || 0;
 
-            const projEntries = state.entries.filter(e => e.project === proj && e.status === 'Final');
+            const effectiveEntries = getEffectiveEntries(state.entries);
+            const projEntries = effectiveEntries.filter(e => e.project === proj && e.status === 'Final');
             const storyCount = projEntries.filter(e => (e.format || '').toLowerCase().includes('story') || (e.format || '').toLowerCase().includes('stories')).length;
             const feedCount = projEntries.length - storyCount;
 
@@ -2540,12 +2710,26 @@
         }
 
         // =========================================================================
-        // RENDER TAB 3: ANALYTICS, BEST & LOW CONTENT
+        // HIGH-RESOLUTION CANVAS & SVG CHART ENGINE (WEB & EXPORT PDF)
         // =========================================================================
-        function buildDateTrendSvg(entriesSubset, titleLabel, isCleanLight = false) {
-            const nonEditingEntries = entriesSubset.filter(item => item.status !== 'Editing');
+        function roundRectCanvas(ctx, x, y, width, height, radius) {
+            const r = Math.min(radius, width / 2, height / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + width, y, x + width, y + height, r);
+            ctx.arcTo(x + width, y + height, x, y + height, r);
+            ctx.arcTo(x, y + height, x, y, r);
+            ctx.arcTo(x, y, x + width, y, r);
+            ctx.closePath();
+        }
+
+        /**
+         * Grafik 1: Tren Performa Harian (Views & Engagement per Tanggal) -> High-Res PNG Data URL
+         */
+        function generateDailyTrendChartImage(entriesSubset, titleLabel) {
+            const nonEditing = entriesSubset.filter(item => item.status !== 'Editing');
             const grouped = {};
-            nonEditingEntries.forEach(item => {
+            nonEditing.forEach(item => {
                 const d = item.date || 'Tanpa Tanggal';
                 if (!grouped[d]) grouped[d] = { date: d, views: 0, eng: 0, count: 0 };
                 const m = item.metrics || {};
@@ -2555,68 +2739,354 @@
             });
 
             const points = Object.values(grouped).sort((a, b) => new Date(a.date) - new Date(b.date));
+            const scale = 2.5;
+            const W = 920;
+            const H = 285;
+            const canvas = document.createElement('canvas');
+            canvas.width = W * scale;
+            canvas.height = H * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            // Background card
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            ctx.stroke();
+
+            // Header Title & Legend
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.fillText(titleLabel, 18, 24);
+
+            // Legend items on right
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(W - 210, 20, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.fillText('Akumulasi Views', W - 200, 24);
+
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.arc(W - 102, 20, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.fillText('Engagement', W - 92, 24);
+
             if (points.length === 0) {
-                return `<div class="py-6 text-center text-xs text-zinc-500">Belum ada data tanggal untuk ${titleLabel}.</div>`;
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Belum ada data tanggal untuk ditampilkan.', W / 2, H / 2);
+                return canvas.toDataURL('image/png', 1.0);
             }
 
-            const width = 760;
-            const height = 220;
-            const padLeft = 56;
-            const padRight = 28;
-            const padTop = 26;
-            const padBottom = 42;
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom;
+            const padL = 66;
+            const padR = 34;
+            const padT = 48;
+            const padB = 46;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
 
-            const maxViews = Math.max(...points.map(p => p.views), 1);
-            const maxEng = Math.max(...points.map(p => p.eng), 1);
+            const maxViews = Math.max(...points.map(p => p.views), 10);
+            const maxEng = Math.max(...points.map(p => p.eng), 5);
+
+            // Horizontal Gridlines (4 steps)
+            const steps = 4;
+            for (let i = 0; i <= steps; i++) {
+                const ratio = i / steps;
+                const y = padT + plotH - ratio * plotH;
+                ctx.strokeStyle = i === 0 ? '#94a3b8' : '#f1f5f9';
+                ctx.lineWidth = i === 0 ? 1.2 : 1;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + plotW, y);
+                ctx.stroke();
+
+                const valLabel = formatNum(Math.round(maxViews * ratio));
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(valLabel, padL - 10, y + 3.5);
+            }
 
             const coords = points.map((p, idx) => {
                 const x = points.length === 1
-                    ? padLeft + plotW / 2
-                    : padLeft + (idx / (points.length - 1)) * plotW;
-                const yViews = padTop + plotH - (p.views / maxViews) * plotH;
-                const yEng = padTop + plotH - (p.eng / maxEng) * plotH;
-                return { ...p, x, yViews, yEng };
+                    ? padL + plotW / 2
+                    : padL + (idx / (points.length - 1)) * plotW;
+                const yV = padT + plotH - (p.views / maxViews) * plotH;
+                const yE = padT + plotH - (p.eng / maxEng) * plotH;
+                return { ...p, x, yV, yE };
             });
 
-            const viewsPolyline = coords.map(c => `${c.x},${c.yViews}`).join(' ');
-            const engPolyline = coords.map(c => `${c.x},${c.yEng}`).join(' ');
+            // Area gradient under Views line
+            if (coords.length > 1) {
+                const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
+                grad.addColorStop(1, 'rgba(79, 70, 229, 0.01)');
 
-            const gridColor = isCleanLight ? '#e2e8f0' : '#27272a';
-            const labelColor = isCleanLight ? '#475569' : '#a1a1aa';
-            const viewsStroke = isCleanLight ? '#0f172a' : '#6366f1';
-            const engStroke = isCleanLight ? '#64748b' : '#10b981';
+                ctx.beginPath();
+                ctx.moveTo(coords[0].x, padT + plotH);
+                coords.forEach(c => ctx.lineTo(c.x, c.yV));
+                ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
 
+                // Views Line
+                ctx.beginPath();
+                ctx.strokeStyle = '#4f46e5';
+                ctx.lineWidth = 2.8;
+                ctx.lineJoin = 'round';
+                coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.yV) : ctx.lineTo(c.x, c.yV));
+                ctx.stroke();
+
+                // Engagement Line
+                ctx.beginPath();
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.yE) : ctx.lineTo(c.x, c.yE));
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Points & Smart Labels
+            const labelStep = coords.length > 12 ? Math.ceil(coords.length / 10) : 1;
+            coords.forEach((c, idx) => {
+                // Engagement dot
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(c.x, c.yE, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Views dot
+                ctx.fillStyle = '#4f46e5';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(c.x, c.yV, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                if (idx % labelStep === 0 || idx === coords.length - 1) {
+                    // Views label pill
+                    const vText = `${formatNum(c.views)}`;
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    const tw = ctx.measureText(vText).width + 8;
+                    const boxY = Math.max(30, c.yV - 22);
+                    ctx.fillStyle = '#eef2ff';
+                    roundRectCanvas(ctx, c.x - tw / 2, boxY, tw, 15, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#3730a3';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(vText, c.x, boxY + 11);
+
+                    // Eng label
+                    ctx.fillStyle = '#047857';
+                    ctx.font = '600 9px Inter, sans-serif';
+                    const engY = Math.min(padT + plotH - 4, c.yE + 14);
+                    ctx.fillText(`${formatNum(c.eng)} eng`, c.x, engY);
+
+                    // X-axis date label (MM-DD)
+                    const shortDate = c.date.length >= 10 ? c.date.slice(5) : c.date;
+                    ctx.fillStyle = '#334155';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(shortDate, c.x, padT + plotH + 17);
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '9px Inter, sans-serif';
+                    ctx.fillText(`(${c.count} log)`, c.x, padT + plotH + 29);
+                }
+            });
+
+            return canvas.toDataURL('image/png', 1.0);
+        }
+
+        /**
+         * Grafik 2: Perbandingan Lintas Platform (Instagram vs TikTok, dll.) -> High-Res PNG Data URL
+         */
+        function generatePlatformComparisonChartImage(uniqueEntries) {
+            const nonEditing = uniqueEntries.filter(e => e.status !== 'Editing');
+            const platMap = {};
+            nonEditing.forEach(e => {
+                const pl = e.platform || 'Lainnya';
+                if (!platMap[pl]) platMap[pl] = { name: pl, views: 0, eng: 0, count: 0, hookSum: 0, hookN: 0 };
+                const m = e.metrics || {};
+                platMap[pl].views += (m.views || 0);
+                platMap[pl].eng += (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
+                platMap[pl].count += 1;
+                if ((m.hookRate || 0) > 0) {
+                    platMap[pl].hookSum += m.hookRate;
+                    platMap[pl].hookN += 1;
+                }
+            });
+
+            const platforms = Object.values(platMap).sort((a, b) => b.views - a.views);
+            const scale = 2.5;
+            const W = 450;
+            const H = 240;
+            const canvas = document.createElement('canvas');
+            canvas.width = W * scale;
+            canvas.height = H * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('Perbandingan Performa Platform (Konten Unik)', 16, 23);
+
+            if (platforms.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Belum ada data platform.', W / 2, H / 2);
+                return canvas.toDataURL('image/png', 1.0);
+            }
+
+            const maxViews = Math.max(...platforms.map(p => p.views), 1);
+            const startY = 44;
+            const rowH = Math.min(58, (H - 58) / platforms.length);
+
+            platforms.forEach((p, idx) => {
+                const y = startY + idx * rowH;
+                const avgHook = p.hookN ? (p.hookSum / p.hookN).toFixed(1) : '0.0';
+                const er = p.views > 0 ? ((p.eng / p.views) * 100).toFixed(2) : '0.00';
+
+                const isIG = p.name.toLowerCase() === 'instagram';
+                const isTT = p.name.toLowerCase() === 'tiktok';
+                const barColor = isIG ? '#db2777' : isTT ? '#0891b2' : '#4f46e5';
+                const bgTrack = isIG ? '#fdf2f8' : isTT ? '#ecfeff' : '#eef2ff';
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${p.name} (${p.count} Konten Unik)`, 16, y + 12);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${formatNum(p.views)} Views • ${formatNum(p.eng)} Eng (${er}%) • Hook ${avgHook}%`, W - 16, y + 12);
+
+                // Bar track
+                const trackX = 16;
+                const trackW = W - 32;
+                const trackY = y + 18;
+                const trackH = 16;
+
+                ctx.fillStyle = bgTrack;
+                roundRectCanvas(ctx, trackX, trackY, trackW, trackH, 6);
+                ctx.fill();
+
+                const fillW = Math.max(8, (p.views / maxViews) * trackW);
+                ctx.fillStyle = barColor;
+                roundRectCanvas(ctx, trackX, trackY, fillW, trackH, 6);
+                ctx.fill();
+            });
+
+            return canvas.toDataURL('image/png', 1.0);
+        }
+
+        /**
+         * Grafik 3: Performa Content Pilar & Status Produksi SOP -> High-Res PNG Data URL
+         */
+        function generatePilarAndStatusChartImage(uniqueEntries) {
+            const scale = 2.5;
+            const W = 450;
+            const H = 240;
+            const canvas = document.createElement('canvas');
+            canvas.width = W * scale;
+            canvas.height = H * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Distribusi Views per Content Pilar (Konten Unik)', 16, 23);
+
+            const nonEditing = uniqueEntries.filter(e => e.status !== 'Editing');
+            const pilarMap = {};
+            nonEditing.forEach(e => {
+                const p = e.pilar || 'Tanpa Pilar';
+                if (!pilarMap[p]) pilarMap[p] = { name: p, views: 0, count: 0 };
+                pilarMap[p].views += (e.metrics?.views || 0);
+                pilarMap[p].count += 1;
+            });
+
+            const pilars = Object.values(pilarMap).sort((a, b) => b.views - a.views).slice(0, 4);
+            if (pilars.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Belum ada data pilar.', W / 2, H / 2);
+                return canvas.toDataURL('image/png', 1.0);
+            }
+
+            const maxViews = Math.max(...pilars.map(p => p.views), 1);
+            const palette = ['#4f46e5', '#0d9488', '#d97706', '#7c3aed'];
+            const startY = 44;
+            const rowH = Math.min(46, (H - 54) / pilars.length);
+
+            pilars.forEach((p, idx) => {
+                const y = startY + idx * rowH;
+                const color = palette[idx % palette.length];
+                const labelName = p.name.length > 26 ? p.name.slice(0, 24) + '...' : p.name;
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${labelName} (${p.count} konten)`, 16, y + 11);
+
+                ctx.fillStyle = color;
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${formatNum(p.views)} Views`, W - 16, y + 11);
+
+                const trackX = 16;
+                const trackW = W - 32;
+                const trackY = y + 16;
+                const trackH = 13;
+
+                ctx.fillStyle = '#f1f5f9';
+                roundRectCanvas(ctx, trackX, trackY, trackW, trackH, 5);
+                ctx.fill();
+
+                const fillW = Math.max(8, (p.views / maxViews) * trackW);
+                ctx.fillStyle = color;
+                roundRectCanvas(ctx, trackX, trackY, fillW, trackH, 5);
+                ctx.fill();
+            });
+
+            return canvas.toDataURL('image/png', 1.0);
+        }
+
+        function buildDateTrendSvg(entriesSubset, titleLabel, isCleanLight = false) {
+            const imgUrl = generateDailyTrendChartImage(entriesSubset, titleLabel);
             return `
-                <div class="space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span class="font-bold ${isCleanLight ? 'text-zinc-900' : 'text-white'}">${titleLabel}</span>
-                        <div class="flex items-center gap-4">
-                            <span class="inline-flex items-center gap-1.5" style="color:${viewsStroke}">
-                                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${viewsStroke}"></span>Views
-                            </span>
-                            <span class="inline-flex items-center gap-1.5" style="color:${engStroke}">
-                                <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${engStroke}"></span>Engagement
-                            </span>
-                        </div>
-                    </div>
-                    <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto">
-                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${padLeft + plotW}" y2="${padTop + plotH}" stroke="${gridColor}" stroke-width="1.5" />
-                        <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="${gridColor}" stroke-width="1.5" />
-                        <text x="${padLeft - 8}" y="${padTop + 6}" text-anchor="end" font-size="10" fill="${labelColor}">${formatNum(maxViews)}</text>
-                        <text x="${padLeft - 8}" y="${padTop + Math.round(plotH / 2)}" text-anchor="end" font-size="10" fill="${labelColor}">${formatNum(Math.round(maxViews / 2))}</text>
-                        <text x="${padLeft - 8}" y="${padTop + plotH}" text-anchor="end" font-size="10" fill="${labelColor}">0</text>
-                        ${points.length > 1 ? `<polyline fill="none" stroke="${viewsStroke}" stroke-width="2.5" points="${viewsPolyline}" />` : ''}
-                        ${points.length > 1 ? `<polyline fill="none" stroke="${engStroke}" stroke-width="2" stroke-dasharray="4 3" points="${engPolyline}" />` : ''}
-                        ${coords.map(c => `
-                            <circle cx="${c.x}" cy="${c.yViews}" r="4" fill="${viewsStroke}" />
-                            <text x="${c.x}" y="${c.yViews - 8}" text-anchor="middle" font-size="10" font-weight="bold" fill="${viewsStroke}">${formatNum(c.views)} v</text>
-                            <circle cx="${c.x}" cy="${c.yEng}" r="3.5" fill="${engStroke}" />
-                            <text x="${c.x}" y="${Math.min(padTop + plotH - 4, c.yEng + 13)}" text-anchor="middle" font-size="9" fill="${engStroke}">${formatNum(c.eng)} eng</text>
-                            <text x="${c.x}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="10" font-weight="600" fill="${labelColor}">${c.date} (${c.count})</text>
-                        `).join('')}
-                    </svg>
+                <div class="w-full">
+                    <img src="${imgUrl}" alt="${titleLabel}" class="w-full h-auto rounded-xl border ${isCleanLight ? 'border-zinc-200' : 'border-zinc-800'}" />
                 </div>
             `;
         }
@@ -2627,12 +3097,13 @@
             const subset = selectedPlat === 'ALL'
                 ? analyticsEntries
                 : analyticsEntries.filter(e => e.platform.toLowerCase() === selectedPlat.toLowerCase());
-            const label = selectedPlat === 'ALL' ? 'Semua Platform' : selectedPlat;
+            const label = selectedPlat === 'ALL' ? 'Tren Harian — Semua Platform' : `Tren Harian — ${selectedPlat}`;
             document.getElementById('analytics-date-chart-container').innerHTML = buildDateTrendSvg(subset, label, false);
         }
 
         function renderAnalyticsView() {
-            const analyticsEntries = state.entries.filter(e => e.status !== 'Editing');
+            const effectiveAll = getEffectiveEntries(state.entries);
+            const analyticsEntries = effectiveAll.filter(e => e.status !== 'Editing');
             const published = analyticsEntries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
 
             const igItems = analyticsEntries.filter(e => e.platform.toLowerCase() === 'instagram');
@@ -2642,31 +3113,49 @@
             const ttViews = ttItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
             const totalAllViews = analyticsEntries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
 
+            const igEng = igItems.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const ttEng = ttItems.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+
             document.getElementById('analytics-overview-cards').innerHTML = `
                 <div class="glass-card rounded-2xl p-5 border-l-4 border-l-pink-500">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-pink-400 uppercase">Instagram Performance</span>
-                        <span class="text-xs text-zinc-400">${igItems.length} Konten</span>
+                        <span class="text-xs font-semibold text-pink-400 uppercase">Instagram (Snapshot Terbaru)</span>
+                        <span class="text-xs text-zinc-400">${igItems.length} Konten Unik</span>
                     </div>
                     <div class="text-2xl font-bold text-white mt-2">${formatNum(igViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                    <div class="text-xs text-pink-300/80 mt-1">${formatNum(igEng)} Total Engagement</div>
                 </div>
                 <div class="glass-card rounded-2xl p-5 border-l-4 border-l-cyan-500">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-cyan-400 uppercase">TikTok Performance</span>
-                        <span class="text-xs text-zinc-400">${ttItems.length} Konten</span>
+                        <span class="text-xs font-semibold text-cyan-400 uppercase">TikTok (Snapshot Terbaru)</span>
+                        <span class="text-xs text-zinc-400">${ttItems.length} Konten Unik</span>
                     </div>
                     <div class="text-2xl font-bold text-white mt-2">${formatNum(ttViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                    <div class="text-xs text-cyan-300/80 mt-1">${formatNum(ttEng)} Total Engagement</div>
                 </div>
                 <div class="glass-card rounded-2xl p-5 border-l-4 border-l-indigo-500">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-indigo-400 uppercase">Total Cross-Platform Views</span>
-                        <span class="text-xs text-zinc-400">${analyticsEntries.length} Total Konten</span>
+                        <span class="text-xs font-semibold text-indigo-400 uppercase">Total Cross-Platform</span>
+                        <span class="text-xs text-zinc-400">${analyticsEntries.length} Konten Unik</span>
                     </div>
                     <div class="text-2xl font-bold text-white mt-2">${formatNum(totalAllViews)} <span class="text-xs font-normal text-zinc-400">Views</span></div>
+                    <div class="text-xs text-indigo-300/80 mt-1">${formatNum(igEng + ttEng)} Total Engagement</div>
                 </div>
             `;
 
             renderDateTrendChart();
+
+            // Render visual platform & pilar charts
+            const platChartUrl = generatePlatformComparisonChartImage(analyticsEntries);
+            const pilarChartUrl = generatePilarAndStatusChartImage(analyticsEntries);
+            document.getElementById('analytics-platform-comparison').innerHTML = `
+                <div class="bg-white rounded-xl p-2 border border-zinc-800">
+                    <img src="${platChartUrl}" alt="Platform Comparison" class="w-full h-auto rounded-lg" />
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-zinc-800">
+                    <img src="${pilarChartUrl}" alt="Pilar Performance" class="w-full h-auto rounded-lg" />
+                </div>
+            `;
 
             const scored = [...published].map(item => {
                 const m = item.metrics || {};
@@ -2683,9 +3172,9 @@
                     <div class="flex items-start gap-3 min-w-0">
                         <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">#${idx + 1}</span>
                         <div class="min-w-0">
-                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format})</div>
-                            <div class="text-sm font-semibold text-white truncate">${item.title}</div>
-                            <div class="text-[11px] text-emerald-400 mt-0.5">ER: ${item.er}% • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
+                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format}) • <span class="text-zinc-500">Update: ${item.date}</span></div>
+                            <div class="text-sm font-semibold text-white truncate" title="${item.title}">${item.title}</div>
+                            <div class="text-[11px] text-emerald-400 mt-0.5">Eng: ${formatNum(item.totalEng)} (ER: ${item.er}%) • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -2698,11 +3187,11 @@
             document.getElementById('low-content-list').innerHTML = lowList.length ? lowList.map((item, idx) => `
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
                     <div class="flex items-start gap-3 min-w-0">
-                        <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold flex items-center justify-center shrink-0">#${idx + 1}</span>
                         <div class="min-w-0">
-                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format})</div>
-                            <div class="text-sm font-semibold text-white truncate">${item.title}</div>
-                            <div class="text-[11px] text-rose-400 mt-0.5">ER: ${item.er}% • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
+                            <div class="text-xs text-zinc-400">${item.brand} • ${item.platform} (${item.format}) • <span class="text-zinc-500">Update: ${item.date}</span></div>
+                            <div class="text-sm font-semibold text-white truncate" title="${item.title}">${item.title}</div>
+                            <div class="text-[11px] text-rose-400 mt-0.5">Eng: ${formatNum(item.totalEng)} (ER: ${item.er}%) • Hook Rate: ${item.metrics?.hookRate || 0}%</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -2726,7 +3215,7 @@
                 return `
                     <div class="space-y-1">
                         <div class="flex justify-between text-xs">
-                            <span class="font-medium text-zinc-200">${pilar} <span class="text-zinc-500">(${data.count} konten)</span></span>
+                            <span class="font-medium text-zinc-200">${pilar} <span class="text-zinc-500">(${data.count} konten unik)</span></span>
                             <span class="font-semibold text-indigo-400">${formatNum(data.views)} Views</span>
                         </div>
                         <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
@@ -2753,7 +3242,7 @@
                 return `
                     <div class="space-y-1">
                         <div class="flex justify-between text-xs">
-                            <span class="font-medium text-zinc-200">${hook} <span class="text-zinc-500">(${data.count}x dipakai)</span></span>
+                            <span class="font-medium text-zinc-200">${hook} <span class="text-zinc-500">(${data.count} konten unik)</span></span>
                             <span class="font-semibold text-amber-400">Avg Hook Rate: ${avg}%</span>
                         </div>
                         <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
@@ -2767,7 +3256,9 @@
         // =========================================================================
         // RENDER TAB 4: CREATIVE EVALUATION & LAPORAN KE MANAJER
         // =========================================================================
-        function buildCreativeEvaluationBlocks(sourceEntries) {
+        function buildCreativeEvaluationBlocks(rawSourceEntries) {
+            const sourceEntries = getEffectiveEntries(rawSourceEntries);
+            const totalLogsCount = rawSourceEntries.length;
             const total = sourceEntries.length;
             const finalItems = sourceEntries.filter(e => e.status === 'Final');
             const planningAll = sourceEntries.filter(e => e.status === 'Planning');
@@ -2777,12 +3268,12 @@
             const inProd = sourceEntries.filter(e => e.status === 'Produksi');
             const totalShootDays = inProd.reduce((s, e) => s + (Number(e.statusDetails?.shootDays) || 1), 0);
 
-            const revItems = sourceEntries.filter(e =>
+            const revItems = rawSourceEntries.filter(e =>
                 e.status === 'Revisi' ||
                 (e.metrics?.revisionCount || 0) > 0 ||
                 Boolean(e.metrics?.revisionReason?.trim())
             );
-            const totalRevFreq = sourceEntries.reduce((s, e) => {
+            const totalRevFreq = rawSourceEntries.reduce((s, e) => {
                 const cnt = Number(e.metrics?.revisionCount) || 0;
                 if (cnt > 0) return s + cnt;
                 if (e.status === 'Revisi' || Boolean(e.metrics?.revisionReason?.trim())) return s + 1;
@@ -2817,10 +3308,10 @@
                 funnelStats[f] = (funnelStats[f] || 0) + 1;
             });
             const brandBreakdownHtml = Object.entries(brandStats)
-                .map(([b, d]) => `${b}: <strong>${d.count}</strong> konten (${formatNum(d.views)} Views)`)
+                .map(([b, d]) => `${b}: <strong>${d.count}</strong> konten unik (${formatNum(d.views)} Views)`)
                 .join(' • ');
             const brandBreakdownPlain = Object.entries(brandStats)
-                .map(([b, d]) => `${b}: ${d.count} konten (${formatNum(d.views)} Views)`)
+                .map(([b, d]) => `${b}: ${d.count} konten unik (${formatNum(d.views)} Views)`)
                 .join(' • ');
 
             const funnelBreakdownHtml = Object.entries(funnelStats)
@@ -2911,7 +3402,13 @@
                 platTotals[pl].count += 1;
                 platTotals[pl].views += v;
                 platTotals[pl].eng += eng;
+            });
 
+            // Tren harian diambil dari seluruh log harian non-editing
+            rawSourceEntries.filter(e => e.status !== 'Editing').forEach(e => {
+                const m = e.metrics || {};
+                const v = m.views || 0;
+                const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
                 const dt = e.date || 'Tanpa Tanggal';
                 if (!dateTotals[dt]) dateTotals[dt] = { views: 0, eng: 0 };
                 dateTotals[dt].views += v;
@@ -2926,17 +3423,17 @@
                 .sort((a, b) => Number(b[1]) - Number(a[1]))[0];
             const peakDate = Object.entries(dateTotals).sort((a, b) => b[1].views - a[1].views)[0];
             const platBreakdownHtml = Object.entries(platTotals)
-                .map(([pl, d]) => `${pl}: <strong>${formatNum(d.views)}</strong> Views / <strong>${formatNum(d.eng)}</strong> Eng (${d.count} konten)`)
+                .map(([pl, d]) => `${pl}: <strong>${formatNum(d.views)}</strong> Views / <strong>${formatNum(d.eng)}</strong> Eng (${d.count} konten unik)`)
                 .join(' • ');
             const platBreakdownPlain = Object.entries(platTotals)
-                .map(([pl, d]) => `${pl}: ${formatNum(d.views)} Views / ${formatNum(d.eng)} Eng (${d.count} konten)`)
+                .map(([pl, d]) => `${pl}: ${formatNum(d.views)} Views / ${formatNum(d.eng)} Eng (${d.count} konten unik)`)
                 .join(' • ');
 
             const htmlBlocks = `
                 <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Tab Database Konten & Performa</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Tab Database Konten & Performa (Snapshot Terbaru)</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        Total <strong>${total} konten</strong> terdata (${brandBreakdownHtml || '-'}). Status saat ini: <strong>${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong>, <strong>${inProd.length} Produksi</strong> (${totalShootDays} hari syuting), <strong>${editingDone}/${editingAll.length} Editing Selesai</strong>, dan <strong>${planningDone}/${planningAll.length} Planning Selesai</strong>.<br>
+                        Tercatat <strong>${total} konten unik</strong> (dari <strong>${totalLogsCount} log tracking harian</strong> | ${brandBreakdownHtml || '-'}). Status saat ini: <strong>${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong>, <strong>${inProd.length} Produksi</strong> (${totalShootDays} hari syuting), <strong>${editingDone}/${editingAll.length} Editing Selesai</strong>, dan <strong>${planningDone}/${planningAll.length} Planning Selesai</strong>.<br>
                         Akumulasi performa mencapai <strong>${formatNum(totalViews)} Views</strong> (Reach: <strong>${formatNum(totalReach)}</strong>), total interaksi <strong>${formatNum(totalEng)} Engagement</strong> (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER <strong class="text-emerald-400">${overallER}%</strong>, rata-rata 3s Hook Rate <strong class="text-amber-400">${meanHook}%</strong>, serta sebaran Funnel (${funnelBreakdownHtml || '-'}).
                     </p>
                 </div>
@@ -2945,7 +3442,7 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Evaluasi Tab Produksi, Goals Proyek & Revisi (SOP)</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
                         ${projectSummaryHtml.length ? `<strong>Realisasi Goals Proyek (Status Final):</strong><br>${projectSummaryHtml.map(line => `• ${line}`).join('<br>')}<br>` : ''}
-                        <strong>Revision Records & Kendala:</strong> Tercatat <strong>${revItems.length} konten (${totalRevFreq}x revisi)</strong> dan <strong>${pendingDelayed.length} konten</strong> berstatus Pending/Delayed.
+                        <strong>Revision Records & Kendala:</strong> Tercatat <strong>${revItems.length} log revisi (${totalRevFreq}x revisi)</strong> dan <strong>${pendingDelayed.length} konten</strong> berstatus Pending/Delayed.
                         ${revNotesList.length > 0 ? `<br>• <em>Detail Revisi:</em> ${revNotesList.join('; ')}.` : ''}
                         ${kendalaNotesList.length > 0 ? `<br>• <em>Kendala Pending/Delayed:</em> ${kendalaNotesList.join('; ')}.` : ''}
                         ${revNotesList.length === 0 && kendalaNotesList.length === 0 ? ' Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.' : ''}
@@ -2956,23 +3453,23 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Evaluasi Tab Analytics, Tren Tanggal, Best & Low Content</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
                         ${platBreakdownHtml ? `<strong>Performa Lintas Platform:</strong> ${platBreakdownHtml}.` : ''}
-                        ${peakDate ? ` Puncak performa harian pada tanggal <strong>${peakDate[0]}</strong> (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).` : ''}<br>
+                        ${peakDate ? ` Puncak akumulasi tracking harian pada tanggal <strong>${peakDate[0]}</strong> (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).` : ''}<br>
                         ${topContent ? `<strong>Best Content:</strong> "${topContent.title}" (${topContent.platform} - ${topContent.brand}) meraih <strong>${formatNum(topContent.metrics?.views)} Views</strong>, ${formatNum(topContent.totalEng)} Engagement (ER ${topContent.er}%), Hook Rate <strong>${topContent.metrics?.hookRate || 0}%</strong>, Avg Watch Time <strong>${topContent.metrics?.avgWatchTime || '00:00'}</strong>.` : 'Belum ada konten tayang.'}
                         ${lowContent && lowContent.id !== topContent?.id ? `<br><strong>Low Content (Perlu Optimasi):</strong> "${lowContent.title}" (${lowContent.platform} - ${lowContent.brand}) dengan <strong>${formatNum(lowContent.metrics?.views)} Views</strong>, ${formatNum(lowContent.totalEng)} Engagement (ER ${lowContent.er}%), Hook Rate <strong>${lowContent.metrics?.hookRate || 0}%</strong>.` : ''}
-                        ${bestPilar ? `<br><strong>Content Pilar & Jenis Hook Terkuat:</strong> Pilar <em>"${bestPilar[0]}"</em> (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten)${bestHook ? ` & Hook <em>"${bestHook[0]}"</em> (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.` : ''}
+                        ${bestPilar ? `<br><strong>Content Pilar & Jenis Hook Terkuat:</strong> Pilar <em>"${bestPilar[0]}"</em> (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten unik)${bestHook ? ` & Hook <em>"${bestHook[0]}"</em> (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.` : ''}
                     </p>
                 </div>
             `;
 
-            let plainText = `1. EVALUASI TAB DATABASE KONTEN & PERFORMA\n`;
-            plainText += `Total ${total} konten terdata (${brandBreakdownPlain || '-'}). Status saat ini: ${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%), ${inProd.length} Produksi (${totalShootDays} hari syuting), ${editingDone}/${editingAll.length} Editing Selesai, dan ${planningDone}/${planningAll.length} Planning Selesai.\n`;
+            let plainText = `1. EVALUASI TAB DATABASE KONTEN & PERFORMA (SNAPSHOT TERBARU)\n`;
+            plainText += `Tercatat ${total} konten unik (dari ${totalLogsCount} log tracking harian | ${brandBreakdownPlain || '-'}). Status saat ini: ${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%), ${inProd.length} Produksi (${totalShootDays} hari syuting), ${editingDone}/${editingAll.length} Editing Selesai, dan ${planningDone}/${planningAll.length} Planning Selesai.\n`;
             plainText += `Akumulasi performa mencapai ${formatNum(totalViews)} Views (Reach: ${formatNum(totalReach)}), total interaksi ${formatNum(totalEng)} Engagement (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER ${overallER}%, rata-rata 3s Hook Rate ${meanHook}%, serta sebaran Funnel (${funnelBreakdownPlain || '-'}).\n\n`;
 
             plainText += `2. EVALUASI TAB PRODUKSI, GOALS PROYEK & REVISI (SOP)\n`;
             if (projectSummaryPlain.length) {
                 plainText += `Realisasi Goals Proyek (Status Final):\n${projectSummaryPlain.join('\n')}\n`;
             }
-            plainText += `Revision Records & Kendala: Tercatat ${revItems.length} konten (${totalRevFreq}x revisi) dan ${pendingDelayed.length} konten berstatus Pending/Delayed.`;
+            plainText += `Revision Records & Kendala: Tercatat ${revItems.length} log revisi (${totalRevFreq}x revisi) dan ${pendingDelayed.length} konten berstatus Pending/Delayed.`;
             if (revNotesList.length > 0) plainText += `\n• Detail Revisi: ${revNotesList.join('; ')}.`;
             if (kendalaNotesList.length > 0) plainText += `\n• Kendala Pending/Delayed: ${kendalaNotesList.join('; ')}.`;
             if (revNotesList.length === 0 && kendalaNotesList.length === 0) plainText += ` Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.`;
@@ -2980,7 +3477,7 @@
 
             plainText += `3. EVALUASI TAB ANALYTICS, TREN TANGGAL, BEST & LOW CONTENT\n`;
             if (platBreakdownPlain) plainText += `Performa Lintas Platform: ${platBreakdownPlain}.`;
-            if (peakDate) plainText += ` Puncak performa harian pada tanggal ${peakDate[0]} (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).`;
+            if (peakDate) plainText += ` Puncak akumulasi tracking harian pada tanggal ${peakDate[0]} (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).`;
             plainText += `\n`;
             plainText += topContent
                 ? `Best Content: "${topContent.title}" (${topContent.platform} - ${topContent.brand}) meraih ${formatNum(topContent.metrics?.views)} Views, ${formatNum(topContent.totalEng)} Engagement (ER ${topContent.er}%), Hook Rate ${topContent.metrics?.hookRate || 0}%, Avg Watch Time ${topContent.metrics?.avgWatchTime || '00:00'}.\n`
@@ -2989,7 +3486,7 @@
                 plainText += `Low Content (Perlu Optimasi): "${lowContent.title}" (${lowContent.platform} - ${lowContent.brand}) dengan ${formatNum(lowContent.metrics?.views)} Views, ${formatNum(lowContent.totalEng)} Engagement (ER ${lowContent.er}%), Hook Rate ${lowContent.metrics?.hookRate || 0}%.\n`;
             }
             if (bestPilar) {
-                plainText += `Content Pilar & Jenis Hook Terkuat: Pilar "${bestPilar[0]}" (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten)${bestHook ? ` & Hook "${bestHook[0]}" (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.`;
+                plainText += `Content Pilar & Jenis Hook Terkuat: Pilar "${bestPilar[0]}" (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten unik)${bestHook ? ` & Hook "${bestHook[0]}" (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.`;
             }
 
             return { htmlBlocks, plainText };
@@ -3006,11 +3503,12 @@
             generateManagerReport();
         }
 
-        function buildManagerReportText(brandFilter = 'ALL', customNote = '', sourceEntries = state.entries) {
+        function buildManagerReportText(brandFilter = 'ALL', customNote = '', rawSourceEntries = state.entries) {
             const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            const items = brandFilter === 'ALL'
-                ? sourceEntries
-                : sourceEntries.filter(e => e.brand === brandFilter);
+            const rawFiltered = brandFilter === 'ALL'
+                ? rawSourceEntries
+                : rawSourceEntries.filter(e => e.brand === brandFilter);
+            const items = getEffectiveEntries(rawFiltered);
 
             const totalViews = items.reduce((s, e) => s + (e.metrics?.views || 0), 0);
             const totalReach = items.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
@@ -3025,7 +3523,7 @@
             const finalItems = items.filter(e => e.status === 'Final');
             const finalCount = finalItems.length;
             const prodCount = items.filter(e => ['Planning', 'Produksi', 'Editing'].includes(e.status)).length;
-            const issueItems = items.filter(e =>
+            const issueItems = rawFiltered.filter(e =>
                 ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
                 (e.metrics?.revisionCount || 0) > 0 ||
                 Boolean(e.metrics?.revisionReason?.trim())
@@ -3037,11 +3535,11 @@
             reportText += `Brand: ${brandFilter === 'ALL' ? 'Semua Brand (' + state.brands.join(', ') + ')' : brandFilter}\n`;
             reportText += `====================================\n\n`;
 
-            reportText += `*1. RINGKASAN PRODUKSI & GOALS PROYEK*\n`;
-            reportText += `• Total Konten Terdata: ${items.length} Konten\n`;
+            reportText += `*1. RINGKASAN PRODUKSI & GOALS PROYEK (SNAPSHOT TERBARU)*\n`;
+            reportText += `• Total Konten Unik: ${items.length} Konten (dari ${rawFiltered.length} log harian)\n`;
             reportText += `• Final / Sudah Tayang: ${finalCount} Konten\n`;
             reportText += `• On-Progress (Plan/Prod/Edit): ${prodCount} Konten\n`;
-            reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Konten\n`;
+            reportText += `• Revisi / Pending / Delayed: ${issueItems.length} Catatan\n`;
 
             const relevantProjects = [...new Set(items.map(i => i.project).filter(Boolean))];
             relevantProjects.forEach(pName => {
@@ -3065,8 +3563,8 @@
             reportText += `\n`;
 
             reportText += `*3. UPDATE STATUS KONTEN TERBARU*\n`;
-            items.slice(0, 6).forEach((it, i) => {
-                reportText += `${i + 1}. [${it.status.toUpperCase()}] ${it.brand} - ${it.title} (${it.platform})\n`;
+            items.slice(0, 8).forEach((it, i) => {
+                reportText += `${i + 1}. [${it.status.toUpperCase()}] ${it.brand} - ${it.title} (${it.platform} • ${it.date})\n`;
             });
             reportText += `\n`;
 
@@ -3110,7 +3608,7 @@
         }
 
         // =========================================================================
-        // PREVIEW EXPORT PDF & DIRECT PDF DOWNLOAD
+        // PREVIEW EXPORT PDF & DIRECT PDF DOWNLOAD (COMPLETE ALL TABS + CHARTS)
         // =========================================================================
         function openExportPreviewModal() {
             const periodSel = document.getElementById('pdf-filter-period');
@@ -3175,7 +3673,7 @@
             const m = item.metrics || {};
             const pLower = (item.metricsPlatform || item.platform || '').toLowerCase();
             if (pLower === 'tiktok') {
-                return `New:${m.newViewers || 0}% / Ret:${m.returningViewers || 0}%\nFoll:${m.followers || 0}%`;
+                return `New:${m.newViewers || 0}% / Ret:${m.returningViewers || 0}%\nFoll:${m.followers || 0}% | M:${m.genderMan || 0}%/W:${m.genderWomen || 0}%`;
             }
             return `F:${m.followersActivity || 0}% / NF:${m.nonFollower || 0}%\nM:${m.genderMan || 0}% / W:${m.genderWomen || 0}%`;
         }
@@ -3190,31 +3688,35 @@
         }
 
         function buildPdfStructuredReportData() {
-            const items = getFilteredPdfEntries();
+            const rawItems = getFilteredPdfEntries();
+            const uniqueItems = getLatestUniqueEntries(rawItems);
             const periodVal = document.getElementById('pdf-filter-period')?.value || 'ALL';
             const bVal = document.getElementById('pdf-filter-brand')?.value || 'ALL';
             const prjVal = document.getElementById('pdf-filter-project')?.value || 'ALL';
             const platVal = document.getElementById('pdf-filter-platform')?.value || 'ALL';
 
-            const totalViews = items.reduce((s, e) => s + (e.metrics?.views || 0), 0);
-            const totalReach = items.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
-            const totalEng = items.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const totalViews = uniqueItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const totalReach = uniqueItems.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+            const totalEng = uniqueItems.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
             const overallER = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
-            const finalCount = items.filter(e => e.status === 'Final').length;
-            const hookRated = items.filter(e => (e.metrics?.hookRate || 0) > 0);
+            const finalCount = uniqueItems.filter(e => e.status === 'Final').length;
+            const hookRated = uniqueItems.filter(e => (e.metrics?.hookRate || 0) > 0);
             const avgHook = hookRated.length ? (hookRated.reduce((s, e) => s + e.metrics.hookRate, 0) / hookRated.length).toFixed(1) : '0.0';
 
-            const scoredAll = items.map(item => {
+            const mapWithEng = (list) => list.map(item => {
                 const m = item.metrics || {};
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
                 const er = (m.views || 0) > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
                 return { ...item, eng, er };
             });
 
-            const activeProjects = prjVal !== 'ALL' ? [prjVal] : [...new Set(items.map(i => i.project).filter(Boolean))];
+            const scoredUnique = mapWithEng(uniqueItems).sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0));
+            const scoredAllLogs = mapWithEng([...rawItems].sort((a, b) => new Date(b.date) - new Date(a.date)));
+
+            const activeProjects = prjVal !== 'ALL' ? [prjVal] : [...new Set(uniqueItems.map(i => i.project).filter(Boolean))];
             const projectGoalsList = activeProjects.map(proj => {
                 const g = state.projectGoals[proj] || { feed: 0, story: 0, desc: '-', views: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0 };
-                const pItems = items.filter(i => i.project === proj && i.status === 'Final');
+                const pItems = uniqueItems.filter(i => i.project === proj && i.status === 'Final');
                 const storyCount = pItems.filter(i => (i.format || '').toLowerCase().includes('story') || (i.format || '').toLowerCase().includes('stories')).length;
                 const feedCount = pItems.length - storyCount;
                 return {
@@ -3233,12 +3735,29 @@
 
             const statusOrder = ['Planning', 'Produksi', 'Editing', 'Revisi', 'Final', 'Pending', 'Delayed'];
             const statusBreakdown = statusOrder.map(st => {
-                const c = items.filter(i => i.status === st).length;
-                const pct = items.length ? Math.round((c / items.length) * 100) : 0;
+                const c = uniqueItems.filter(i => i.status === st).length;
+                const pct = uniqueItems.length ? Math.round((c / uniqueItems.length) * 100) : 0;
                 return { status: st, count: c, pct: `${pct}%` };
             });
 
-            const revisionRecords = items.filter(e =>
+            const productionLogs = uniqueItems.map(it => {
+                const sd = it.statusDetails || {};
+                let detail = `Durasi Video: ${it.duration || '-'}`;
+                if (it.status === 'Produksi') detail = `${sd.shootDays || 1} Hari Syuting${sd.driveLink ? ' • Drive Tersedia' : ''}`;
+                else if (it.status === 'Planning') detail = `Plan: ${sd.startTime || '-'} - ${sd.endTime || '-'}${sd.planResult ? ' (' + sd.planResult + ')' : ''}`;
+                else if (it.status === 'Editing') detail = `Edit: ${sd.editStartTime || '-'} - ${sd.editEndTime || 'Belum Selesai'}`;
+                else if (it.status === 'Final') detail = `Tayang: ${sd.postTime || '-'} • Durasi: ${it.duration || '-'}`;
+                return {
+                    date: it.date,
+                    brand: it.brand,
+                    platform: it.platform,
+                    title: it.title,
+                    status: it.status,
+                    detail
+                };
+            });
+
+            const revisionRecords = rawItems.filter(e =>
                 ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
                 (e.metrics?.revisionCount || 0) > 0 ||
                 Boolean(e.metrics?.revisionReason?.trim())
@@ -3260,15 +3779,15 @@
                 };
             });
 
-            const analyticsItems = scoredAll.filter(e => e.status !== 'Editing');
-            const published = analyticsItems.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
+            const analyticsUnique = scoredUnique.filter(e => e.status !== 'Editing');
+            const published = analyticsUnique.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
             const ranked = [...published].sort((a, b) => ((b.metrics?.views || 0) + b.eng * 10) - ((a.metrics?.views || 0) + a.eng * 10));
             const bestTop5 = ranked.slice(0, 5);
             const lowBottom5 = [...ranked].reverse().slice(0, 5);
 
             const pilarMap = {};
             const hookMap = {};
-            analyticsItems.forEach(e => {
+            analyticsUnique.forEach(e => {
                 const p = e.pilar || 'Tanpa Pilar';
                 if (!pilarMap[p]) pilarMap[p] = { count: 0, views: 0 };
                 pilarMap[p].count++;
@@ -3283,12 +3802,21 @@
                 }
             });
 
+            // Generate High-Res Chart Images (Canvas PNG Data URLs)
+            const trendChartImg = generateDailyTrendChartImage(
+                rawItems.filter(e => e.status !== 'Editing'),
+                `Grafik Tren Performa Harian (${platVal === 'ALL' ? 'Semua Platform' : platVal})`
+            );
+            const platformChartImg = generatePlatformComparisonChartImage(analyticsUnique);
+            const pilarChartImg = generatePilarAndStatusChartImage(analyticsUnique);
+
             const customNote = document.getElementById('manager-custom-note')?.value?.trim() || '';
-            const { htmlBlocks: evalHtmlBlocks, plainText: evalPlainText } = buildCreativeEvaluationBlocks(items);
-            const managerText = buildManagerReportText(bVal, customNote, items);
+            const { htmlBlocks: evalHtmlBlocks, plainText: evalPlainText } = buildCreativeEvaluationBlocks(rawItems);
+            const managerText = buildManagerReportText(bVal, customNote, rawItems);
 
             return {
-                items,
+                items: rawItems,
+                uniqueItems,
                 periodLabel: formatMonthYearLabel(periodVal),
                 bVal,
                 prjVal,
@@ -3299,14 +3827,19 @@
                 overallER,
                 finalCount,
                 avgHook,
-                scoredAll,
+                scoredUnique,
+                scoredAllLogs,
                 projectGoalsList,
                 statusBreakdown,
+                productionLogs,
                 revisionRecords,
                 bestTop5,
                 lowBottom5,
                 pilarList: Object.entries(pilarMap),
                 hookList: Object.entries(hookMap),
+                trendChartImg,
+                platformChartImg,
+                pilarChartImg,
                 evalHtmlBlocks,
                 evalPlainText,
                 managerText
@@ -3322,6 +3855,7 @@
                 <!-- Header Laporan -->
                 <div class="border-b-2 border-zinc-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
+                        <span class="inline-block px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold tracking-wider uppercase mb-1">Executive Content & Performance Report</span>
                         <h1 class="text-xl font-bold text-zinc-900 tracking-tight">DAILY CONTENT & PERFORMANCE REPORT</h1>
                         <p class="text-xs text-zinc-600 mt-1">
                             Periode: <strong>${data.periodLabel}</strong> | Brand: <strong>${data.bVal}</strong> | Proyek: <strong>${data.prjVal}</strong> | Platform: <strong>${data.platVal}</strong>
@@ -3331,277 +3865,400 @@
                 </div>
 
                 <!-- 1. DATABASE KONTEN & PERFORMA -->
-                <div class="space-y-3">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-zinc-900 pl-2.5">1. Database Konten & Performa</h2>
+                <div class="space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-indigo-600 pl-2.5">1. Database Konten & Performa</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                        <div class="border border-zinc-300 rounded-lg p-3">
-                            <span class="text-zinc-500 block">Total Konten</span>
-                            <strong class="text-base text-zinc-900">${data.items.length} (${data.finalCount} Final)</strong>
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
+                            <span class="text-zinc-500 block">Konten Unik (Snapshot Terbaru)</span>
+                            <strong class="text-base text-zinc-900">${data.uniqueItems.length} Unik <span class="text-xs font-normal text-zinc-500">(${data.items.length} log)</span></strong>
                         </div>
-                        <div class="border border-zinc-300 rounded-lg p-3">
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
                             <span class="text-zinc-500 block">Akumulasi Views / Reach</span>
-                            <strong class="text-base text-zinc-900">${formatNum(data.totalViews)} / ${formatNum(data.totalReach)}</strong>
+                            <strong class="text-base text-indigo-700">${formatNum(data.totalViews)} / ${formatNum(data.totalReach)}</strong>
                         </div>
-                        <div class="border border-zinc-300 rounded-lg p-3">
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
                             <span class="text-zinc-500 block">Total Engagement (ER)</span>
-                            <strong class="text-base text-zinc-900">${formatNum(data.totalEng)} (${data.overallER}%)</strong>
+                            <strong class="text-base text-emerald-700">${formatNum(data.totalEng)} (${data.overallER}%)</strong>
                         </div>
-                        <div class="border border-zinc-300 rounded-lg p-3">
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
                             <span class="text-zinc-500 block">Rata-Rata 3s Hook Rate</span>
-                            <strong class="text-base text-zinc-900">${data.avgHook}%</strong>
+                            <strong class="text-base text-amber-700">${data.avgHook}%</strong>
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto border border-zinc-300 rounded-lg">
-                        <table class="w-full text-left border-collapse text-[11px]">
-                            <thead>
-                                <tr class="bg-zinc-100 border-b border-zinc-300 font-bold text-zinc-800">
-                                    <th class="p-2 border-r border-zinc-300">Tanggal</th>
-                                    <th class="p-2 border-r border-zinc-300">Brand & Proyek</th>
-                                    <th class="p-2 border-r border-zinc-300">Platform / Format</th>
-                                    <th class="p-2 border-r border-zinc-300">Judul Konten</th>
-                                    <th class="p-2 border-r border-zinc-300">Pilar / Funnel</th>
-                                    <th class="p-2 border-r border-zinc-300">Cat(BCS) / Obj / Hook</th>
-                                    <th class="p-2 border-r border-zinc-300">Status & Waktu</th>
-                                    <th class="p-2 border-r border-zinc-300">Durasi</th>
-                                    <th class="p-2 border-r border-zinc-300 text-right">Views / Reach</th>
-                                    <th class="p-2 border-r border-zinc-300 text-right">Engagement (L/C/R/Sh/Sv)</th>
-                                    <th class="p-2 border-r border-zinc-300 text-right">Audience & Gender</th>
-                                    <th class="p-2 text-right">Hook / Avg</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-zinc-300">
-                                ${data.scoredAll.length ? data.scoredAll.map(it => {
-                                    const m = it.metrics || {};
-                                    return `
-                                        <tr>
-                                            <td class="p-2 border-r border-zinc-300 whitespace-nowrap">${it.date}</td>
-                                            <td class="p-2 border-r border-zinc-300"><strong>${it.brand}</strong><br>${it.project}</td>
-                                            <td class="p-2 border-r border-zinc-300">${it.platform}<br><span class="text-zinc-600">${it.format || '-'}</span></td>
-                                            <td class="p-2 border-r border-zinc-300 font-medium">${it.title}</td>
-                                            <td class="p-2 border-r border-zinc-300">${it.pilar || '-'}<br><span class="text-zinc-600">${it.funnel || '-'}</span></td>
-                                            <td class="p-2 border-r border-zinc-300">${it.categoryBcs || '-'} / ${it.objective || '-'}<br><span class="text-zinc-600">Hook: ${it.hook || '-'}</span></td>
-                                            <td class="p-2 border-r border-zinc-300 whitespace-pre-line">${getStatusWithTimeText(it)}</td>
-                                            <td class="p-2 border-r border-zinc-300">${it.duration || '-'}</td>
-                                            <td class="p-2 border-r border-zinc-300 text-right whitespace-nowrap"><strong>${formatNum(m.views)}</strong><br><span class="text-zinc-600">R: ${formatNum(m.reach || 0)}</span></td>
-                                            <td class="p-2 border-r border-zinc-300 text-right whitespace-nowrap">L:${formatNum(m.like)} C:${formatNum(m.comment)} R:${formatNum(m.repost || 0)}<br>Sh:${formatNum(m.share)} Sv:${formatNum(m.save)}</td>
-                                            <td class="p-2 border-r border-zinc-300 text-right whitespace-pre-line text-[10px]">${getAudienceGenderLabel(it)}</td>
-                                            <td class="p-2 text-right whitespace-nowrap">${m.hookRate || 0}%<br><span class="text-zinc-600">${m.avgWatchTime || '00:00'}</span></td>
-                                        </tr>
-                                    `;
-                                }).join('') : `<tr><td colspan="12" class="p-4 text-center text-zinc-500">Tidak ada data pada filter ini.</td></tr>`}
-                            </tbody>
-                        </table>
+                    <!-- 1A. Ringkasan Snapshot Terbaru Konten Unik -->
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs font-bold text-zinc-800">1A. Ringkasan Performa Konten Unik (Snapshot Terbaru — Tanpa Duplikasi)</h3>
+                        <div class="overflow-x-auto border border-zinc-300 rounded-lg">
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-indigo-50 border-b border-zinc-300 font-bold text-zinc-800">
+                                        <th class="p-2 border-r border-zinc-300">Update Terakhir</th>
+                                        <th class="p-2 border-r border-zinc-300">Brand & Proyek</th>
+                                        <th class="p-2 border-r border-zinc-300">Platform</th>
+                                        <th class="p-2 border-r border-zinc-300">Judul Konten</th>
+                                        <th class="p-2 border-r border-zinc-300">Status</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Views / Reach</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Engagement (L/C/R/Sh/Sv)</th>
+                                        <th class="p-2 text-right">Hook / Avg</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-300">
+                                    ${data.scoredUnique.length ? data.scoredUnique.map(it => {
+                                        const m = it.metrics || {};
+                                        return `
+                                            <tr>
+                                                <td class="p-2 border-r border-zinc-300 whitespace-nowrap">${it.date} <span class="text-[10px] text-zinc-500">(${it._trackingDaysCount || 1}x log)</span></td>
+                                                <td class="p-2 border-r border-zinc-300"><strong>${it.brand}</strong><br>${it.project}</td>
+                                                <td class="p-2 border-r border-zinc-300">${it.platform} (${it.format || '-'})</td>
+                                                <td class="p-2 border-r border-zinc-300 font-medium">${it.title}</td>
+                                                <td class="p-2 border-r border-zinc-300">${it.status}</td>
+                                                <td class="p-2 border-r border-zinc-300 text-right"><strong>${formatNum(m.views)}</strong>${m.reach ? `<br>Reach: ${formatNum(m.reach)}` : ''}</td>
+                                                <td class="p-2 border-r border-zinc-300 text-right"><strong>${formatNum(it.eng)}</strong> (${it.er}%)<br>L:${m.like||0} C:${m.comment||0} R:${m.repost||0} Sh:${m.share||0} Sv:${m.save||0}</td>
+                                                <td class="p-2 text-right"><strong>${m.hookRate || 0}%</strong><br>Avg: ${m.avgWatchTime || '00:00'}</td>
+                                            </tr>
+                                        `;
+                                    }).join('') : `<tr><td colspan="8" class="p-4 text-center text-zinc-500">Tidak ada data konten.</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 1B. Log Lengkap Database Harian -->
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs font-bold text-zinc-800">1B. Log Lengkap Database Harian (Semua Tanggal)</h3>
+                        <div class="overflow-x-auto border border-zinc-300 rounded-lg">
+                            <table class="w-full text-left border-collapse text-[10px]">
+                                <thead>
+                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold text-zinc-800">
+                                        <th class="p-2 border-r border-zinc-300">Tanggal</th>
+                                        <th class="p-2 border-r border-zinc-300">Brand & Proyek</th>
+                                        <th class="p-2 border-r border-zinc-300">Platform / Format</th>
+                                        <th class="p-2 border-r border-zinc-300">Judul Konten</th>
+                                        <th class="p-2 border-r border-zinc-300">Pilar / Funnel</th>
+                                        <th class="p-2 border-r border-zinc-300">Cat(BCS) / Obj / Hook</th>
+                                        <th class="p-2 border-r border-zinc-300">Status & Waktu</th>
+                                        <th class="p-2 border-r border-zinc-300">Durasi</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Views / Reach</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Engagement (L/C/R/Sh/Sv)</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Audience & Gender</th>
+                                        <th class="p-2 text-right">Hook / Avg</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-300">
+                                    ${data.scoredAllLogs.length ? data.scoredAllLogs.map(it => {
+                                        const m = it.metrics || {};
+                                        return `
+                                            <tr>
+                                                <td class="p-2 border-r border-zinc-300 whitespace-nowrap">${it.date}</td>
+                                                <td class="p-2 border-r border-zinc-300"><strong>${it.brand}</strong><br>${it.project}</td>
+                                                <td class="p-2 border-r border-zinc-300">${it.platform}<br><span class="text-zinc-600">${it.format || '-'}</span></td>
+                                                <td class="p-2 border-r border-zinc-300 font-medium">${it.title}</td>
+                                                <td class="p-2 border-r border-zinc-300">${it.pilar || '-'}<br><span class="text-zinc-600">${it.funnel || '-'}</span></td>
+                                                <td class="p-2 border-r border-zinc-300">${it.categoryBcs || '-'} / ${it.objective || '-'}<br><span class="text-zinc-600">Hook: ${it.hook || '-'}</span></td>
+                                                <td class="p-2 border-r border-zinc-300 whitespace-pre-line">${getStatusWithTimeText(it)}</td>
+                                                <td class="p-2 border-r border-zinc-300">${it.duration || '-'}</td>
+                                                <td class="p-2 border-r border-zinc-300 text-right"><strong>${formatNum(m.views)}</strong>${m.reach ? `<br>R:${formatNum(m.reach)}` : ''}</td>
+                                                <td class="p-2 border-r border-zinc-300 text-right">L:${m.like||0} C:${m.comment||0} R:${m.repost||0}<br>Sh:${m.share||0} Sv:${m.save||0}</td>
+                                                <td class="p-2 border-r border-zinc-300 text-right whitespace-pre-line">${getAudienceGenderLabel(it)}</td>
+                                                <td class="p-2 text-right"><strong>${m.hookRate || 0}%</strong><br>${m.avgWatchTime || '00:00'}</td>
+                                            </tr>
+                                        `;
+                                    }).join('') : `<tr><td colspan="12" class="p-4 text-center text-zinc-500">Tidak ada data konten.</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
                 <!-- 2. PRODUKSI & REVISI (SOP) -->
                 <div class="space-y-4">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-zinc-900 pl-2.5">2. Produksi & Revisi (SOP)</h2>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-amber-500 pl-2.5">2. Produksi & Revisi (SOP)</h2>
 
-                    <div>
-                        <h3 class="text-xs font-bold text-zinc-800 mb-1.5">2A. Goals & Target per Proyek (Target vs Realisasi)</h3>
-                        <div class="overflow-x-auto border border-zinc-300 rounded-lg">
-                            <table class="w-full text-left border-collapse text-[11px]">
-                                <thead>
-                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold text-zinc-800">
-                                        <th class="p-2 border-r border-zinc-300">Proyek</th>
-                                        <th class="p-2 border-r border-zinc-300">Goal Proyek</th>
-                                        <th class="p-2 border-r border-zinc-300">Feed</th>
-                                        <th class="p-2 border-r border-zinc-300">Story</th>
-                                        <th class="p-2 border-r border-zinc-300">Views</th>
-                                        <th class="p-2 border-r border-zinc-300">Like</th>
-                                        <th class="p-2 border-r border-zinc-300">Comment</th>
-                                        <th class="p-2 border-r border-zinc-300">Repost</th>
-                                        <th class="p-2 border-r border-zinc-300">Share</th>
-                                        <th class="p-2">Save</th>
+                    <div class="overflow-x-auto border border-zinc-300 rounded-lg">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead>
+                                <tr class="bg-zinc-100 border-b border-zinc-300 font-bold text-zinc-800">
+                                    <th class="p-2 border-r border-zinc-300">Proyek</th>
+                                    <th class="p-2 border-r border-zinc-300">Goal Proyek</th>
+                                    <th class="p-2 border-r border-zinc-300 text-center">Feed</th>
+                                    <th class="p-2 border-r border-zinc-300 text-center">Story</th>
+                                    <th class="p-2 border-r border-zinc-300 text-right">Views</th>
+                                    <th class="p-2 border-r border-zinc-300 text-right">Like</th>
+                                    <th class="p-2 border-r border-zinc-300 text-right">Comment</th>
+                                    <th class="p-2 border-r border-zinc-300 text-right">Repost</th>
+                                    <th class="p-2 border-r border-zinc-300 text-right">Share</th>
+                                    <th class="p-2 text-right">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-300">
+                                ${data.projectGoalsList.length ? data.projectGoalsList.map(g => `
+                                    <tr>
+                                        <td class="p-2 border-r border-zinc-300 font-bold">${g.project}</td>
+                                        <td class="p-2 border-r border-zinc-300">${g.desc}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-center">${g.feed}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-center">${g.story}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-right font-semibold">${g.views}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-right">${g.like}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-right">${g.comment}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-right">${g.repost}</td>
+                                        <td class="p-2 border-r border-zinc-300 text-right">${g.share}</td>
+                                        <td class="p-2 text-right">${g.save}</td>
                                     </tr>
-                                </thead>
-                                <tbody class="divide-y divide-zinc-300">
-                                    ${data.projectGoalsList.length ? data.projectGoalsList.map(g => `
-                                        <tr>
-                                            <td class="p-2 border-r border-zinc-300 font-bold">${g.project}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.desc}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.feed}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.story}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.views}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.like}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.comment}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.repost}</td>
-                                            <td class="p-2 border-r border-zinc-300">${g.share}</td>
-                                            <td class="p-2">${g.save}</td>
-                                        </tr>
-                                    `).join('') : `<tr><td colspan="10" class="p-3 text-center text-zinc-500">Belum ada proyek.</td></tr>`}
-                                </tbody>
-                            </table>
-                        </div>
+                                `).join('') : `<tr><td colspan="10" class="p-3 text-center text-zinc-500">Belum ada target proyek.</td></tr>`}
+                            </tbody>
+                        </table>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <h3 class="text-xs font-bold text-zinc-800 mb-1.5">2B. Breakdown Status Produksi</h3>
-                            <table class="w-full text-left border border-zinc-300 text-[11px]">
-                                <thead>
-                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold">
-                                        <th class="p-2 border-r border-zinc-300">Status</th>
-                                        <th class="p-2 border-r border-zinc-300">Jumlah</th>
-                                        <th class="p-2">Persentase</th>
-                                    </tr>
-                                </thead>
+                        <div class="border border-zinc-300 rounded-lg overflow-hidden">
+                            <div class="bg-zinc-100 px-3 py-2 text-xs font-bold border-b border-zinc-300">Breakdown Status Produksi (Konten Unik)</div>
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <tbody class="divide-y divide-zinc-300">
                                     ${data.statusBreakdown.map(s => `
                                         <tr>
-                                            <td class="p-2 border-r border-zinc-300">${s.status}</td>
-                                            <td class="p-2 border-r border-zinc-300">${s.count} Konten</td>
-                                            <td class="p-2">${s.pct}</td>
+                                            <td class="p-2 border-r border-zinc-300 font-medium">${s.status}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-right">${s.count} Konten</td>
+                                            <td class="p-2 text-right font-semibold">${s.pct}</td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
                             </table>
                         </div>
-                        <div>
-                            <h3 class="text-xs font-bold text-zinc-800 mb-1.5">2C. Revision Records & Kendala</h3>
-                            <table class="w-full text-left border border-zinc-300 text-[11px]">
-                                <thead>
-                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold">
-                                        <th class="p-2 border-r border-zinc-300">Tanggal</th>
-                                        <th class="p-2 border-r border-zinc-300">Judul</th>
-                                        <th class="p-2 border-r border-zinc-300">Status</th>
-                                        <th class="p-2">Keterangan</th>
-                                    </tr>
-                                </thead>
+
+                        <div class="border border-zinc-300 rounded-lg overflow-hidden">
+                            <div class="bg-zinc-100 px-3 py-2 text-xs font-bold border-b border-zinc-300">Revision Records & Kendala</div>
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <tbody class="divide-y divide-zinc-300">
                                     ${data.revisionRecords.length ? data.revisionRecords.map(r => `
                                         <tr>
                                             <td class="p-2 border-r border-zinc-300 whitespace-nowrap">${r.date}</td>
-                                            <td class="p-2 border-r border-zinc-300">${r.title}</td>
-                                            <td class="p-2 border-r border-zinc-300">${r.status}</td>
-                                            <td class="p-2">${r.reason}</td>
+                                            <td class="p-2 border-r border-zinc-300 font-medium">${r.title} (${r.status})</td>
+                                            <td class="p-2 text-rose-700">${r.reason}</td>
                                         </tr>
-                                    `).join('') : `<tr><td colspan="4" class="p-3 text-center text-zinc-500">Tidak ada video Revisi, Pending, atau Delayed.</td></tr>`}
+                                    `).join('') : `<tr><td class="p-4 text-center text-zinc-500">Tidak ada video Revisi, Pending, atau Delayed.</td></tr>`}
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. ANALYTICS, BEST & LOW CONTENT -->
+                <!-- 3. ANALYTICS, GRAFIK VISUAL & BEST/LOW CONTENT -->
                 <div class="space-y-4">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-zinc-900 pl-2.5">3. Analytics, Best & Low Content</h2>
-                    <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
-                        ${buildDateTrendSvg(data.items, 'Grafik Tren Performa per Tanggal (' + data.platVal + ')', true)}
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-emerald-600 pl-2.5">3. Analytics, Grafik Visual & Best / Low Content</h2>
+
+                    <!-- Grafik 1: Tren Harian -->
+                    <div class="border border-zinc-300 rounded-xl p-2 bg-zinc-50">
+                        <img src="${data.trendChartImg}" alt="Grafik Tren Performa Harian" class="w-full h-auto rounded-lg" />
                     </div>
+
+                    <!-- Grafik 2 & 3: Perbandingan Platform & Content Pilar -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <h3 class="text-xs font-bold text-zinc-800 mb-1.5">3A. Best Performing Content (Top 5)</h3>
-                            <table class="w-full text-left border border-zinc-300 text-[11px]">
-                                <thead>
-                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold">
-                                        <th class="p-2 border-r border-zinc-300">#</th>
-                                        <th class="p-2 border-r border-zinc-300">Judul Konten</th>
-                                        <th class="p-2 border-r border-zinc-300 text-right">Views</th>
-                                        <th class="p-2 text-right">ER / Hook</th>
-                                    </tr>
-                                </thead>
+                        <div class="border border-zinc-300 rounded-xl p-2 bg-zinc-50">
+                            <img src="${data.platformChartImg}" alt="Perbandingan Platform" class="w-full h-auto rounded-lg" />
+                        </div>
+                        <div class="border border-zinc-300 rounded-xl p-2 bg-zinc-50">
+                            <img src="${data.pilarChartImg}" alt="Distribusi Views Content Pilar" class="w-full h-auto rounded-lg" />
+                        </div>
+                    </div>
+
+                    <!-- Best & Low Content Tables -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-zinc-300 rounded-lg overflow-hidden">
+                            <div class="bg-emerald-50 text-emerald-900 px-3 py-2 text-xs font-bold border-b border-zinc-300">Best Performing Content (Top 5 Konten Unik)</div>
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <tbody class="divide-y divide-zinc-300">
                                     ${data.bestTop5.length ? data.bestTop5.map((it, idx) => `
                                         <tr>
-                                            <td class="p-2 border-r border-zinc-300 font-bold">${idx + 1}</td>
-                                            <td class="p-2 border-r border-zinc-300">${it.title} (${it.platform})</td>
-                                            <td class="p-2 border-r border-zinc-300 text-right font-bold">${formatNum(it.metrics?.views)}</td>
-                                            <td class="p-2 text-right">${it.er}% / ${it.metrics?.hookRate || 0}%</td>
+                                            <td class="p-2 border-r border-zinc-300 font-bold w-8">#${idx + 1}</td>
+                                            <td class="p-2 border-r border-zinc-300"><strong>${it.title}</strong><br><span class="text-zinc-600">${it.brand} • ${it.platform} • ER ${it.er}% • Hook ${it.metrics?.hookRate || 0}%</span></td>
+                                            <td class="p-2 text-right font-bold whitespace-nowrap">${formatNum(it.metrics?.views)} v</td>
                                         </tr>
-                                    `).join('') : `<tr><td colspan="4" class="p-3 text-center text-zinc-500">Belum ada data.</td></tr>`}
+                                    `).join('') : `<tr><td class="p-3 text-center text-zinc-500">Belum ada data.</td></tr>`}
                                 </tbody>
                             </table>
                         </div>
-                        <div>
-                            <h3 class="text-xs font-bold text-zinc-800 mb-1.5">3B. Low Performing Content (Bottom 5)</h3>
-                            <table class="w-full text-left border border-zinc-300 text-[11px]">
-                                <thead>
-                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold">
-                                        <th class="p-2 border-r border-zinc-300">#</th>
-                                        <th class="p-2 border-r border-zinc-300">Judul Konten</th>
-                                        <th class="p-2 border-r border-zinc-300 text-right">Views</th>
-                                        <th class="p-2 text-right">ER / Hook</th>
-                                    </tr>
-                                </thead>
+
+                        <div class="border border-zinc-300 rounded-lg overflow-hidden">
+                            <div class="bg-rose-50 text-rose-900 px-3 py-2 text-xs font-bold border-b border-zinc-300">Low Performing Content (Bottom 5 Konten Unik)</div>
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <tbody class="divide-y divide-zinc-300">
                                     ${data.lowBottom5.length ? data.lowBottom5.map((it, idx) => `
                                         <tr>
-                                            <td class="p-2 border-r border-zinc-300 font-bold">${idx + 1}</td>
-                                            <td class="p-2 border-r border-zinc-300">${it.title} (${it.platform})</td>
-                                            <td class="p-2 border-r border-zinc-300 text-right font-bold">${formatNum(it.metrics?.views)}</td>
-                                            <td class="p-2 text-right">${it.er}% / ${it.metrics?.hookRate || 0}%</td>
+                                            <td class="p-2 border-r border-zinc-300 font-bold w-8">${idx + 1}</td>
+                                            <td class="p-2 border-r border-zinc-300"><strong>${it.title}</strong><br><span class="text-zinc-600">${it.brand} • ${it.platform} • ER ${it.er}% • Hook ${it.metrics?.hookRate || 0}%</span></td>
+                                            <td class="p-2 text-right font-bold whitespace-nowrap">${formatNum(it.metrics?.views)} v</td>
                                         </tr>
-                                    `).join('') : `<tr><td colspan="4" class="p-3 text-center text-zinc-500">Belum ada data.</td></tr>`}
+                                    `).join('') : `<tr><td class="p-3 text-center text-zinc-500">Belum ada data.</td></tr>`}
                                 </tbody>
                             </table>
                         </div>
                     </div>
+
+                    <!-- Tabel Detail Hook Rate -->
+                    <div class="border border-zinc-300 rounded-lg overflow-hidden">
+                        <div class="bg-zinc-100 px-3 py-2 text-xs font-bold border-b border-zinc-300">Efektivitas Jenis Hook (3 Detik Pertama)</div>
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead>
+                                <tr class="bg-zinc-50 border-b border-zinc-300 text-zinc-700 font-semibold">
+                                    <th class="p-2 border-r border-zinc-300">Jenis Hook</th>
+                                    <th class="p-2 border-r border-zinc-300 text-center">Jumlah Konten Unik</th>
+                                    <th class="p-2 text-right">Rata-Rata 3s Hook Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-300">
+                                ${data.hookList.length ? data.hookList.map(([hookName, info]) => {
+                                    const avgH = info.rated ? (info.sum / info.rated).toFixed(1) : '0.0';
+                                    return `
+                                        <tr>
+                                            <td class="p-2 border-r border-zinc-300 font-medium">${hookName}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-center">${info.count} Konten</td>
+                                            <td class="p-2 text-right font-bold text-amber-700">${avgH}%</td>
+                                        </tr>
+                                    `;
+                                }).join('') : `<tr><td colspan="3" class="p-3 text-center text-zinc-500">Belum ada data hook.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <!-- 4. CREATIVE EVALUATION & LAPORAN KE MANAJER -->
-                <div class="space-y-4">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-zinc-900 pl-2.5">4. Creative Evaluation & Laporan ke Manajer</h2>
+                <!-- 4. CREATIVE EVALUATION & LAPORAN RINGKAS -->
+                <div class="space-y-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-zinc-900 pl-2.5">4. Creative Evaluation Otomatis & Laporan Ringkas</h2>
                     <div class="border border-zinc-300 rounded-lg p-4 bg-zinc-50 text-xs text-zinc-800 whitespace-pre-line leading-relaxed">
+                        <strong>CREATIVE EVALUATION OTOMATIS (SELURUH TAB):</strong>
                         ${data.evalPlainText}
                     </div>
-                    <div class="border border-zinc-300 rounded-lg p-4 bg-white font-mono text-[11px] text-zinc-800 whitespace-pre-line leading-relaxed">
-                        ${data.managerText}
-                    </div>
+                    <pre class="border border-zinc-300 rounded-lg p-4 bg-zinc-50 text-xs font-mono text-zinc-800 whitespace-pre-wrap leading-relaxed">${data.managerText}</pre>
                 </div>
             `;
         }
 
         function downloadPdfFromPreview() {
             if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Library PDF sedang dimuat, silakan coba beberapa detik lagi.', 'info');
+                showToast('Library PDF belum siap, silakan muat ulang halaman.', 'info');
                 return;
             }
 
+            const data = buildPdfStructuredReportData();
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-            const data = buildPdfStructuredReportData();
+            const pageW = doc.internal.pageSize.getWidth();   // 297mm
+            const pageH = doc.internal.pageSize.getHeight();  // 210mm
+            const marginX = 14;
+            const usableW = pageW - marginX * 2;              // 269mm
             const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-            const pageWidth = doc.internal.pageSize.getWidth();
-            let currentY = 14;
+            const ensureSpace = (neededHeight) => {
+                const currY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 8 : 20;
+                if (currY + neededHeight > pageH - 16) {
+                    doc.addPage();
+                    return 16;
+                }
+                return currY;
+            };
 
+            // =====================================================================
+            // HEADER BANNER & EXECUTIVE KPI CARDS
+            // =====================================================================
+            doc.setFillColor(15, 23, 42);
+            doc.roundedRect(marginX, 10, usableW, 20, 2.5, 2.5, 'F');
+
+            doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(14);
-            doc.setTextColor(20, 20, 25);
-            doc.text('DAILY CONTENT & PERFORMANCE REPORT', 14, currentY);
+            doc.setFontSize(13);
+            doc.text('DAILY CONTENT & PERFORMANCE REPORT', marginX + 5, 18.5);
 
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9);
-            doc.setTextColor(90, 90, 100);
-            currentY += 6;
-            doc.text(`Periode: ${data.periodLabel}  |  Brand: ${data.bVal}  |  Proyek: ${data.prjVal}  |  Platform: ${data.platVal}  |  Dicetak: ${todayStr}`, 14, currentY);
+            doc.setFontSize(8.5);
+            doc.setTextColor(203, 213, 225);
+            doc.text(
+                `Periode: ${data.periodLabel}  |  Brand: ${data.bVal}  |  Proyek: ${data.prjVal}  |  Platform: ${data.platVal}`,
+                marginX + 5,
+                25
+            );
+            doc.text(`Dicetak: ${todayStr}`, pageW - marginX - 5, 18.5, { align: 'right' });
+            doc.text(`Mode: Snapshot Terbaru (${data.uniqueItems.length} Unik / ${data.items.length} Log)`, pageW - marginX - 5, 25, { align: 'right' });
 
-            currentY += 4;
-            doc.setDrawColor(40, 40, 45);
-            doc.setLineWidth(0.5);
-            doc.line(14, currentY, pageWidth - 14, currentY);
+            // 4 KPI Cards Row
+            const kpiY = 34;
+            const gap = 4;
+            const cardW = (usableW - gap * 3) / 4;
+            const kpiCards = [
+                { label: 'KONTEN UNIK (TERBARU)', val: `${data.uniqueItems.length} Konten (${data.finalCount} Final)`, sub: `Dari ${data.items.length} log harian`, accent: [79, 70, 229] },
+                { label: 'AKUMULASI VIEWS / REACH', val: `${formatNum(data.totalViews)} Views`, sub: `Reach: ${formatNum(data.totalReach)}`, accent: [37, 99, 235] },
+                { label: 'TOTAL ENGAGEMENT (ER)', val: `${formatNum(data.totalEng)} Interaksi`, sub: `Engagement Rate: ${data.overallER}%`, accent: [5, 150, 105] },
+                { label: 'RATA-RATA 3s HOOK RATE', val: `${data.avgHook}%`, sub: 'Retensi 3 detik pertama', accent: [217, 119, 6] }
+            ];
 
-            currentY += 7;
+            kpiCards.forEach((c, idx) => {
+                const cx = marginX + idx * (cardW + gap);
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(cx, kpiY, cardW, 18, 2, 2, 'FD');
+
+                doc.setFillColor(...c.accent);
+                doc.rect(cx, kpiY, 1.5, 18, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.setTextColor(100, 116, 139);
+                doc.text(c.label, cx + 4.5, kpiY + 5);
+
+                doc.setFontSize(10.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(c.val, cx + 4.5, kpiY + 11.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(71, 85, 105);
+                doc.text(c.sub, cx + 4.5, kpiY + 15.6);
+            });
+
+            // =====================================================================
+            // BAGIAN 1: DATABASE KONTEN & PERFORMA (UNIK & LOG HARIAN)
+            // =====================================================================
+            let yPos = 59;
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.setTextColor(20, 20, 25);
-            doc.text('1. DATABASE KONTEN & PERFORMA', 14, currentY);
-
-            currentY += 5;
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9);
-            doc.text(`Total Konten: ${data.items.length} (${data.finalCount} Final)   |   Total Views: ${formatNum(data.totalViews)}   |   Total Reach: ${formatNum(data.totalReach)}   |   Total Engagement: ${formatNum(data.totalEng)} (ER: ${data.overallER}%)   |   Avg Hook Rate: ${data.avgHook}%`, 14, currentY);
+            doc.setFontSize(10.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('1A. RINGKASAN PERFORMA KONTEN UNIK (SNAPSHOT TERBARU — TANPA DUPLIKASI)', marginX, yPos);
 
             doc.autoTable({
-                startY: currentY + 3,
+                startY: yPos + 2.5,
                 theme: 'grid',
-                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Tanggal', 'Brand & Proyek', 'Platform / Format', 'Judul Konten', 'Pilar / Funnel', 'Cat(BCS) / Obj / Hook', 'Status & Waktu', 'Durasi', 'Views / Reach', 'Engagement (L/C/R/Sh/Sv)', 'Audience & Gender', 'Hook / Avg']],
-                body: data.scoredAll.map(it => {
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [238, 242, 255], textColor: [30, 27, 75], fontStyle: 'bold' },
+                head: [['Update Terakhir', 'Brand & Proyek', 'Platform / Format', 'Judul Konten', 'Status', 'Views / Reach', 'Engagement (L/C/R/Sh/Sv)', 'Hook / Avg']],
+                body: data.scoredUnique.length ? data.scoredUnique.map(it => {
+                    const m = it.metrics || {};
+                    return [
+                        `${it.date}\n(${it._trackingDaysCount || 1}x log)`,
+                        `${it.brand}\n${it.project}`,
+                        `${it.platform}\n${it.format || '-'}`,
+                        it.title,
+                        it.status,
+                        `${formatNum(m.views)}${m.reach ? `\nReach: ${formatNum(m.reach)}` : ''}`,
+                        `${formatNum(it.eng)} (${it.er}%)\nL:${m.like||0} C:${m.comment||0} R:${m.repost||0} Sh:${m.share||0} Sv:${m.save||0}`,
+                        `${m.hookRate || 0}%\n${m.avgWatchTime || '00:00'}`
+                    ];
+                }) : [['-', '-', '-', 'Tidak ada data konten.', '-', '-', '-', '-']]
+            });
+
+            yPos = ensureSpace(32);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('1B. LOG LENGKAP DATABASE HARIAN (SEMUA TANGGAL)', marginX, yPos);
+
+            doc.autoTable({
+                startY: yPos + 2.5,
+                theme: 'grid',
+                styles: { fontSize: 6.5, cellPadding: 1.5, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                head: [['Tanggal', 'Brand / Proyek', 'Platform / Format', 'Judul Konten', 'Pilar / Funnel', 'Cat(BCS) / Obj / Hook', 'Status & Waktu', 'Durasi', 'Views / Reach', 'Engagement', 'Audience & Gender', 'Hook / Avg']],
+                body: data.scoredAllLogs.length ? data.scoredAllLogs.map(it => {
                     const m = it.metrics || {};
                     return [
                         it.date,
@@ -3612,104 +4269,176 @@
                         `${it.categoryBcs || '-'} / ${it.objective || '-'}\nHook: ${it.hook || '-'}`,
                         getStatusWithTimeText(it),
                         it.duration || '-',
-                        `${formatNum(m.views)}\nR: ${formatNum(m.reach || 0)}`,
-                        `L:${formatNum(m.like)} C:${formatNum(m.comment)} R:${formatNum(m.repost || 0)}\nSh:${formatNum(m.share)} Sv:${formatNum(m.save)}`,
+                        `${formatNum(m.views)}${m.reach ? `\nR:${formatNum(m.reach)}` : ''}`,
+                        `L:${m.like||0} C:${m.comment||0} R:${m.repost||0}\nSh:${m.share||0} Sv:${m.save||0}`,
                         getAudienceGenderLabel(it),
                         `${m.hookRate || 0}%\n${m.avgWatchTime || '00:00'}`
                     ];
-                })
+                }) : [['-', '-', '-', 'Tidak ada data konten.', '-', '-', '-', '-', '-', '-', '-', '-']]
             });
 
-            currentY = doc.lastAutoTable.finalY + 9;
-            if (currentY > 175) { doc.addPage(); currentY = 15; }
+            // =====================================================================
+            // BAGIAN 2: PRODUKSI & REVISI (SOP)
+            // =====================================================================
+            yPos = ensureSpace(45);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('2. PRODUKSI & REVISI (SOP)', 14, currentY);
-
-            currentY += 5;
-            doc.setFontSize(9.5);
-            doc.text('2A. Goals & Target per Proyek (Target vs Realisasi)', 14, currentY);
+            doc.setFontSize(10.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('2. PRODUKSI & REVISI (SOP) — GOALS PROYEK, STATUS & LOG KENDALA', marginX, yPos);
 
             doc.autoTable({
-                startY: currentY + 2,
+                startY: yPos + 2.5,
                 theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 2, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [254, 243, 199], textColor: [120, 53, 15], fontStyle: 'bold' },
                 head: [['Proyek', 'Goal Proyek', 'Feed', 'Story', 'Views', 'Like', 'Comment', 'Repost', 'Share', 'Save']],
                 body: data.projectGoalsList.length
                     ? data.projectGoalsList.map(g => [g.project, g.desc, g.feed, g.story, g.views, g.like, g.comment, g.repost, g.share, g.save])
-                    : [['-', 'Belum ada proyek', '-', '-', '-', '-', '-', '-', '-', '-']]
+                    : [['-', 'Belum ada target proyek.', '-', '-', '-', '-', '-', '-', '-', '-']]
             });
 
-            currentY = doc.lastAutoTable.finalY + 7;
-            if (currentY > 170) { doc.addPage(); currentY = 15; }
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.5);
-            doc.text('2B. Breakdown Status Produksi & 2C. Revision Records / Kendala', 14, currentY);
-
+            yPos = ensureSpace(38);
             doc.autoTable({
-                startY: currentY + 2,
+                startY: yPos,
                 theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 2, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Status Produksi', 'Jumlah Konten', 'Persentase']],
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                head: [['Status Produksi (Konten Unik)', 'Jumlah Konten', 'Persentase']],
                 body: data.statusBreakdown.map(s => [s.status, `${s.count} Konten`, s.pct])
             });
 
+            yPos = ensureSpace(38);
             doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 5,
+                startY: yPos,
                 theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 2, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Tanggal', 'Brand / Proyek', 'Judul Konten', 'Status Kendala', 'Detail Penyebab']],
-                body: data.revisionRecords.length
-                    ? data.revisionRecords.map(r => [r.date, `${r.brand} - ${r.project}`, r.title, r.status, r.reason])
-                    : [['-', '-', 'Tidak ada video yang mengalami Revisi, Pending, atau Delayed.', '-', '-']]
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                head: [['Tanggal', 'Brand', 'Platform', 'Judul Konten', 'Status', 'Log Progres & Durasi Produksi']],
+                body: data.productionLogs.length
+                    ? data.productionLogs.map(l => [l.date, l.brand, l.platform, l.title, l.status, l.detail])
+                    : [['-', '-', '-', 'Belum ada log produksi.', '-', '-']]
             });
 
-            currentY = doc.lastAutoTable.finalY + 9;
-            if (currentY > 170) { doc.addPage(); currentY = 15; }
+            yPos = ensureSpace(35);
+            doc.autoTable({
+                startY: yPos,
+                theme: 'grid',
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [255, 228, 230], textColor: [136, 19, 55], fontStyle: 'bold' },
+                head: [['Tanggal', 'Brand / Proyek', 'Judul Konten', 'Status Kendala', 'Detail Penyebab & Jumlah Revisi']],
+                body: data.revisionRecords.length
+                    ? data.revisionRecords.map(r => [r.date, `${r.brand} - ${r.project}`, r.title, r.status, r.reason])
+                    : [['-', '-', 'Tidak ada video Revisi, Pending, atau Delayed.', '-', '-']]
+            });
+
+            // =====================================================================
+            // BAGIAN 3: ANALYTICS, GRAFIK VISUAL RESOLUSI TINGGI & BEST/LOW CONTENT
+            // =====================================================================
+            doc.addPage();
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text('3. ANALYTICS, BEST & LOW CONTENT', 14, currentY);
+            doc.setTextColor(15, 23, 42);
+            doc.text('3. ANALYTICS VISUAL, GRAFIK PERFORMA & BEST / LOW CONTENT', marginX, 16);
+
+            // Grafik 1: Full-width Tren Performa Harian
+            const trendH = 74;
+            doc.addImage(data.trendChartImg, 'PNG', marginX, 20, usableW, trendH);
+
+            // Grafik 2 & Grafik 3: Side-by-side Platform Comparison & Content Pilar
+            const dualY = 20 + trendH + 5;
+            const halfW = (usableW - 5) / 2;
+            const dualH = 66;
+            doc.addImage(data.platformChartImg, 'PNG', marginX, dualY, halfW, dualH);
+            doc.addImage(data.pilarChartImg, 'PNG', marginX + halfW + 5, dualY, halfW, dualH);
+
+            // Best Performing Content (Top 5) & Low Performing Content (Bottom 5)
+            let tableY = dualY + dualH + 6;
+            if (tableY + 35 > pageH - 16) {
+                doc.addPage();
+                tableY = 16;
+            }
 
             doc.autoTable({
-                startY: currentY + 3,
+                startY: tableY,
                 theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 2, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Kategori', 'Rank', 'Brand & Platform', 'Judul Konten', 'Views', 'Engagement', 'ER (%)', 'Hook Rate']],
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [209, 250, 229], textColor: [6, 78, 59], fontStyle: 'bold' },
+                head: [['Rank', 'Best Performing Content (Top 5 Konten Unik)', 'Brand / Platform', 'Views', 'Engagement & ER', 'Hook Rate']],
+                body: data.bestTop5.length
+                    ? data.bestTop5.map((it, idx) => [`#${idx + 1}`, it.title, `${it.brand} • ${it.platform}`, formatNum(it.metrics?.views), `${formatNum(it.eng)} (${it.er}%)`, `${it.metrics?.hookRate || 0}%`])
+                    : [['-', 'Belum ada data.', '-', '-', '-', '-']]
+            });
+
+            yPos = ensureSpace(38);
+            doc.autoTable({
+                startY: yPos,
+                theme: 'grid',
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [255, 228, 230], textColor: [136, 19, 55], fontStyle: 'bold' },
+                head: [['No', 'Low Performing Content (Bottom 5 Konten Unik)', 'Brand / Platform', 'Views', 'Engagement & ER', 'Hook Rate']],
+                body: data.lowBottom5.length
+                    ? data.lowBottom5.map((it, idx) => [`${idx + 1}`, it.title, `${it.brand} • ${it.platform}`, formatNum(it.metrics?.views), `${formatNum(it.eng)} (${it.er}%)`, `${it.metrics?.hookRate || 0}%`])
+                    : [['-', 'Belum ada data.', '-', '-', '-', '-']]
+            });
+
+            yPos = ensureSpace(36);
+            doc.autoTable({
+                startY: yPos,
+                theme: 'grid',
+                styles: { fontSize: 7.2, cellPadding: 1.8, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' },
+                head: [['Jenis Hook (3 Detik Pertama)', 'Jumlah Konten Unik', 'Rata-Rata 3s Hook Rate']],
+                body: data.hookList.length
+                    ? data.hookList.map(([hookName, info]) => [hookName, `${info.count} Konten`, `${info.rated ? (info.sum / info.rated).toFixed(1) : '0.0'}%`])
+                    : [['-', '-', '-']]
+            });
+
+            // =====================================================================
+            // BAGIAN 4: CREATIVE EVALUATION OTOMATIS & LAPORAN KE MANAJER
+            // =====================================================================
+            yPos = ensureSpace(55);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text('4. CREATIVE EVALUATION OTOMATIS & LAPORAN RINGKAS KE MANAJER', marginX, yPos);
+
+            doc.autoTable({
+                startY: yPos + 2.5,
+                theme: 'grid',
+                styles: { fontSize: 7.5, cellPadding: 2.5, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
+                head: [['Ringkasan Evaluasi Otomatis (Seluruh Tab) & Laporan Siap Kirim']],
                 body: [
-                    ...data.bestTop5.map((it, idx) => ['Best Performing', `#${idx + 1}`, `${it.brand} (${it.platform})`, it.title, formatNum(it.metrics?.views), formatNum(it.eng), `${it.er}%`, `${it.metrics?.hookRate || 0}%`]),
-                    ...data.lowBottom5.map((it, idx) => ['Low Performing', `#${idx + 1}`, `${it.brand} (${it.platform})`, it.title, formatNum(it.metrics?.views), formatNum(it.eng), `${it.er}%`, `${it.metrics?.hookRate || 0}%`])
+                    [data.evalPlainText],
+                    [data.managerText]
                 ]
             });
 
-            currentY = doc.lastAutoTable.finalY + 9;
-            if (currentY > 165) { doc.addPage(); currentY = 15; }
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(11);
-            doc.text('4. CREATIVE EVALUATION & LAPORAN KE MANAJER', 14, currentY);
+            // =====================================================================
+            // FOOTER HALAMAN DI SETIAP HALAMAN PDF
+            // =====================================================================
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.25);
+                doc.line(marginX, pageH - 11, pageW - marginX, pageH - 11);
 
-            doc.autoTable({
-                startY: currentY + 3,
-                theme: 'grid',
-                styles: { fontSize: 8, cellPadding: 3, textColor: [30, 30, 35], lineColor: [200, 200, 205], lineWidth: 0.2 },
-                headStyles: { fillColor: [240, 240, 244], textColor: [20, 20, 25], fontStyle: 'bold' },
-                head: [['Creative Evaluation Otomatis (Semua Tab)', 'Laporan Ringkas ke Manajer']],
-                body: [[data.evalPlainText, data.managerText]]
-            });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Creative Daily Hub • Daily Content & Performance Report (${data.periodLabel})`, marginX, pageH - 6.5);
+                doc.text(`Halaman ${p} dari ${totalPages}`, pageW - marginX, pageH - 6.5, { align: 'right' });
+            }
 
-            const safePeriod = (document.getElementById('pdf-filter-period')?.value || 'ALL').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safePeriod = data.periodLabel.replace(/[^a-zA-Z0-9_-]/g, '_');
             const safeBrand = data.bVal.replace(/[^a-zA-Z0-9_-]/g, '_');
-            const safeProj = data.prjVal.replace(/[^a-zA-Z0-9_-]/g, '_');
-            const fileName = `Laporan-Konten-${safePeriod}-${safeBrand}-${safeProj}-${new Date().toISOString().split('T')[0]}.pdf`;
-            doc.save(fileName);
-            showToast(`File "${fileName}" berhasil didownload!`);
+            doc.save(`Laporan_Konten_${safePeriod}_${safeBrand}_${new Date().toISOString().split('T')[0]}.pdf`);
+            showToast('File PDF lengkap dengan grafik visual berhasil diunduh!');
         }
 
         // =========================================================================
-        // IMPORT PDF (MEMBACA TABEL & TULISAN LENGKAP DARI FILE PDF)
+        // IMPORT PDF KE DATABASE KONTEN & PERFORMA
         // =========================================================================
         async function handleImportPDF(event) {
             const file = event.target.files?.[0];
@@ -3722,184 +4451,229 @@
             }
 
             try {
-                showToast('Membaca struktur tabel & tulisan dari file PDF...', 'info');
+                showToast('Membaca & memproses file PDF...', 'info');
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                const extractedRows = [];
+                const allLines = [];
 
-                for (let p = 1; p <= pdf.numPages; p++) {
-                    const page = await pdf.getPage(p);
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
                     const textContent = await page.getTextContent();
-                    const lineMap = new Map();
+                    const rowBuckets = [];
 
                     textContent.items.forEach(item => {
-                        const str = item.str?.trim();
+                        const str = (item.str || '').trim();
                         if (!str) return;
-                        const y = Math.round(item.transform[5] / 4) * 4;
-                        if (!lineMap.has(y)) lineMap.set(y, []);
-                        lineMap.get(y).push({ x: item.transform[4], text: str });
+                        const y = item.transform[5];
+                        const x = item.transform[4];
+                        let bucket = rowBuckets.find(b => Math.abs(b.y - y) < 4);
+                        if (!bucket) {
+                            bucket = { y, cells: [] };
+                            rowBuckets.push(bucket);
+                        }
+                        bucket.cells.push({ x, str });
                     });
 
-                    const sortedYs = Array.from(lineMap.keys()).sort((a, b) => b - a);
-                    sortedYs.forEach(y => {
-                        const cells = lineMap.get(y).sort((a, b) => a.x - b.x).map(c => c.text);
-                        extractedRows.push({ page: p, y, cells, joined: cells.join(' | ') });
+                    rowBuckets.sort((a, b) => b.y - a.y);
+                    rowBuckets.forEach(b => {
+                        b.cells.sort((a, c) => a.x - c.x);
+                        allLines.push({
+                            page: pageNum,
+                            text: b.cells.map(c => c.str).join(' '),
+                            cells: b.cells
+                        });
                     });
                 }
 
-                const importedCount = parsePdfRowsIntoDatabase(extractedRows, file.name);
-                saveStateToStorage();
-                renderAllViews();
-                showToast(`Import PDF selesai! ${importedCount} entri konten berhasil dimasukkan.`);
+                const importedCount = parsePdfRowsIntoDatabase(allLines, file.name);
+                if (importedCount > 0) {
+                    saveStateToStorage();
+                    renderAllViews();
+                    showToast(`Berhasil mengimpor ${importedCount} data konten dari PDF!`);
+                } else {
+                    showToast('Tidak ditemukan baris tabel tanggal (YYYY-MM-DD) yang cocok di PDF tersebut.', 'info');
+                }
             } catch (err) {
                 console.error('Error import PDF:', err);
-                showToast('Gagal mengekstrak isi file PDF. Pastikan PDF berisi teks/tabel.', 'info');
+                showToast('Gagal membaca file PDF. Pastikan PDF berisi teks tabel yang valid.', 'info');
             } finally {
                 event.target.value = '';
             }
         }
 
-        function parsePdfRowsIntoDatabase(rows, fileName) {
-            const dateRegex = /(\d{4}-\d{2}-\d{2})|(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/;
-            const knownStatuses = ['Planning', 'Produksi', 'Editing', 'Revisi', 'Final', 'Pending', 'Delayed'];
+        function parsePdfRowsIntoDatabase(lines, fileName) {
+            const dateRegex = /\b(20\d{2}-\d{2}-\d{2})\b/;
+            const stopRegex = /^(2\.\s*PRODUKSI|3\.\s*ANALYTICS|4\.\s*CREATIVE|Proyek\s+Goal\s+Proyek|Best\s+Performing)/i;
+
+            const recordGroups = [];
+            let currentGroup = null;
+            let inMainTable = false;
+
+            for (const line of lines) {
+                const txt = line.text.trim();
+                if (!txt) continue;
+
+                if (stopRegex.test(txt)) {
+                    if (currentGroup) {
+                        recordGroups.push(currentGroup);
+                        currentGroup = null;
+                    }
+                    inMainTable = false;
+                    continue;
+                }
+
+                if (/^Tanggal\s+Brand/i.test(txt)) {
+                    inMainTable = true;
+                    continue;
+                }
+
+                const dateMatch = txt.match(dateRegex);
+                if (dateMatch && !/^Dicetak|^LAPORAN/i.test(txt)) {
+                    inMainTable = true;
+                    if (currentGroup) recordGroups.push(currentGroup);
+                    currentGroup = {
+                        date: dateMatch[1],
+                        lines: [line]
+                    };
+                } else if (inMainTable && currentGroup) {
+                    if (/^DAILY CONTENT & PERFORMANCE REPORT/i.test(txt)) continue;
+                    currentGroup.lines.push(line);
+                }
+            }
+            if (currentGroup) recordGroups.push(currentGroup);
+
+            const parseIdNumber = (raw) => {
+                if (!raw) return 0;
+                const cleaned = String(raw).replace(/\./g, '').replace(',', '.');
+                const num = parseFloat(cleaned);
+                return isNaN(num) ? 0 : num;
+            };
+
             let added = 0;
 
-            const monthMap = {
-                januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
-                juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12',
-                jan: '01', feb: '02', mar: '03', apr: '04', jun: '06', jul: '07', agu: '08', sep: '09', okt: '10', nov: '11', des: '12'
-            };
+            recordGroups.forEach((grp, idx) => {
+                const fullText = grp.lines.map(l => l.text).join(' ');
+                const allCells = grp.lines.flatMap(l => l.cells);
 
-            const normalizeDate = (raw) => {
-                if (!raw) return new Date().toISOString().split('T')[0];
-                if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-                const parts = raw.split(/[\/\-]/);
-                if (parts.length === 3) {
-                    let [d, m, y] = parts;
-                    if (y.length === 2) y = '20' + y;
-                    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+                let brand = state.brands.find(b => new RegExp(`\\b${b}\\b`, 'i').test(fullText));
+                if (!brand) {
+                    const firstLineTokens = grp.lines[0].text.replace(grp.date, '').trim().split(/\s+/);
+                    brand = firstLineTokens[0] || 'Imported Brand';
                 }
-                return new Date().toISOString().split('T')[0];
-            };
+                addUniqueOption(state.brands, brand);
 
-            const parseIndoDateFromCells = (cells) => {
-                for (let i = 0; i < cells.length; i++) {
-                    const m = cells[i].match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-                    if (m) {
-                        const mon = monthMap[m[2].toLowerCase()];
-                        if (mon) return `${m[3]}-${mon}-${m[1].padStart(2, '0')}`;
-                    }
-                    if (/^\d{1,2}$/.test(cells[i]) && cells[i + 1] && cells[i + 2]) {
-                        const mon = monthMap[cells[i + 1].toLowerCase()];
-                        if (mon && /^\d{4}$/.test(cells[i + 2])) {
-                            return `${cells[i + 2]}-${mon}-${cells[i].padStart(2, '0')}`;
-                        }
-                    }
+                let platform = state.platforms.find(p => new RegExp(`\\b${p}\\b`, 'i').test(fullText));
+                if (!platform) {
+                    if (/tiktok/i.test(fullText)) platform = 'Tiktok';
+                    else if (/instagram|reels/i.test(fullText)) platform = 'Instagram';
+                    else if (/youtube/i.test(fullText)) platform = 'YouTube';
+                    else platform = 'Instagram';
                 }
-                return null;
-            };
+                addUniqueOption(state.platforms, platform);
 
-            rows.forEach((row, idx) => {
-                const lineText = row.joined;
-                const dateMatch = lineText.match(dateRegex);
-                const indoDate = !dateMatch ? parseIndoDateFromCells(row.cells) : null;
-                if (!dateMatch && !indoDate) return;
+                const statusList = ['Planning', 'Produksi', 'Editing', 'Revisi', 'Final', 'Pending', 'Delayed'];
+                let status = statusList.find(st => new RegExp(`\\b${st}\\b`, 'i').test(fullText)) || 'Final';
 
-                const parsedDate = dateMatch ? normalizeDate(dateMatch[0]) : indoDate;
-                const cells = row.cells;
+                const postTimeMatch = fullText.match(/Post:\s*(\d{2}:\d{2})/i);
+                const statusDetails = {};
+                if (status === 'Final' && postTimeMatch) statusDetails.postTime = postTimeMatch[1];
 
-                let detectedBrand = state.brands.find(b => lineText.toLowerCase().includes(b.toLowerCase())) || (state.brands[0] || 'Azuraya');
-                let detectedPlatform = 'Instagram';
-                if (/tiktok/i.test(lineText)) detectedPlatform = 'Tiktok';
-                else if (/youtube/i.test(lineText)) detectedPlatform = 'YouTube';
-                else if (/instagram|reels/i.test(lineText)) detectedPlatform = 'Instagram';
+                const viewsMatch = fullText.match(/\b(\d{1,3}(?:\.\d{3})*|\d+)\s+L:\d+/);
+                const views = viewsMatch ? parseIdNumber(viewsMatch[1]) : 0;
+                const reachMatch = fullText.match(/\bR:(\d{1,3}(?:\.\d{3})*|\d+)\b/);
+                const reach = reachMatch ? parseIdNumber(reachMatch[1]) : 0;
 
-                let detectedStatus = knownStatuses.find(st => new RegExp(`\\b${st}\\b`, 'i').test(lineText)) || 'Final';
+                const likeMatch = fullText.match(/\bL:(\d+)\b/);
+                const commentMatch = fullText.match(/\bC:(\d+)\b/);
+                const repostMatch = fullText.match(/\bR:(\d+)\b(?=\s+Sh:)/);
+                const shareMatch = fullText.match(/\bSh:(\d+)\b/);
+                const saveMatch = fullText.match(/\bSv:(\d+)\b/);
 
-                const nums = [];
-                cells.forEach(c => {
-                    const clean = c.replace(/\./g, '').replace(/,/g, '');
-                    if (/^\d+$/.test(clean) && Number(clean) < 100000000 && !/^(202\d)$/.test(clean)) {
-                        nums.push(Number(clean));
-                    }
-                });
+                const hookRateMatch = fullText.match(/(\d+(?:[.,]\d+)?)%/);
+                const watchMatch = fullText.match(/\b(\d{2}:\d{2})\b(?!.*Post:)/);
 
-                const textCandidates = cells.filter(c =>
-                    c.length > 3 &&
-                    !dateRegex.test(c) &&
-                    !/^\d[\d.,:%\s]*$/.test(c) &&
-                    !knownStatuses.some(st => st.toLowerCase() === c.toLowerCase()) &&
-                    !['instagram', 'tiktok', 'reels', 'video tiktok', 'azuraya', 'sadu'].includes(c.toLowerCase())
-                );
+                const follMatch = fullText.match(/F:(\d+(?:[.,]\d+)?)%\s*\/\s*NF:(\d+(?:[.,]\d+)?)%/i);
+                const genderMatch = fullText.match(/M:(\d+(?:[.,]\d+)?)%\s*\/\s*W:(\d+(?:[.,]\d+)?)%/i);
+                const newRetMatch = fullText.match(/New:(\d+(?:[.,]\d+)?)%\s*\/\s*Ret:(\d+(?:[.,]\d+)?)%/i);
 
-                const title = textCandidates.sort((a, b) => b.length - a.length)[0] || `Konten Import PDF #${idx + 1}`;
-                const project = textCandidates.find(t => t !== title && t.length <= 45) || `Import PDF (${fileName.replace(/\.pdf$/i, '')})`;
+                let format = '';
+                if (/video tiktok/i.test(fullText)) format = 'video tiktok';
+                else if (/reels/i.test(fullText)) format = 'reels';
+                else if (/story|stories/i.test(fullText)) format = 'story';
+                else if (/feed|carousel/i.test(fullText)) format = 'feed';
+                if (format) addUniqueOption(state.formats, format);
 
-                if (!state.projects.includes(project)) state.projects.push(project);
-                addUniqueOption(state.platforms, detectedPlatform);
+                const funnels = ['TOFU (Awareness)', 'MOFU (Consideration)', 'BOFU (Conversion)', 'Loyalty / Retention'];
+                const funnel = funnels.find(f => fullText.includes(f)) || 'TOFU (Awareness)';
 
-                const newEntry = {
-                    id: 'pdf-' + Date.now() + '-' + idx,
-                    date: parsedDate,
-                    brand: detectedBrand,
-                    project,
-                    title,
-                    pilar: 'Import PDF',
-                    funnel: 'TOFU (Awareness)',
-                    status: detectedStatus,
-                    statusDetails: detectedStatus === 'Final' ? { postTime: '12:00' } : {},
-                    duration: '00:30',
-                    platform: detectedPlatform,
-                    format: detectedPlatform === 'Tiktok' ? 'video tiktok' : 'reels',
-                    categoryBcs: 'Storytelling',
-                    objective: 'Brand Awareness & Reach',
-                    hook: 'Import PDF',
-                    metricsPlatform: detectedPlatform,
-                    metrics: {
-                        views: nums[0] || 0,
-                        reach: detectedPlatform === 'Instagram' ? (nums[1] || 0) : 0,
-                        like: nums[2] || nums[1] || 0,
-                        comment: nums[3] || 0,
-                        repost: detectedPlatform === 'Instagram' ? (nums[4] || 0) : 0,
-                        share: nums[5] || 0,
-                        save: nums[6] || 0,
-                        hookRate: 0,
-                        avgWatchTime: '00:15',
-                        revisionCount: 0,
-                        revisionReason: ''
-                    }
+                let pilar = state.pilars.find(p => new RegExp(`\\b${p}\\b`, 'i').test(fullText)) || 'Informative';
+                if (pilar.toLowerCase() === 'infromative') pilar = 'Informative';
+
+                const titleCells = allCells
+                    .filter(c => c.x >= 115 && c.x <= 185)
+                    .map(c => c.str)
+                    .join(' ')
+                    .trim();
+                const title = titleCells || `Konten Import PDF #${idx + 1} (${fileName})`;
+
+                const projCells = allCells
+                    .filter(c => c.x >= 42 && c.x <= 85 && c.str.toLowerCase() !== brand.toLowerCase())
+                    .map(c => c.str)
+                    .join(' ')
+                    .trim();
+                const project = projCells || 'Import PDF Project';
+                addUniqueOption(state.projects, project);
+
+                const mPlatLower = platform.toLowerCase();
+                const metrics = {
+                    views,
+                    like: likeMatch ? Number(likeMatch[1]) : 0,
+                    comment: commentMatch ? Number(commentMatch[1]) : 0,
+                    repost: repostMatch ? Number(repostMatch[1]) : 0,
+                    share: shareMatch ? Number(shareMatch[1]) : 0,
+                    save: saveMatch ? Number(saveMatch[1]) : 0,
+                    hookRate: hookRateMatch ? parseFloat(hookRateMatch[1].replace(',', '.')) : 0,
+                    avgWatchTime: watchMatch ? watchMatch[1] : '00:00',
+                    revisionCount: 0,
+                    revisionReason: ''
                 };
 
-                state.entries.unshift(newEntry);
-                added++;
-            });
-
-            if (added === 0 && rows.length > 0) {
-                const combinedSnippet = rows.slice(0, 6).map(r => r.cells.join(' ')).join(' • ').slice(0, 140);
-                const fallbackProj = `Import PDF (${fileName.replace(/\.pdf$/i, '')})`;
-                if (!state.projects.includes(fallbackProj)) state.projects.push(fallbackProj);
+                if (mPlatLower === 'instagram') {
+                    metrics.reach = reach;
+                    metrics.followersActivity = follMatch ? parseFloat(follMatch[1].replace(',', '.')) : 0;
+                    metrics.nonFollower = follMatch ? parseFloat(follMatch[2].replace(',', '.')) : 0;
+                    metrics.genderMan = genderMatch ? parseFloat(genderMatch[1].replace(',', '.')) : 0;
+                    metrics.genderWomen = genderMatch ? parseFloat(genderMatch[2].replace(',', '.')) : 0;
+                } else if (mPlatLower === 'tiktok') {
+                    metrics.newViewers = newRetMatch ? parseFloat(newRetMatch[1].replace(',', '.')) : 0;
+                    metrics.returningViewers = newRetMatch ? parseFloat(newRetMatch[2].replace(',', '.')) : 0;
+                    metrics.followers = 0;
+                    metrics.nonFollowers = 0;
+                    metrics.genderMan = genderMatch ? parseFloat(genderMatch[1].replace(',', '.')) : 0;
+                    metrics.genderWomen = genderMatch ? parseFloat(genderMatch[2].replace(',', '.')) : 0;
+                }
 
                 state.entries.unshift({
-                    id: 'pdf-doc-' + Date.now(),
-                    date: new Date().toISOString().split('T')[0],
-                    brand: state.brands[0] || 'Azuraya',
-                    project: fallbackProj,
-                    title: combinedSnippet || fileName,
-                    pilar: 'Dokumen PDF',
-                    funnel: 'TOFU (Awareness)',
-                    status: 'Planning',
-                    statusDetails: { startTime: '09:00', endTime: '10:00' },
-                    duration: '-',
-                    platform: 'Instagram',
-                    format: 'reels',
-                    categoryBcs: 'Storytelling',
-                    objective: 'Brand Awareness & Reach',
-                    hook: 'Dokumen PDF',
-                    metricsPlatform: 'Instagram',
-                    metrics: { views: 0, reach: 0, like: 0, comment: 0, repost: 0, share: 0, save: 0, hookRate: 0, avgWatchTime: '00:00', revisionCount: 0, revisionReason: '' }
+                    id: `pdf-${Date.now()}-${idx}`,
+                    date: grp.date,
+                    brand,
+                    project,
+                    title,
+                    pilar,
+                    funnel,
+                    status,
+                    statusDetails,
+                    duration: '',
+                    platform,
+                    format,
+                    categoryBcs: '',
+                    objective: '',
+                    hook: '',
+                    metricsPlatform: platform,
+                    metrics
                 });
-                added = 1;
-            }
+                added++;
+            });
 
             return added;
         }
