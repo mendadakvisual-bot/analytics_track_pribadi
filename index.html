@@ -219,6 +219,7 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-zinc-800 bg-zinc-900/90 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                                <th class="py-3.5 px-4 whitespace-nowrap text-center">No</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Tanggal Tayang/Plan</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Waktu (Plan/Post)</th>
                                 <th class="py-3.5 px-4 whitespace-nowrap">Platform & Format</th>
@@ -458,9 +459,9 @@
                             <div>
                                 <h2 class="text-lg font-bold text-white flex items-center gap-2">
                                     <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
-                                    Creative Evaluation Otomatis (Seluruh Tab)
+                                    Creative Evaluation Menyeluruh & Rekomendasi Strategis
                                 </h2>
-                                <p class="text-xs text-zinc-400 mt-1">Analisis komprehensif berdasarkan snapshot terbaru seluruh konten unik di tab Database, SOP Produksi, dan Analytics.</p>
+                                <p class="text-xs text-zinc-400 mt-1">Evaluasi detail seluruh data (Snapshot Terbaru & Semua Log), analisis Best vs Low Content per platform, serta masukan konkret untuk konten berikutnya.</p>
                             </div>
                             <select id="eval-filter-brand" onchange="renderEvaluationView()" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-indigo-500 shrink-0">
                                 <option value="ALL">Semua Brand</option>
@@ -2314,11 +2315,11 @@
 
             const tbody = document.getElementById('database-tbody');
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-zinc-500">Belum ada data konten yang sesuai dengan filter.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-zinc-500">Belum ada data konten yang sesuai dengan filter.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map(item => {
+            tbody.innerHTML = filtered.map((item, idx) => {
                 const m = item.metrics || {};
                 const isLatestSnapshot = latestIds.has(item.id);
                 const platBadgeColor = item.platform.toLowerCase() === 'instagram'
@@ -2329,6 +2330,7 @@
 
                 return `
                     <tr class="hover:bg-zinc-800/40 transition-colors">
+                        <td class="py-3.5 px-4 whitespace-nowrap text-center font-semibold text-zinc-400">${idx + 1}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap font-medium text-zinc-200">
                             <div>${item.date}</div>
                             ${isLatestSnapshot ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-300 text-[10px] font-medium">Latest Snapshot</span>` : ''}
@@ -2725,8 +2727,11 @@
 
         /**
          * Grafik 1: Tren Performa Harian (Views & Engagement per Tanggal) -> High-Res PNG Data URL
+         * Mendukung tema 'dark' (senada dengan background web) dan 'light' (untuk Export PDF).
+         * Dilengkapi penempatan badge anti-tabrakan agar seluruh angka Views & Engagement terbaca jelas.
          */
-        function generateDailyTrendChartImage(entriesSubset, titleLabel) {
+        function generateDailyTrendChartImage(entriesSubset, titleLabel, theme = 'light') {
+            const isDark = theme === 'dark';
             const nonEditing = entriesSubset.filter(item => item.status !== 'Editing');
             const grouped = {};
             nonEditing.forEach(item => {
@@ -2740,57 +2745,104 @@
 
             const points = Object.values(grouped).sort((a, b) => new Date(a.date) - new Date(b.date));
             const scale = 2.5;
-            const W = 920;
-            const H = 285;
+            const W = 940;
+            const H = 310;
             const canvas = document.createElement('canvas');
             canvas.width = W * scale;
             canvas.height = H * scale;
             const ctx = canvas.getContext('2d');
             ctx.scale(scale, scale);
 
+            const colors = isDark ? {
+                cardBg: '#13131a',
+                cardBorder: '#272734',
+                title: '#f4f4f5',
+                legendText: '#d4d4d8',
+                gridZero: '#3f3f46',
+                gridLine: '#1f1f2b',
+                axisText: '#a1a1aa',
+                viewsLine: '#818cf8',
+                viewsGradTop: 'rgba(129, 140, 248, 0.28)',
+                viewsGradBot: 'rgba(129, 140, 248, 0.01)',
+                viewsPillBg: '#1e1b4b',
+                viewsPillBorder: '#4f46e5',
+                viewsPillText: '#e0e7ff',
+                engLine: '#34d399',
+                engDotBg: '#13131a',
+                engPillBg: '#064e3b',
+                engPillBorder: '#10b981',
+                engPillText: '#d1fae5',
+                dateText: '#e4e4e7',
+                subDateText: '#71717a'
+            } : {
+                cardBg: '#ffffff',
+                cardBorder: '#cbd5e1',
+                title: '#0f172a',
+                legendText: '#334155',
+                gridZero: '#94a3b8',
+                gridLine: '#f1f5f9',
+                axisText: '#64748b',
+                viewsLine: '#4f46e5',
+                viewsGradTop: 'rgba(79, 70, 229, 0.20)',
+                viewsGradBot: 'rgba(79, 70, 229, 0.01)',
+                viewsPillBg: '#eef2ff',
+                viewsPillBorder: '#c7d2fe',
+                viewsPillText: '#312e81',
+                engLine: '#059669',
+                engDotBg: '#ffffff',
+                engPillBg: '#ecfdf5',
+                engPillBorder: '#a7f3d0',
+                engPillText: '#065f46',
+                dateText: '#1e293b',
+                subDateText: '#64748b'
+            };
+
             // Background card
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = colors.cardBg;
             ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#e2e8f0';
+            ctx.strokeStyle = colors.cardBorder;
             ctx.lineWidth = 1.5;
-            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 12);
             ctx.stroke();
 
             // Header Title & Legend
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 13px Inter, sans-serif';
-            ctx.fillText(titleLabel, 18, 24);
+            ctx.fillStyle = colors.title;
+            ctx.font = 'bold 13.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(titleLabel, 20, 25);
 
             // Legend items on right
-            ctx.fillStyle = '#4f46e5';
+            ctx.fillStyle = colors.viewsLine;
             ctx.beginPath();
-            ctx.arc(W - 210, 20, 5, 0, Math.PI * 2);
+            ctx.arc(W - 220, 21, 5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#334155';
+            ctx.fillStyle = colors.legendText;
             ctx.font = '600 11px Inter, sans-serif';
-            ctx.fillText('Akumulasi Views', W - 200, 24);
+            ctx.fillText('Akumulasi Views', W - 210, 25);
 
-            ctx.fillStyle = '#059669';
+            ctx.fillStyle = colors.engLine;
             ctx.beginPath();
-            ctx.arc(W - 102, 20, 5, 0, Math.PI * 2);
+            ctx.arc(W - 104, 21, 5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#334155';
-            ctx.fillText('Engagement', W - 92, 24);
+            ctx.fillStyle = colors.legendText;
+            ctx.fillText('Engagement', W - 94, 25);
 
             if (points.length === 0) {
-                ctx.fillStyle = '#64748b';
+                ctx.fillStyle = colors.axisText;
                 ctx.font = '12px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('Belum ada data tanggal untuk ditampilkan.', W / 2, H / 2);
                 return canvas.toDataURL('image/png', 1.0);
             }
 
-            const padL = 66;
-            const padR = 34;
-            const padT = 48;
-            const padB = 46;
+            const padL = 78;
+            const padR = 36;
+            const padT = 56;
+            const padB = 54;
             const plotW = W - padL - padR;
             const plotH = H - padT - padB;
+            const xInset = points.length > 1 ? 26 : plotW / 2;
+            const innerPlotW = Math.max(10, plotW - xInset * 2);
 
             const maxViews = Math.max(...points.map(p => p.views), 10);
             const maxEng = Math.max(...points.map(p => p.eng), 5);
@@ -2800,7 +2852,7 @@
             for (let i = 0; i <= steps; i++) {
                 const ratio = i / steps;
                 const y = padT + plotH - ratio * plotH;
-                ctx.strokeStyle = i === 0 ? '#94a3b8' : '#f1f5f9';
+                ctx.strokeStyle = i === 0 ? colors.gridZero : colors.gridLine;
                 ctx.lineWidth = i === 0 ? 1.2 : 1;
                 ctx.beginPath();
                 ctx.moveTo(padL, y);
@@ -2808,16 +2860,16 @@
                 ctx.stroke();
 
                 const valLabel = formatNum(Math.round(maxViews * ratio));
-                ctx.fillStyle = '#64748b';
-                ctx.font = '10px Inter, sans-serif';
+                ctx.fillStyle = colors.axisText;
+                ctx.font = '600 10px Inter, sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText(valLabel, padL - 10, y + 3.5);
+                ctx.fillText(valLabel, padL - 12, y + 3.5);
             }
 
             const coords = points.map((p, idx) => {
                 const x = points.length === 1
                     ? padL + plotW / 2
-                    : padL + (idx / (points.length - 1)) * plotW;
+                    : padL + xInset + (idx / (points.length - 1)) * innerPlotW;
                 const yV = padT + plotH - (p.views / maxViews) * plotH;
                 const yE = padT + plotH - (p.eng / maxEng) * plotH;
                 return { ...p, x, yV, yE };
@@ -2826,8 +2878,8 @@
             // Area gradient under Views line
             if (coords.length > 1) {
                 const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-                grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
-                grad.addColorStop(1, 'rgba(79, 70, 229, 0.01)');
+                grad.addColorStop(0, colors.viewsGradTop);
+                grad.addColorStop(1, colors.viewsGradBot);
 
                 ctx.beginPath();
                 ctx.moveTo(coords[0].x, padT + plotH);
@@ -2839,7 +2891,7 @@
 
                 // Views Line
                 ctx.beginPath();
-                ctx.strokeStyle = '#4f46e5';
+                ctx.strokeStyle = colors.viewsLine;
                 ctx.lineWidth = 2.8;
                 ctx.lineJoin = 'round';
                 coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.yV) : ctx.lineTo(c.x, c.yV));
@@ -2847,7 +2899,7 @@
 
                 // Engagement Line
                 ctx.beginPath();
-                ctx.strokeStyle = '#059669';
+                ctx.strokeStyle = colors.engLine;
                 ctx.lineWidth = 2;
                 ctx.setLineDash([5, 4]);
                 coords.forEach((c, idx) => idx === 0 ? ctx.moveTo(c.x, c.yE) : ctx.lineTo(c.x, c.yE));
@@ -2855,55 +2907,82 @@
                 ctx.setLineDash([]);
             }
 
-            // Points & Smart Labels
-            const labelStep = coords.length > 12 ? Math.ceil(coords.length / 10) : 1;
+            // Points & Anti-Collision Smart Pill Labels
+            const labelStep = coords.length > 11 ? Math.ceil(coords.length / 9) : 1;
             coords.forEach((c, idx) => {
                 // Engagement dot
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = '#059669';
-                ctx.lineWidth = 2;
+                ctx.fillStyle = colors.engDotBg;
+                ctx.strokeStyle = colors.engLine;
+                ctx.lineWidth = 2.2;
                 ctx.beginPath();
-                ctx.arc(c.x, c.yE, 4, 0, Math.PI * 2);
+                ctx.arc(c.x, c.yE, 4.2, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
 
                 // Views dot
-                ctx.fillStyle = '#4f46e5';
-                ctx.strokeStyle = '#ffffff';
+                ctx.fillStyle = colors.viewsLine;
+                ctx.strokeStyle = colors.cardBg;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(c.x, c.yV, 5, 0, Math.PI * 2);
+                ctx.arc(c.x, c.yV, 5.2, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
 
                 if (idx % labelStep === 0 || idx === coords.length - 1) {
-                    // Views label pill
                     const vText = `${formatNum(c.views)}`;
-                    ctx.font = 'bold 10px Inter, sans-serif';
-                    const tw = ctx.measureText(vText).width + 8;
-                    const boxY = Math.max(30, c.yV - 22);
-                    ctx.fillStyle = '#eef2ff';
-                    roundRectCanvas(ctx, c.x - tw / 2, boxY, tw, 15, 4);
-                    ctx.fill();
-                    ctx.fillStyle = '#3730a3';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(vText, c.x, boxY + 11);
+                    const eText = `${formatNum(c.eng)} eng`;
+                    const pillH = 16;
 
-                    // Eng label
-                    ctx.fillStyle = '#047857';
-                    ctx.font = '600 9px Inter, sans-serif';
-                    const engY = Math.min(padT + plotH - 4, c.yE + 14);
-                    ctx.fillText(`${formatNum(c.eng)} eng`, c.x, engY);
+                    // Penempatan dinamis atas/bawah berdasarkan posisi titik tertinggi agar label tidak pernah bertumpuk
+                    let vBoxY, eBoxY;
+                    if (c.yV <= c.yE) {
+                        vBoxY = Math.max(34, c.yV - 24);
+                        eBoxY = Math.min(padT + plotH - pillH - 2, c.yE + 9);
+                        if (eBoxY < vBoxY + pillH + 4) {
+                            eBoxY = Math.min(padT + plotH - pillH - 2, vBoxY + pillH + 5);
+                        }
+                    } else {
+                        eBoxY = Math.max(34, c.yE - 24);
+                        vBoxY = Math.min(padT + plotH - pillH - 2, c.yV + 9);
+                        if (vBoxY < eBoxY + pillH + 4) {
+                            vBoxY = Math.min(padT + plotH - pillH - 2, eBoxY + pillH + 5);
+                        }
+                    }
+
+                    // Views Pill
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    const vw = ctx.measureText(vText).width + 10;
+                    ctx.fillStyle = colors.viewsPillBg;
+                    ctx.strokeStyle = colors.viewsPillBorder;
+                    ctx.lineWidth = 1;
+                    roundRectCanvas(ctx, c.x - vw / 2, vBoxY, vw, pillH, 4.5);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = colors.viewsPillText;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(vText, c.x, vBoxY + 11.5);
+
+                    // Engagement Pill
+                    ctx.font = 'bold 9.5px Inter, sans-serif';
+                    const ew = ctx.measureText(eText).width + 10;
+                    ctx.fillStyle = colors.engPillBg;
+                    ctx.strokeStyle = colors.engPillBorder;
+                    ctx.lineWidth = 1;
+                    roundRectCanvas(ctx, c.x - ew / 2, eBoxY, ew, pillH, 4.5);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = colors.engPillText;
+                    ctx.fillText(eText, c.x, eBoxY + 11.5);
 
                     // X-axis date label (MM-DD)
                     const shortDate = c.date.length >= 10 ? c.date.slice(5) : c.date;
-                    ctx.fillStyle = '#334155';
-                    ctx.font = 'bold 10px Inter, sans-serif';
-                    ctx.fillText(shortDate, c.x, padT + plotH + 17);
+                    ctx.fillStyle = colors.dateText;
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(shortDate, c.x, padT + plotH + 20);
 
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = '9px Inter, sans-serif';
-                    ctx.fillText(`(${c.count} log)`, c.x, padT + plotH + 29);
+                    ctx.fillStyle = colors.subDateText;
+                    ctx.font = '9.5px Inter, sans-serif';
+                    ctx.fillText(`(${c.count} log)`, c.x, padT + plotH + 33);
                 }
             });
 
@@ -2913,7 +2992,8 @@
         /**
          * Grafik 2: Perbandingan Lintas Platform (Instagram vs TikTok, dll.) -> High-Res PNG Data URL
          */
-        function generatePlatformComparisonChartImage(uniqueEntries) {
+        function generatePlatformComparisonChartImage(uniqueEntries, theme = 'light') {
+            const isDark = theme === 'dark';
             const nonEditing = uniqueEntries.filter(e => e.status !== 'Editing');
             const platMap = {};
             nonEditing.forEach(e => {
@@ -2931,27 +3011,28 @@
 
             const platforms = Object.values(platMap).sort((a, b) => b.views - a.views);
             const scale = 2.5;
-            const W = 450;
-            const H = 240;
+            const W = 460;
+            const H = 250;
             const canvas = document.createElement('canvas');
             canvas.width = W * scale;
             canvas.height = H * scale;
             const ctx = canvas.getContext('2d');
             ctx.scale(scale, scale);
 
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = isDark ? '#13131a' : '#ffffff';
             ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#e2e8f0';
+            ctx.strokeStyle = isDark ? '#272734' : '#cbd5e1';
             ctx.lineWidth = 1.5;
-            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 12);
             ctx.stroke();
 
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 12px Inter, sans-serif';
-            ctx.fillText('Perbandingan Performa Platform (Konten Unik)', 16, 23);
+            ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
+            ctx.font = 'bold 12.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Perbandingan Performa Platform (Konten Unik)', 18, 25);
 
             if (platforms.length === 0) {
-                ctx.fillStyle = '#64748b';
+                ctx.fillStyle = isDark ? '#a1a1aa' : '#64748b';
                 ctx.font = '11px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('Belum ada data platform.', W / 2, H / 2);
@@ -2959,8 +3040,8 @@
             }
 
             const maxViews = Math.max(...platforms.map(p => p.views), 1);
-            const startY = 44;
-            const rowH = Math.min(58, (H - 58) / platforms.length);
+            const startY = 48;
+            const rowH = Math.min(64, (H - 60) / platforms.length);
 
             platforms.forEach((p, idx) => {
                 const y = startY + idx * rowH;
@@ -2969,30 +3050,30 @@
 
                 const isIG = p.name.toLowerCase() === 'instagram';
                 const isTT = p.name.toLowerCase() === 'tiktok';
-                const barColor = isIG ? '#db2777' : isTT ? '#0891b2' : '#4f46e5';
-                const bgTrack = isIG ? '#fdf2f8' : isTT ? '#ecfeff' : '#eef2ff';
+                const barColor = isIG ? (isDark ? '#f43f5e' : '#db2777') : isTT ? (isDark ? '#22d3ee' : '#0891b2') : (isDark ? '#818cf8' : '#4f46e5');
+                const bgTrack = isDark ? '#1e1e2a' : (isIG ? '#fdf2f8' : isTT ? '#ecfeff' : '#eef2ff');
 
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`${p.name} (${p.count} Konten Unik)`, 16, y + 12);
+                ctx.fillText(`${p.name} (${p.count} Konten)`, 18, y + 12);
 
-                ctx.fillStyle = '#475569';
-                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillStyle = isDark ? '#d4d4d8' : '#334155';
+                ctx.font = '600 10.5px Inter, sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText(`${formatNum(p.views)} Views • ${formatNum(p.eng)} Eng (${er}%) • Hook ${avgHook}%`, W - 16, y + 12);
+                ctx.fillText(`${formatNum(p.views)} Views • ${formatNum(p.eng)} Eng (${er}%) • Hook ${avgHook}%`, W - 18, y + 12);
 
                 // Bar track
-                const trackX = 16;
-                const trackW = W - 32;
-                const trackY = y + 18;
+                const trackX = 18;
+                const trackW = W - 36;
+                const trackY = y + 20;
                 const trackH = 16;
 
                 ctx.fillStyle = bgTrack;
                 roundRectCanvas(ctx, trackX, trackY, trackW, trackH, 6);
                 ctx.fill();
 
-                const fillW = Math.max(8, (p.views / maxViews) * trackW);
+                const fillW = Math.max(10, (p.views / maxViews) * trackW);
                 ctx.fillStyle = barColor;
                 roundRectCanvas(ctx, trackX, trackY, fillW, trackH, 6);
                 ctx.fill();
@@ -3004,27 +3085,28 @@
         /**
          * Grafik 3: Performa Content Pilar & Status Produksi SOP -> High-Res PNG Data URL
          */
-        function generatePilarAndStatusChartImage(uniqueEntries) {
+        function generatePilarAndStatusChartImage(uniqueEntries, theme = 'light') {
+            const isDark = theme === 'dark';
             const scale = 2.5;
-            const W = 450;
-            const H = 240;
+            const W = 460;
+            const H = 250;
             const canvas = document.createElement('canvas');
             canvas.width = W * scale;
             canvas.height = H * scale;
             const ctx = canvas.getContext('2d');
             ctx.scale(scale, scale);
 
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = isDark ? '#13131a' : '#ffffff';
             ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#e2e8f0';
+            ctx.strokeStyle = isDark ? '#272734' : '#cbd5e1';
             ctx.lineWidth = 1.5;
-            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 10);
+            roundRectCanvas(ctx, 1, 1, W - 2, H - 2, 12);
             ctx.stroke();
 
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
+            ctx.font = 'bold 12.5px Inter, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Distribusi Views per Content Pilar (Konten Unik)', 16, 23);
+            ctx.fillText('Distribusi Views per Content Pilar (Konten Unik)', 18, 25);
 
             const nonEditing = uniqueEntries.filter(e => e.status !== 'Editing');
             const pilarMap = {};
@@ -3037,7 +3119,7 @@
 
             const pilars = Object.values(pilarMap).sort((a, b) => b.views - a.views).slice(0, 4);
             if (pilars.length === 0) {
-                ctx.fillStyle = '#64748b';
+                ctx.fillStyle = isDark ? '#a1a1aa' : '#64748b';
                 ctx.font = '11px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('Belum ada data pilar.', W / 2, H / 2);
@@ -3045,35 +3127,37 @@
             }
 
             const maxViews = Math.max(...pilars.map(p => p.views), 1);
-            const palette = ['#4f46e5', '#0d9488', '#d97706', '#7c3aed'];
-            const startY = 44;
-            const rowH = Math.min(46, (H - 54) / pilars.length);
+            const palette = isDark
+                ? ['#818cf8', '#2dd4bf', '#fbbf24', '#c084fc']
+                : ['#4f46e5', '#0d9488', '#d97706', '#7c3aed'];
+            const startY = 48;
+            const rowH = Math.min(48, (H - 58) / pilars.length);
 
             pilars.forEach((p, idx) => {
                 const y = startY + idx * rowH;
                 const color = palette[idx % palette.length];
-                const labelName = p.name.length > 26 ? p.name.slice(0, 24) + '...' : p.name;
+                const labelName = p.name.length > 34 ? p.name.slice(0, 32) + '...' : p.name;
 
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
+                ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`${labelName} (${p.count} konten)`, 16, y + 11);
+                ctx.fillText(`${labelName} (${p.count} konten)`, 18, y + 12);
 
                 ctx.fillStyle = color;
-                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText(`${formatNum(p.views)} Views`, W - 16, y + 11);
+                ctx.fillText(`${formatNum(p.views)} Views`, W - 18, y + 12);
 
-                const trackX = 16;
-                const trackW = W - 32;
-                const trackY = y + 16;
+                const trackX = 18;
+                const trackW = W - 36;
+                const trackY = y + 18;
                 const trackH = 13;
 
-                ctx.fillStyle = '#f1f5f9';
+                ctx.fillStyle = isDark ? '#1e1e2a' : '#f1f5f9';
                 roundRectCanvas(ctx, trackX, trackY, trackW, trackH, 5);
                 ctx.fill();
 
-                const fillW = Math.max(8, (p.views / maxViews) * trackW);
+                const fillW = Math.max(10, (p.views / maxViews) * trackW);
                 ctx.fillStyle = color;
                 roundRectCanvas(ctx, trackX, trackY, fillW, trackH, 5);
                 ctx.fill();
@@ -3083,10 +3167,11 @@
         }
 
         function buildDateTrendSvg(entriesSubset, titleLabel, isCleanLight = false) {
-            const imgUrl = generateDailyTrendChartImage(entriesSubset, titleLabel);
+            const theme = isCleanLight ? 'light' : 'dark';
+            const imgUrl = generateDailyTrendChartImage(entriesSubset, titleLabel, theme);
             return `
                 <div class="w-full">
-                    <img src="${imgUrl}" alt="${titleLabel}" class="w-full h-auto rounded-xl border ${isCleanLight ? 'border-zinc-200' : 'border-zinc-800'}" />
+                    <img src="${imgUrl}" alt="${titleLabel}" class="w-full h-auto rounded-xl border ${isCleanLight ? 'border-zinc-200' : 'border-zinc-800/90'}" />
                 </div>
             `;
         }
@@ -3145,14 +3230,14 @@
 
             renderDateTrendChart();
 
-            // Render visual platform & pilar charts
-            const platChartUrl = generatePlatformComparisonChartImage(analyticsEntries);
-            const pilarChartUrl = generatePilarAndStatusChartImage(analyticsEntries);
+            // Render visual platform & pilar charts dengan tema dark agar senada dengan background website
+            const platChartUrl = generatePlatformComparisonChartImage(analyticsEntries, 'dark');
+            const pilarChartUrl = generatePilarAndStatusChartImage(analyticsEntries, 'dark');
             document.getElementById('analytics-platform-comparison').innerHTML = `
-                <div class="bg-white rounded-xl p-2 border border-zinc-800">
+                <div class="bg-zinc-950/60 rounded-xl p-1.5 border border-zinc-800/90">
                     <img src="${platChartUrl}" alt="Platform Comparison" class="w-full h-auto rounded-lg" />
                 </div>
-                <div class="bg-white rounded-xl p-2 border border-zinc-800">
+                <div class="bg-zinc-950/60 rounded-xl p-1.5 border border-zinc-800/90">
                     <img src="${pilarChartUrl}" alt="Pilar Performance" class="w-full h-auto rounded-lg" />
                 </div>
             `;
@@ -3256,10 +3341,108 @@
         // =========================================================================
         // RENDER TAB 4: CREATIVE EVALUATION & LAPORAN KE MANAJER
         // =========================================================================
+        function parseDurationToSeconds(durStr) {
+            if (!durStr) return 0;
+            const s = String(durStr).trim();
+            if (/^\d+:\d{1,2}$/.test(s)) {
+                const [m, sec] = s.split(':').map(Number);
+                return (m * 60) + (sec || 0);
+            }
+            const num = parseFloat(s.replace(/[^\d.]/g, ''));
+            return isNaN(num) ? 0 : num;
+        }
+
+        function diagnoseBestContentReason(item, platAvgViews, platAvgHook) {
+            const m = item.metrics || {};
+            const reasons = [];
+            const views = m.views || 0;
+            const hookRate = m.hookRate || 0;
+            const shareSave = (m.share || 0) + (m.save || 0);
+            const pLower = (item.metricsPlatform || item.platform || '').toLowerCase();
+
+            if (platAvgViews > 0 && views >= platAvgViews) {
+                const ratio = (views / platAvgViews).toFixed(1);
+                reasons.push(`perolehan Views (${formatNum(views)}) melampaui rata-rata platform (${formatNum(Math.round(platAvgViews))} Views / ${ratio}x lebih tinggi)`);
+            } else {
+                reasons.push(`meraih jangkauan tertinggi di platform ini (${formatNum(views)} Views)`);
+            }
+
+            if (hookRate >= 35 || (platAvgHook > 0 && hookRate >= platAvgHook)) {
+                reasons.push(`3s Hook Rate kuat di angka ${hookRate}% dengan pembuka "${item.hook || 'visual langsung ke inti'}" yang efektif menahan scroll audiens`);
+            } else if (hookRate > 0) {
+                reasons.push(`3s Hook Rate tercatat ${hookRate}% dengan rata-rata durasi tonton ${m.avgWatchTime || '00:00'}`);
+            }
+
+            if (shareSave > 0) {
+                reasons.push(`memicu distribusi organik tinggi melalui ${m.share || 0} Share, ${m.save || 0} Save, dan ${m.comment || 0} Comment`);
+            } else if ((m.like || 0) > 0) {
+                reasons.push(`mendapat respons positif berupa ${m.like || 0} Like (ER ${item.er}%)`);
+            }
+
+            if (pLower === 'instagram' && (m.nonFollower || 0) >= 40) {
+                reasons.push(`berhasil menjangkau ${m.nonFollower}% audiens Non-Follower (eksplorasi luar pengikut)`);
+            } else if (pLower === 'tiktok' && (m.newViewers || 0) >= 50) {
+                reasons.push(`menarik ${m.newViewers}% New Viewers ke halaman FYP`);
+            }
+
+            return reasons.join(', ') + '.';
+        }
+
+        function diagnoseLowContentReason(item, bestItem, platAvgViews) {
+            const m = item.metrics || {};
+            const causes = [];
+            const hookRate = m.hookRate || 0;
+            const views = m.views || 0;
+            const share = m.share || 0;
+            const save = m.save || 0;
+            const comment = m.comment || 0;
+            const pLower = (item.metricsPlatform || item.platform || '').toLowerCase();
+
+            if (hookRate > 0 && hookRate < 30) {
+                causes.push(`3s Hook Rate rendah (${hookRate}%, di bawah ambang ideal 30–35%) sehingga banyak penonton langsung skip di 3 detik pertama`);
+            } else if (hookRate === 0) {
+                causes.push(`data 3s Hook Rate belum tercatat/rendah sehingga retensi awal belum optimal`);
+            }
+
+            if (save === 0 && share === 0) {
+                causes.push(`0 Share & 0 Save menandakan konten belum memberi dorongan kuat agar audiens menyimpan atau membagikan ke orang lain`);
+            } else if (save === 0) {
+                causes.push(`0 Save menunjukkan nilai simpan (utility/promo reminder) masih kurang menonjol`);
+            }
+
+            if (comment === 0) {
+                causes.push(`0 Comment karena belum ada pancingan interaksi/pertanyaan di akhir video maupun caption`);
+            }
+
+            const durSec = parseDurationToSeconds(item.duration);
+            const watchSec = parseDurationToSeconds(m.avgWatchTime);
+            if (durSec > 0 && watchSec > 0 && (watchSec / durSec) < 0.45) {
+                const pctWatch = Math.round((watchSec / durSec) * 100);
+                causes.push(`rata-rata waktu tonton hanya ${m.avgWatchTime} dari durasi ${item.duration} detik (${pctWatch}%), menandakan pacing tengah video terlalu lambat`);
+            }
+
+            if (pLower === 'instagram' && (m.nonFollower || 0) > 0 && (m.nonFollower || 0) < 40) {
+                causes.push(`jangkauan Non-Follower hanya ${m.nonFollower}% (tertahan di lingkup followers lama)`);
+            } else if (pLower === 'tiktok' && (m.newViewers || 0) > 0 && (m.newViewers || 0) < 50) {
+                causes.push(`porsi New Viewers hanya ${m.newViewers}% sehingga dorongan FYP terbatas`);
+            }
+
+            if (bestItem && bestItem.id !== item.id && (bestItem.metrics?.views || 0) > views) {
+                const gap = (bestItem.metrics?.views || 0) - views;
+                causes.push(`tertinggal ${formatNum(gap)} Views dibanding konten teratas di platform ini`);
+            } else if (platAvgViews > views) {
+                causes.push(`berada di bawah rata-rata Views platform (${formatNum(Math.round(platAvgViews))} Views)`);
+            }
+
+            return causes.length ? causes.join('; ') + '.' : 'Perlu peningkatan pada kekuatan visual pembuka, pacing editing, serta Call-to-Action interaksi.';
+        }
+
         function buildCreativeEvaluationBlocks(rawSourceEntries) {
             const sourceEntries = getEffectiveEntries(rawSourceEntries);
             const totalLogsCount = rawSourceEntries.length;
             const total = sourceEntries.length;
+
+            // 1. Metrik Snapshot Terbaru (Konten Unik)
             const finalItems = sourceEntries.filter(e => e.status === 'Final');
             const planningAll = sourceEntries.filter(e => e.status === 'Planning');
             const planningDone = planningAll.filter(e => e.statusDetails?.planResult).length;
@@ -3267,19 +3450,6 @@
             const editingDone = editingAll.filter(e => e.statusDetails?.editEndTime).length;
             const inProd = sourceEntries.filter(e => e.status === 'Produksi');
             const totalShootDays = inProd.reduce((s, e) => s + (Number(e.statusDetails?.shootDays) || 1), 0);
-
-            const revItems = rawSourceEntries.filter(e =>
-                e.status === 'Revisi' ||
-                (e.metrics?.revisionCount || 0) > 0 ||
-                Boolean(e.metrics?.revisionReason?.trim())
-            );
-            const totalRevFreq = rawSourceEntries.reduce((s, e) => {
-                const cnt = Number(e.metrics?.revisionCount) || 0;
-                if (cnt > 0) return s + cnt;
-                if (e.status === 'Revisi' || Boolean(e.metrics?.revisionReason?.trim())) return s + 1;
-                return s;
-            }, 0);
-            const pendingDelayed = sourceEntries.filter(e => ['Pending', 'Delayed'].includes(e.status));
 
             const totalViews = sourceEntries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
             const totalReach = sourceEntries.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
@@ -3296,22 +3466,44 @@
                 ? (hookRated.reduce((s, e) => s + e.metrics.hookRate, 0) / hookRated.length).toFixed(1)
                 : '0.0';
 
+            // 2. Metrik Akumulasi Seluruh Log Harian
+            const allLogsViews = rawSourceEntries.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const allLogsReach = rawSourceEntries.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+            const allLogsEng = rawSourceEntries.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const allLogsER = allLogsViews > 0 ? ((allLogsEng / allLogsViews) * 100).toFixed(2) : '0.00';
+
+            const revItems = rawSourceEntries.filter(e =>
+                e.status === 'Revisi' ||
+                (e.metrics?.revisionCount || 0) > 0 ||
+                Boolean(e.metrics?.revisionReason?.trim())
+            );
+            const totalRevFreq = rawSourceEntries.reduce((s, e) => {
+                const cnt = Number(e.metrics?.revisionCount) || 0;
+                if (cnt > 0) return s + cnt;
+                if (e.status === 'Revisi' || Boolean(e.metrics?.revisionReason?.trim())) return s + 1;
+                return s;
+            }, 0);
+            const pendingDelayed = sourceEntries.filter(e => ['Pending', 'Delayed'].includes(e.status));
+
+            // 3. Breakdown Brand & Funnel
             const brandStats = {};
             const funnelStats = {};
             sourceEntries.forEach(e => {
                 const b = e.brand || 'Tanpa Brand';
-                if (!brandStats[b]) brandStats[b] = { count: 0, views: 0 };
+                if (!brandStats[b]) brandStats[b] = { count: 0, views: 0, eng: 0 };
+                const m = e.metrics || {};
                 brandStats[b].count += 1;
-                brandStats[b].views += (e.metrics?.views || 0);
+                brandStats[b].views += (m.views || 0);
+                brandStats[b].eng += (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
 
                 const f = e.funnel || 'Umum';
                 funnelStats[f] = (funnelStats[f] || 0) + 1;
             });
             const brandBreakdownHtml = Object.entries(brandStats)
-                .map(([b, d]) => `${b}: <strong>${d.count}</strong> konten unik (${formatNum(d.views)} Views)`)
+                .map(([b, d]) => `${b}: <strong>${d.count}</strong> konten unik (${formatNum(d.views)} Views, ${formatNum(d.eng)} Eng)`)
                 .join(' • ');
             const brandBreakdownPlain = Object.entries(brandStats)
-                .map(([b, d]) => `${b}: ${d.count} konten unik (${formatNum(d.views)} Views)`)
+                .map(([b, d]) => `${b}: ${d.count} konten unik (${formatNum(d.views)} Views, ${formatNum(d.eng)} Eng)`)
                 .join(' • ');
 
             const funnelBreakdownHtml = Object.entries(funnelStats)
@@ -3321,6 +3513,7 @@
                 .map(([f, c]) => `${f}: ${c}`)
                 .join(' | ');
 
+            // 4. Evaluasi Goals Proyek & SOP
             const activeProjects = [...new Set(sourceEntries.map(e => e.project).filter(Boolean))];
             const allProjectNames = activeProjects.length ? activeProjects : Object.keys(state.projectGoals);
 
@@ -3335,7 +3528,8 @@
                 const pRepost = pFinal.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
                 const pShare = pFinal.reduce((s, e) => s + (e.metrics?.share || 0), 0);
                 const pSave = pFinal.reduce((s, e) => s + (e.metrics?.save || 0), 0);
-                return `<strong>${pName}</strong>${g.desc ? ` (<em>${g.desc}</em>)` : ''}: Feed ${feedCount}/${g.feed || 0}, Story ${storyCount}/${g.story || 0}, Views ${formatNum(pViews)}/${formatNum(g.views || 0)}, Like ${formatNum(pLike)}/${formatNum(g.like || 0)}, Comment ${formatNum(pComment)}/${formatNum(g.comment || 0)}, Repost ${formatNum(pRepost)}/${formatNum(g.repost || 0)}, Share ${formatNum(pShare)}/${formatNum(g.share || 0)}, Save ${formatNum(pSave)}/${formatNum(g.save || 0)}`;
+                const viewsPct = (g.views || 0) > 0 ? ` (${((pViews / g.views) * 100).toFixed(1)}%)` : '';
+                return `<strong>${pName}</strong>${g.desc ? ` (<em>${g.desc}</em>)` : ''}: Feed ${feedCount}/${g.feed || 0}, Story ${storyCount}/${g.story || 0}, Views <strong>${formatNum(pViews)}/${formatNum(g.views || 0)}${viewsPct}</strong>, Like ${formatNum(pLike)}/${formatNum(g.like || 0)}, Comment ${formatNum(pComment)}/${formatNum(g.comment || 0)}, Repost ${formatNum(pRepost)}/${formatNum(g.repost || 0)}, Share ${formatNum(pShare)}/${formatNum(g.share || 0)}, Save ${formatNum(pSave)}/${formatNum(g.save || 0)}`;
             });
 
             const projectSummaryPlain = allProjectNames.map(pName => {
@@ -3349,34 +3543,85 @@
                 const pRepost = pFinal.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
                 const pShare = pFinal.reduce((s, e) => s + (e.metrics?.share || 0), 0);
                 const pSave = pFinal.reduce((s, e) => s + (e.metrics?.save || 0), 0);
-                return `• ${pName}${g.desc ? ` (${g.desc})` : ''}: Feed ${feedCount}/${g.feed || 0}, Story ${storyCount}/${g.story || 0}, Views ${formatNum(pViews)}/${formatNum(g.views || 0)}, Like ${formatNum(pLike)}/${formatNum(g.like || 0)}, Comment ${formatNum(pComment)}/${formatNum(g.comment || 0)}, Repost ${formatNum(pRepost)}/${formatNum(g.repost || 0)}, Share ${formatNum(pShare)}/${formatNum(g.share || 0)}, Save ${formatNum(pSave)}/${formatNum(g.save || 0)}`;
+                const viewsPct = (g.views || 0) > 0 ? ` (${((pViews / g.views) * 100).toFixed(1)}%)` : '';
+                return `• ${pName}${g.desc ? ` (${g.desc})` : ''}: Feed ${feedCount}/${g.feed || 0}, Story ${storyCount}/${g.story || 0}, Views ${formatNum(pViews)}/${formatNum(g.views || 0)}${viewsPct}, Like ${formatNum(pLike)}/${formatNum(g.like || 0)}, Comment ${formatNum(pComment)}/${formatNum(g.comment || 0)}, Repost ${formatNum(pRepost)}/${formatNum(g.repost || 0)}, Share ${formatNum(pShare)}/${formatNum(g.share || 0)}, Save ${formatNum(pSave)}/${formatNum(g.save || 0)}`;
             });
 
             const revNotesList = revItems.map(it => {
                 const cnt = Number(it.metrics?.revisionCount) || 0;
                 const rsn = it.metrics?.revisionReason?.trim() || it.statusDetails?.revisionNotes || '';
-                return `"${it.title}" [${it.brand}] (${cnt > 0 ? cnt + 'x revisi' : 'Revisi'}${rsn ? ': ' + rsn : ''})`;
+                return `"${it.title}" [${it.brand} - ${it.platform}] (${cnt > 0 ? cnt + 'x revisi' : 'Revisi'}${rsn ? ': ' + rsn : ''})`;
             });
             const kendalaNotesList = pendingDelayed.map(it => {
                 const rsn = it.statusDetails?.pendingReason || it.statusDetails?.delayedReason || 'Tanpa keterangan';
                 return `"${it.title}" [${it.status}]: ${rsn}`;
             });
 
+            // 5. ANALISIS MENDALAM PER PLATFORM (BEST CONTENT & LOW CONTENT DI SETIAP PLATFORM)
             const analyticsEntries = sourceEntries.filter(e => e.status !== 'Editing');
-            const publishedOrViewed = analyticsEntries.filter(e => (e.metrics?.views || 0) > 0 || e.status === 'Final');
-            const scored = [...publishedOrViewed].map(item => {
+            const platformGroups = {};
+            analyticsEntries.forEach(item => {
+                const platName = item.platform || 'Lainnya';
+                if (!platformGroups[platName]) platformGroups[platName] = [];
                 const m = item.metrics || {};
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
-                const er = m.views > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
-                return { ...item, totalEng: eng, er, score: (m.views || 0) + (eng * 10) };
-            }).sort((a, b) => b.score - a.score);
+                const er = (m.views || 0) > 0 ? ((eng / m.views) * 100).toFixed(2) : '0.00';
+                platformGroups[platName].push({
+                    ...item,
+                    totalEng: eng,
+                    er,
+                    score: (m.views || 0) + (eng * 10)
+                });
+            });
 
-            const topContent = scored[0];
-            const lowContent = scored[scored.length - 1];
+            const perPlatformDetails = Object.entries(platformGroups)
+                .map(([platName, list]) => {
+                    const pViews = list.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+                    const pReach = list.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+                    const pLike = list.reduce((s, e) => s + (e.metrics?.like || 0), 0);
+                    const pComment = list.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
+                    const pRepost = list.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
+                    const pShare = list.reduce((s, e) => s + (e.metrics?.share || 0), 0);
+                    const pSave = list.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+                    const pEng = pLike + pComment + pRepost + pShare + pSave;
+                    const pER = pViews > 0 ? ((pEng / pViews) * 100).toFixed(2) : '0.00';
+                    const pHooks = list.filter(e => (e.metrics?.hookRate || 0) > 0);
+                    const pAvgHook = pHooks.length ? (pHooks.reduce((s, e) => s + e.metrics.hookRate, 0) / pHooks.length).toFixed(1) : '0.0';
+                    const pAvgViews = list.length ? pViews / list.length : 0;
 
+                    const sorted = [...list].sort((a, b) => b.score - a.score);
+                    const best = sorted[0];
+                    const low = sorted[sorted.length - 1];
+                    const isSingle = sorted.length === 1;
+
+                    const bestReason = best ? diagnoseBestContentReason(best, pAvgViews, Number(pAvgHook)) : '-';
+                    const lowReason = low ? diagnoseLowContentReason(low, isSingle ? null : best, pAvgViews) : '-';
+
+                    return {
+                        platName,
+                        count: list.length,
+                        pViews,
+                        pReach,
+                        pLike,
+                        pComment,
+                        pRepost,
+                        pShare,
+                        pSave,
+                        pEng,
+                        pER,
+                        pAvgHook,
+                        isSingle,
+                        best,
+                        low,
+                        bestReason,
+                        lowReason
+                    };
+                })
+                .sort((a, b) => b.pViews - a.pViews);
+
+            // 6. ANALISIS PILAR, FUNNEL & HOOK
             const pilarTotals = {};
             const hookTotals = {};
-            const platTotals = {};
             const dateTotals = {};
             analyticsEntries.forEach(e => {
                 const m = e.metrics || {};
@@ -3384,27 +3629,22 @@
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
 
                 const p = e.pilar || 'Tanpa Pilar';
-                if (!pilarTotals[p]) pilarTotals[p] = { count: 0, views: 0 };
+                if (!pilarTotals[p]) pilarTotals[p] = { count: 0, views: 0, eng: 0 };
                 pilarTotals[p].count += 1;
                 pilarTotals[p].views += v;
+                pilarTotals[p].eng += eng;
 
                 if (e.hook) {
-                    if (!hookTotals[e.hook]) hookTotals[e.hook] = { sum: 0, n: 0, count: 0 };
+                    if (!hookTotals[e.hook]) hookTotals[e.hook] = { sum: 0, n: 0, count: 0, views: 0 };
                     hookTotals[e.hook].count += 1;
+                    hookTotals[e.hook].views += v;
                     if ((m.hookRate || 0) > 0) {
                         hookTotals[e.hook].sum += m.hookRate;
                         hookTotals[e.hook].n += 1;
                     }
                 }
-
-                const pl = e.platform || 'Lainnya';
-                if (!platTotals[pl]) platTotals[pl] = { count: 0, views: 0, eng: 0 };
-                platTotals[pl].count += 1;
-                platTotals[pl].views += v;
-                platTotals[pl].eng += eng;
             });
 
-            // Tren harian diambil dari seluruh log harian non-editing
             rawSourceEntries.filter(e => e.status !== 'Editing').forEach(e => {
                 const m = e.metrics || {};
                 const v = m.views || 0;
@@ -3417,79 +3657,273 @@
 
             const sortedPilars = Object.entries(pilarTotals).sort((a, b) => b[1].views - a[1].views);
             const bestPilar = sortedPilars[0];
-            const bestHook = Object.entries(hookTotals)
+            const sortedHooks = Object.entries(hookTotals)
                 .filter(([, d]) => d.n > 0)
-                .map(([h, d]) => [h, (d.sum / d.n).toFixed(1), d.count])
-                .sort((a, b) => Number(b[1]) - Number(a[1]))[0];
+                .map(([h, d]) => ({ hook: h, avgRate: Number((d.sum / d.n).toFixed(1)), count: d.count, views: d.views }))
+                .sort((a, b) => b.avgRate - a.avgRate);
+            const bestHook = sortedHooks[0];
+            const weakHook = sortedHooks[sortedHooks.length - 1];
             const peakDate = Object.entries(dateTotals).sort((a, b) => b[1].views - a[1].views)[0];
-            const platBreakdownHtml = Object.entries(platTotals)
-                .map(([pl, d]) => `${pl}: <strong>${formatNum(d.views)}</strong> Views / <strong>${formatNum(d.eng)}</strong> Eng (${d.count} konten unik)`)
-                .join(' • ');
-            const platBreakdownPlain = Object.entries(platTotals)
-                .map(([pl, d]) => `${pl}: ${formatNum(d.views)} Views / ${formatNum(d.eng)} Eng (${d.count} konten unik)`)
-                .join(' • ');
+
+            // 7. MASUKAN & REKOMENDASI STRATEGIS UNTUK KONTEN KEMUDIAN HARI (DATA-DRIVEN)
+            const recommendations = [];
+
+            // Rekomendasi 1: Optimasi Hook 3 Detik Pertama
+            if (bestHook && weakHook && bestHook.hook !== weakHook.hook) {
+                recommendations.push({
+                    title: 'Optimasi 3 Detik Pertama (Hook & Visual Opening)',
+                    detail: `Duplikasi pola pembuka "${bestHook.hook}" yang terbukti menghasilkan 3s Hook Rate tertinggi (${bestHook.avgRate}%). Sebaliknya, evaluasi dan ganti pendekatan hook "${weakHook.hook}" (Hook Rate ${weakHook.avgRate}%) dengan visual gerakan cepat, teks pertanyaan besar di layar pada detik 0–2, atau pattern-interrupt audio agar penonton tidak langsung skip.`
+                });
+            } else if (bestHook) {
+                recommendations.push({
+                    title: 'Optimasi 3 Detik Pertama (Hook & Visual Opening)',
+                    detail: `Pertahankan gaya pembuka seperti "${bestHook.hook}" (Hook Rate ${bestHook.avgRate}%) sebagai standar baseline, dan lakukan A/B testing variasi teks hook pada 3 detik awal untuk menembus target Hook Rate > 35–40%.`
+                });
+            } else {
+                recommendations.push({
+                    title: 'Optimasi 3 Detik Pertama (Hook & Visual Opening)',
+                    detail: `Pastikan setiap konten berikutnya memiliki hook visual & teks eksplisit pada 0–3 detik pertama dan catat metrik 3s Hook Rate secara rutin untuk mengukur kekuatan retensi awal.`
+                });
+            }
+
+            // Rekomendasi 2: Peningkatan Save, Share & Comment
+            const engActions = [];
+            if (totalSave === 0) {
+                engActions.push(`tingkatkan metrik Save (saat ini masih 0) dengan menyisipkan informasi bernilai simpan seperti daftar harga promo, lokasi lengkap, jam operasional, atau tips praktis disertai CTA "Save postingan ini biar nggak lupa"`);
+            } else {
+                engActions.push(`pertahankan konten bernilai simpan (saat ini ${formatNum(totalSave)} Save) dengan format checklist atau rangkuman promo`);
+            }
+            if (totalComment < 10) {
+                engActions.push(`tingkatkan diskusi di kolom komentar (saat ini ${formatNum(totalComment)} Comment) dengan menyematkan pertanyaan terbuka di akhir video maupun pinned comment`);
+            }
+            if (totalShare > 0) {
+                engActions.push(`replikasi elemen shareable (saat ini ${formatNum(totalShare)} Share) dengan mengangkat tema relasi/ajak teman/promo bareng`);
+            }
+            recommendations.push({
+                title: 'Peningkatan Interaksi Algoritmik (Save, Share & Comment)',
+                detail: `Dengan Overall ER saat ini ${overallER}% (${formatNum(totalEng)} interaksi), fokus perbaikan berikutnya adalah ${engActions.join(', serta ')}.`
+            });
+
+            // Rekomendasi 3: Strategi Lintas Platform (Perbandingan Performa)
+            if (perPlatformDetails.length >= 2) {
+                const topPlat = perPlatformDetails[0];
+                const secondPlat = perPlatformDetails[1];
+                recommendations.push({
+                    title: `Penyesuaian Format & Pacing Lintas Platform (${topPlat.platName} vs ${secondPlat.platName})`,
+                    detail: `Saat ini ${topPlat.platName} memimpin dengan ${formatNum(topPlat.pViews)} Views (ER ${topPlat.pER}%, Hook ${topPlat.pAvgHook}%), sementara ${secondPlat.platName} mencatat ${formatNum(secondPlat.pViews)} Views (ER ${secondPlat.pER}%, Hook ${secondPlat.pAvgHook}%). Hindari sekadar re-upload mentah antar platform: sesuaikan aspek rasio, ukuran teks safe-zone, pacing cut tiap 2–3 detik, serta gunakan trending sound yang relevan pada ${secondPlat.platName} untuk mendongkrak jangkauan audiens baru.`
+                });
+            } else if (perPlatformDetails.length === 1) {
+                const onlyPlat = perPlatformDetails[0];
+                recommendations.push({
+                    title: `Ekspansi & Optimasi Platform (${onlyPlat.platName})`,
+                    detail: `Saat ini seluruh ${onlyPlat.count} konten terfokus pada ${onlyPlat.platName} (${formatNum(onlyPlat.pViews)} Views). Pertimbangkan adaptasi konten terbaik ke platform pendamping (seperti TikTok/Instagram Reels) untuk memperluas jangkauan organik lintas audiens.`
+                });
+            }
+
+            // Rekomendasi 4: Pilar Konten, Funnel & Retensi Durasi
+            const pilarAdvice = bestPilar
+                ? `Prioritaskan produksi pada pilar "${bestPilar[0]}" yang menyumbang performa tertinggi (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten unik), `
+                : `Seimbangkan distribusi pilar konten edukasi, hiburan, dan promosi, `;
+            const funnelAdvice = (funnelStats['TOFU (Awareness)'] || 0) === 0
+                ? `serta tambahkan konten TOFU (Awareness) yang ringan dan relatable agar corong audiens baru terus terisi sebelum diarahkan ke konten promo BOFU (Conversion).`
+                : `serta jaga keseimbangan rasio konten TOFU (Awareness) untuk menjaring audiens baru dengan konten MOFU/BOFU untuk konversi.`;
+            recommendations.push({
+                title: 'Strategi Content Pilar, Keseimbangan Funnel & Durasi Video',
+                detail: `${pilarAdvice}${funnelAdvice} Pertahankan durasi video yang padat (15–35 detik untuk promo/hook cepat, atau 40–60 detik khusus storytelling dengan alur cerita kuat) agar rasio Average Watch Time tetap tinggi.`
+            });
+
+            // Rekomendasi 5: Alur Produksi, Jadwal Tayang & Kualitas Eksekusi
+            recommendations.push({
+                title: 'Disiplin Jadwal Posting, Batching Produksi & Evaluasi Harian',
+                detail: `${revItems.length > 0 ? `Evaluasi penyebab ${revItems.length} catatan revisi (${totalRevFreq}x revisi) dengan memperketat brief storyboard sebelum syuting agar proses editing lebih efisien. ` : 'Pertahankan kelancaran alur produksi (0 revisi tertunda) dengan menerapkan sistem batching syuting. '}Lakukan monitoring performa pada 1–3 jam pertama setelah jam posting (prime time) dan catat perkembangan metrik secara berkala untuk memantau pertumbuhan jangka panjang.`
+            });
+
+            // =====================================================================
+            // SUSUN HTML BLOCKS UNTUK TAB 4
+            // =====================================================================
+            const platformCardsHtml = perPlatformDetails.length ? perPlatformDetails.map(p => {
+                const isIG = p.platName.toLowerCase() === 'instagram';
+                const isTT = p.platName.toLowerCase() === 'tiktok';
+                const badgeCls = isIG
+                    ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                    : isTT
+                    ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+
+                const b = p.best;
+                const bm = b?.metrics || {};
+                const l = p.low;
+                const lm = l?.metrics || {};
+
+                return `
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${badgeCls}">${p.platName}</span>
+                                <span class="text-xs text-zinc-400">${p.count} Konten Unik</span>
+                            </div>
+                            <div class="text-xs text-zinc-300">
+                                Total: <strong class="text-white">${formatNum(p.pViews)} Views</strong>${p.pReach > 0 ? ` (Reach: ${formatNum(p.pReach)})` : ''} •
+                                <strong class="text-emerald-400">${formatNum(p.pEng)} Eng (${p.pER}%)</strong> •
+                                Avg Hook: <strong class="text-amber-400">${p.pAvgHook}%</strong>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- Konten Paling Tinggi di Platform Ini -->
+                            <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-3 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">▲ Performa Paling Tinggi (${p.platName})</span>
+                                    <span class="text-[11px] font-bold text-emerald-300">${formatNum(bm.views)} Views</span>
+                                </div>
+                                <div class="text-xs font-bold text-white leading-snug">"${b.title}"</div>
+                                <div class="text-[11px] text-zinc-400">
+                                    Brand: <span class="text-zinc-200">${b.brand}</span> • Pilar: <span class="text-zinc-200">${b.pilar || '-'}</span> • Funnel: <span class="text-zinc-200">${b.funnel || '-'}</span> • Durasi: ${b.duration || '-'}s
+                                </div>
+                                <div class="text-[11px] text-emerald-200/90 bg-zinc-950/60 rounded-lg px-2.5 py-1.5">
+                                    Eng: <strong>${formatNum(b.totalEng)} (ER ${b.er}%)</strong> [L:${bm.like||0}, C:${bm.comment||0}, R:${bm.repost||0}, Sh:${bm.share||0}, Sv:${bm.save||0}] •
+                                    3s Hook: <strong>${bm.hookRate || 0}%</strong> • Avg Watch: <strong>${bm.avgWatchTime || '00:00'}</strong>
+                                </div>
+                                <p class="text-[11px] text-zinc-300 leading-relaxed">
+                                    <strong class="text-emerald-400">Analisis Keberhasilan:</strong> ${p.bestReason}
+                                </p>
+                            </div>
+
+                            <!-- Konten Paling Rendah di Platform Ini -->
+                            <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">▼ ${p.isSingle ? 'Catatan Evaluasi Konten (1 Konten)' : `Performa Paling Rendah (${p.platName})`}</span>
+                                    <span class="text-[11px] font-bold text-rose-300">${formatNum(lm.views)} Views</span>
+                                </div>
+                                <div class="text-xs font-bold text-white leading-snug">"${l.title}"</div>
+                                <div class="text-[11px] text-zinc-400">
+                                    Brand: <span class="text-zinc-200">${l.brand}</span> • Pilar: <span class="text-zinc-200">${l.pilar || '-'}</span> • Funnel: <span class="text-zinc-200">${l.funnel || '-'}</span> • Durasi: ${l.duration || '-'}s
+                                </div>
+                                <div class="text-[11px] text-rose-200/90 bg-zinc-950/60 rounded-lg px-2.5 py-1.5">
+                                    Eng: <strong>${formatNum(l.totalEng)} (ER ${l.er}%)</strong> [L:${lm.like||0}, C:${lm.comment||0}, R:${lm.repost||0}, Sh:${lm.share||0}, Sv:${lm.save||0}] •
+                                    3s Hook: <strong>${lm.hookRate || 0}%</strong> • Avg Watch: <strong>${lm.avgWatchTime || '00:00'}</strong>
+                                </div>
+                                <p class="text-[11px] text-zinc-300 leading-relaxed">
+                                    <strong class="text-rose-400">Diagnosis & Titik Evaluasi:</strong> ${p.lowReason}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<p class="text-xs text-zinc-400">Belum ada data konten untuk dianalisis per platform.</p>`;
+
+            const recommendationsHtml = recommendations.map((rec, idx) => `
+                <div class="bg-zinc-900/70 border border-indigo-500/20 rounded-xl p-3 flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-indigo-300">${rec.title}</div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">${rec.detail}</p>
+                    </div>
+                </div>
+            `).join('');
 
             const htmlBlocks = `
-                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Tab Database Konten & Performa (Snapshot Terbaru)</h4>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Evaluasi Menyeluruh Database Konten & Performa (Snapshot Terbaru & Semua Log)</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        Tercatat <strong>${total} konten unik</strong> (dari <strong>${totalLogsCount} log tracking harian</strong> | ${brandBreakdownHtml || '-'}). Status saat ini: <strong>${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong>, <strong>${inProd.length} Produksi</strong> (${totalShootDays} hari syuting), <strong>${editingDone}/${editingAll.length} Editing Selesai</strong>, dan <strong>${planningDone}/${planningAll.length} Planning Selesai</strong>.<br>
-                        Akumulasi performa mencapai <strong>${formatNum(totalViews)} Views</strong> (Reach: <strong>${formatNum(totalReach)}</strong>), total interaksi <strong>${formatNum(totalEng)} Engagement</strong> (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER <strong class="text-emerald-400">${overallER}%</strong>, rata-rata 3s Hook Rate <strong class="text-amber-400">${meanHook}%</strong>, serta sebaran Funnel (${funnelBreakdownHtml || '-'}).
+                        • <strong>Ringkasan Snapshot Terbaru (Konten Unik):</strong> Tercatat <strong>${total} konten unik</strong> (${brandBreakdownHtml || '-'}). Status produksi: <strong>${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%)</strong>, <strong>${inProd.length} Produksi</strong> (${totalShootDays} hari syuting), <strong>${editingDone}/${editingAll.length} Editing Selesai</strong>, dan <strong>${planningDone}/${planningAll.length} Planning Selesai</strong>.<br>
+                        • <strong>Capaian Performa Konten Unik:</strong> Total <strong>${formatNum(totalViews)} Views</strong> (Reach: <strong>${formatNum(totalReach)}</strong>), total <strong>${formatNum(totalEng)} Engagement</strong> (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER <strong class="text-emerald-400">${overallER}%</strong>, dan rata-rata 3s Hook Rate <strong class="text-amber-400">${meanHook}%</strong>.<br>
+                        • <strong>Akumulasi Seluruh Log Tracking Harian (${totalLogsCount} Log):</strong> Total kumulatif seluruh catatan harian mencapai <strong>${formatNum(allLogsViews)} Views</strong> (Reach: <strong>${formatNum(allLogsReach)}</strong>) dan <strong>${formatNum(allLogsEng)} Engagement</strong> (ER ${allLogsER}%), dengan sebaran Funnel (${funnelBreakdownHtml || '-'}).
                     </p>
                 </div>
 
-                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Evaluasi Tab Produksi, Goals Proyek & Revisi (SOP)</h4>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-3">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Evaluasi Konten Performa Paling Tinggi & Paling Rendah di Setiap Platform</h4>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Perbandingan langsung konten terbaik dan terendah pada masing-masing platform beserta analisis penyebabnya.</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${platformCardsHtml}
+                    </div>
+                </div>
+
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Evaluasi Produksi, Pencapaian Goals Proyek & Revisi (SOP)</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
                         ${projectSummaryHtml.length ? `<strong>Realisasi Goals Proyek (Status Final):</strong><br>${projectSummaryHtml.map(line => `• ${line}`).join('<br>')}<br>` : ''}
-                        <strong>Revision Records & Kendala:</strong> Tercatat <strong>${revItems.length} log revisi (${totalRevFreq}x revisi)</strong> dan <strong>${pendingDelayed.length} konten</strong> berstatus Pending/Delayed.
+                        <strong>Revision Records & Kendala:</strong> Tercatat <strong>${revItems.length} catatan revisi (${totalRevFreq}x total revisi)</strong> dan <strong>${pendingDelayed.length} konten</strong> berstatus Pending/Delayed.
                         ${revNotesList.length > 0 ? `<br>• <em>Detail Revisi:</em> ${revNotesList.join('; ')}.` : ''}
                         ${kendalaNotesList.length > 0 ? `<br>• <em>Kendala Pending/Delayed:</em> ${kendalaNotesList.join('; ')}.` : ''}
                         ${revNotesList.length === 0 && kendalaNotesList.length === 0 ? ' Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.' : ''}
                     </p>
                 </div>
 
-                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Evaluasi Tab Analytics, Tren Tanggal, Best & Low Content</h4>
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400">4. Analisis Content Pilar, Tren Harian & Efektivitas Hook</h4>
                     <p class="text-xs text-zinc-300 leading-relaxed">
-                        ${platBreakdownHtml ? `<strong>Performa Lintas Platform:</strong> ${platBreakdownHtml}.` : ''}
-                        ${peakDate ? ` Puncak akumulasi tracking harian pada tanggal <strong>${peakDate[0]}</strong> (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).` : ''}<br>
-                        ${topContent ? `<strong>Best Content:</strong> "${topContent.title}" (${topContent.platform} - ${topContent.brand}) meraih <strong>${formatNum(topContent.metrics?.views)} Views</strong>, ${formatNum(topContent.totalEng)} Engagement (ER ${topContent.er}%), Hook Rate <strong>${topContent.metrics?.hookRate || 0}%</strong>, Avg Watch Time <strong>${topContent.metrics?.avgWatchTime || '00:00'}</strong>.` : 'Belum ada konten tayang.'}
-                        ${lowContent && lowContent.id !== topContent?.id ? `<br><strong>Low Content (Perlu Optimasi):</strong> "${lowContent.title}" (${lowContent.platform} - ${lowContent.brand}) dengan <strong>${formatNum(lowContent.metrics?.views)} Views</strong>, ${formatNum(lowContent.totalEng)} Engagement (ER ${lowContent.er}%), Hook Rate <strong>${lowContent.metrics?.hookRate || 0}%</strong>.` : ''}
-                        ${bestPilar ? `<br><strong>Content Pilar & Jenis Hook Terkuat:</strong> Pilar <em>"${bestPilar[0]}"</em> (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten unik)${bestHook ? ` & Hook <em>"${bestHook[0]}"</em> (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.` : ''}
+                        ${peakDate ? `• <strong>Puncak Aktivitas Harian:</strong> Tanggal <strong>${peakDate[0]}</strong> mencatat volume tertinggi sebesar <strong>${formatNum(peakDate[1].views)} Views</strong> dan <strong>${formatNum(peakDate[1].eng)} Engagement</strong>.<br>` : ''}
+                        ${sortedPilars.length ? `• <strong>Performa Content Pilar:</strong> ${sortedPilars.map(([pName, d]) => `${pName} (<strong>${formatNum(d.views)} Views</strong>, ${formatNum(d.eng)} Eng dari ${d.count} konten)`).join(' vs ')}.<br>` : ''}
+                        ${sortedHooks.length ? `• <strong>Perbandingan Efektivitas Hook:</strong> ${sortedHooks.map(h => `"${h.hook}" (Hook Rate <strong>${h.avgRate}%</strong>, ${formatNum(h.views)} Views)`).join(' • ')}.` : 'Belum ada data variasi hook yang terukur.'}
                     </p>
+                </div>
+
+                <div class="bg-zinc-950/80 border border-indigo-500/30 rounded-xl p-4 space-y-3">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300">5. Masukan & Rekomendasi Strategis untuk Konten Kemudian Hari</h4>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Rencana perbaikan berbasis data aktual untuk meningkatkan Views, Hook Rate, dan Engagement berikutnya.</p>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${recommendationsHtml}
+                    </div>
                 </div>
             `;
 
-            let plainText = `1. EVALUASI TAB DATABASE KONTEN & PERFORMA (SNAPSHOT TERBARU)\n`;
-            plainText += `Tercatat ${total} konten unik (dari ${totalLogsCount} log tracking harian | ${brandBreakdownPlain || '-'}). Status saat ini: ${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%), ${inProd.length} Produksi (${totalShootDays} hari syuting), ${editingDone}/${editingAll.length} Editing Selesai, dan ${planningDone}/${planningAll.length} Planning Selesai.\n`;
-            plainText += `Akumulasi performa mencapai ${formatNum(totalViews)} Views (Reach: ${formatNum(totalReach)}), total interaksi ${formatNum(totalEng)} Engagement (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER ${overallER}%, rata-rata 3s Hook Rate ${meanHook}%, serta sebaran Funnel (${funnelBreakdownPlain || '-'}).\n\n`;
+            // =====================================================================
+            // SUSUN PLAIN TEXT & SECTIONS UNTUK EXPORT PDF & LAPORAN
+            // =====================================================================
+            const sec1Text = `1. EVALUASI MENYELURUH DATABASE KONTEN & PERFORMA (SNAPSHOT TERBARU & SEMUA LOG)\n` +
+                `• Snapshot Terbaru (Konten Unik): Tercatat ${total} konten unik (${brandBreakdownPlain || '-'}). Status produksi: ${finalItems.length} Final (${total ? Math.round((finalItems.length/total)*100) : 0}%), ${inProd.length} Produksi (${totalShootDays} hari syuting), ${editingDone}/${editingAll.length} Editing Selesai, dan ${planningDone}/${planningAll.length} Planning Selesai.\n` +
+                `• Capaian Performa Konten Unik: Total ${formatNum(totalViews)} Views (Reach: ${formatNum(totalReach)}), total ${formatNum(totalEng)} Engagement (Like: ${formatNum(totalLike)}, Comment: ${formatNum(totalComment)}, Repost: ${formatNum(totalRepost)}, Share: ${formatNum(totalShare)}, Save: ${formatNum(totalSave)}), Overall ER ${overallER}%, rata-rata 3s Hook Rate ${meanHook}%.\n` +
+                `• Akumulasi Seluruh Log Harian (${totalLogsCount} Log): Total kumulatif ${formatNum(allLogsViews)} Views (Reach: ${formatNum(allLogsReach)}) dan ${formatNum(allLogsEng)} Engagement (ER ${allLogsER}%), sebaran Funnel (${funnelBreakdownPlain || '-'}).`;
 
-            plainText += `2. EVALUASI TAB PRODUKSI, GOALS PROYEK & REVISI (SOP)\n`;
+            const platformPlainLines = perPlatformDetails.map(p => {
+                const b = p.best;
+                const bm = b?.metrics || {};
+                const l = p.low;
+                const lm = l?.metrics || {};
+                return `[PLATFORM: ${p.platName.toUpperCase()} — ${p.count} Konten Unik | Total ${formatNum(p.pViews)} Views | ${formatNum(p.pEng)} Eng (${p.pER}%) | Avg Hook ${p.pAvgHook}%]\n` +
+                    `  ▲ Performa Paling Tinggi: "${b.title}" (${b.brand} • ${b.pilar || '-'} • ${b.funnel || '-'})\n` +
+                    `     Metrik: ${formatNum(bm.views)} Views, ${formatNum(b.totalEng)} Eng (ER ${b.er}%) [L:${bm.like||0}, C:${bm.comment||0}, R:${bm.repost||0}, Sh:${bm.share||0}, Sv:${bm.save||0}], 3s Hook ${bm.hookRate || 0}%, Avg Watch ${bm.avgWatchTime || '00:00'}.\n` +
+                    `     Analisis Keberhasilan: ${p.bestReason}\n` +
+                    `  ▼ ${p.isSingle ? 'Evaluasi Konten (1 Konten)' : 'Performa Paling Rendah'}: "${l.title}" (${l.brand} • ${l.pilar || '-'} • ${l.funnel || '-'})\n` +
+                    `     Metrik: ${formatNum(lm.views)} Views, ${formatNum(l.totalEng)} Eng (ER ${l.er}%) [L:${lm.like||0}, C:${lm.comment||0}, R:${lm.repost||0}, Sh:${lm.share||0}, Sv:${lm.save||0}], 3s Hook ${lm.hookRate || 0}%, Avg Watch ${lm.avgWatchTime || '00:00'}.\n` +
+                    `     Diagnosis & Titik Evaluasi: ${p.lowReason}`;
+            });
+            const sec2Text = `2. EVALUASI KONTEN PERFORMA PALING TINGGI & PALING RENDAH DI SETIAP PLATFORM\n` +
+                (platformPlainLines.length ? platformPlainLines.join('\n\n') : 'Belum ada data konten per platform.');
+
+            let sec3Text = `3. EVALUASI PRODUKSI, PENCAPAIAN GOALS PROYEK & REVISI (SOP)\n`;
             if (projectSummaryPlain.length) {
-                plainText += `Realisasi Goals Proyek (Status Final):\n${projectSummaryPlain.join('\n')}\n`;
+                sec3Text += `Realisasi Goals Proyek (Status Final):\n${projectSummaryPlain.join('\n')}\n`;
             }
-            plainText += `Revision Records & Kendala: Tercatat ${revItems.length} log revisi (${totalRevFreq}x revisi) dan ${pendingDelayed.length} konten berstatus Pending/Delayed.`;
-            if (revNotesList.length > 0) plainText += `\n• Detail Revisi: ${revNotesList.join('; ')}.`;
-            if (kendalaNotesList.length > 0) plainText += `\n• Kendala Pending/Delayed: ${kendalaNotesList.join('; ')}.`;
-            if (revNotesList.length === 0 && kendalaNotesList.length === 0) plainText += ` Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.`;
-            plainText += `\n\n`;
+            sec3Text += `Revision Records & Kendala: Tercatat ${revItems.length} catatan revisi (${totalRevFreq}x total revisi) dan ${pendingDelayed.length} konten berstatus Pending/Delayed.`;
+            if (revNotesList.length > 0) sec3Text += `\n• Detail Revisi: ${revNotesList.join('; ')}.`;
+            if (kendalaNotesList.length > 0) sec3Text += `\n• Kendala Pending/Delayed: ${kendalaNotesList.join('; ')}.`;
+            if (revNotesList.length === 0 && kendalaNotesList.length === 0) sec3Text += ` Seluruh alur produksi berjalan lancar tanpa revisi maupun kendala.`;
 
-            plainText += `3. EVALUASI TAB ANALYTICS, TREN TANGGAL, BEST & LOW CONTENT\n`;
-            if (platBreakdownPlain) plainText += `Performa Lintas Platform: ${platBreakdownPlain}.`;
-            if (peakDate) plainText += ` Puncak akumulasi tracking harian pada tanggal ${peakDate[0]} (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).`;
-            plainText += `\n`;
-            plainText += topContent
-                ? `Best Content: "${topContent.title}" (${topContent.platform} - ${topContent.brand}) meraih ${formatNum(topContent.metrics?.views)} Views, ${formatNum(topContent.totalEng)} Engagement (ER ${topContent.er}%), Hook Rate ${topContent.metrics?.hookRate || 0}%, Avg Watch Time ${topContent.metrics?.avgWatchTime || '00:00'}.\n`
-                : `Belum ada konten tayang.\n`;
-            if (lowContent && lowContent.id !== topContent?.id) {
-                plainText += `Low Content (Perlu Optimasi): "${lowContent.title}" (${lowContent.platform} - ${lowContent.brand}) dengan ${formatNum(lowContent.metrics?.views)} Views, ${formatNum(lowContent.totalEng)} Engagement (ER ${lowContent.er}%), Hook Rate ${lowContent.metrics?.hookRate || 0}%.\n`;
-            }
-            if (bestPilar) {
-                plainText += `Content Pilar & Jenis Hook Terkuat: Pilar "${bestPilar[0]}" (${formatNum(bestPilar[1].views)} Views dari ${bestPilar[1].count} konten unik)${bestHook ? ` & Hook "${bestHook[0]}" (Avg Hook Rate ${bestHook[1]}%, dipakai ${bestHook[2]}x)` : ''}.`;
-            }
+            const sec4Text = `4. ANALISIS CONTENT PILAR, TREN HARIAN & EFEKTIVITAS HOOK\n` +
+                (peakDate ? `• Puncak Aktivitas Harian: Tanggal ${peakDate[0]} (${formatNum(peakDate[1].views)} Views, ${formatNum(peakDate[1].eng)} Engagement).\n` : '') +
+                (sortedPilars.length ? `• Performa Content Pilar: ${sortedPilars.map(([pName, d]) => `${pName} (${formatNum(d.views)} Views, ${formatNum(d.eng)} Eng dari ${d.count} konten)`).join(' vs ')}.\n` : '') +
+                (sortedHooks.length ? `• Perbandingan Efektivitas Hook: ${sortedHooks.map(h => `"${h.hook}" (Hook Rate ${h.avgRate}%, ${formatNum(h.views)} Views)`).join(' • ')}.` : 'Belum ada data variasi hook.');
 
-            return { htmlBlocks, plainText };
+            const sec5Text = `5. MASUKAN & REKOMENDASI STRATEGIS UNTUK KONTEN KEMUDIAN HARI\n` +
+                recommendations.map((r, i) => `${i + 1}. ${r.title}: ${r.detail}`).join('\n');
+
+            const evalSections = [sec1Text, sec2Text, sec3Text, sec4Text, sec5Text];
+            const plainText = evalSections.join('\n\n');
+
+            return {
+                htmlBlocks,
+                plainText,
+                evalSections,
+                perPlatformDetails,
+                recommendations
+            };
         }
 
         function renderEvaluationView() {
@@ -3509,6 +3943,7 @@
                 ? rawSourceEntries
                 : rawSourceEntries.filter(e => e.brand === brandFilter);
             const items = getEffectiveEntries(rawFiltered);
+            const evalData = buildCreativeEvaluationBlocks(rawFiltered);
 
             const totalViews = items.reduce((s, e) => s + (e.metrics?.views || 0), 0);
             const totalReach = items.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
@@ -3528,7 +3963,6 @@
                 (e.metrics?.revisionCount || 0) > 0 ||
                 Boolean(e.metrics?.revisionReason?.trim())
             );
-            const bestItem = [...items.filter(e => e.status !== 'Editing')].sort((a, b) => (b.metrics?.views || 0) - (a.metrics?.views || 0))[0];
 
             let reportText = `*LAPORAN HARIAN CREATIVE & SOCIAL MEDIA PERFORMANCE*\n`;
             reportText += `Tanggal: ${todayStr}\n`;
@@ -3556,20 +3990,30 @@
             reportText += `• Total Views: ${formatNum(totalViews)}${totalReach > 0 ? ` (Reach: ${formatNum(totalReach)})` : ''}\n`;
             reportText += `• Total Engagement: ${formatNum(totalEng)} (ER: ${overallER}%)\n`;
             reportText += `• Like: ${formatNum(totalLike)} | Comment: ${formatNum(totalComment)}\n`;
-            reportText += `• Repost: ${formatNum(totalRepost)} | Share: ${formatNum(totalShare)} | Save: ${formatNum(totalSave)}\n`;
-            if (bestItem && (bestItem.metrics?.views || 0) > 0) {
-                reportText += `• Top Konten: "${bestItem.title}" (${bestItem.platform} - ${formatNum(bestItem.metrics.views)} Views, Hook Rate ${bestItem.metrics.hookRate}%)\n`;
+            reportText += `• Repost: ${formatNum(totalRepost)} | Share: ${formatNum(totalShare)} | Save: ${formatNum(totalSave)}\n\n`;
+
+            reportText += `*3. KONTEN PERFORMA TERTINGGI & TERENDAH PER PLATFORM*\n`;
+            if (evalData.perPlatformDetails.length) {
+                evalData.perPlatformDetails.forEach(p => {
+                    reportText += `[${p.platName}] Total ${formatNum(p.pViews)} Views | ${formatNum(p.pEng)} Eng (${p.pER}%) | Avg Hook ${p.pAvgHook}%\n`;
+                    reportText += `• Paling Tinggi: "${p.best.title}" (${formatNum(p.best.metrics?.views)} Views, ER ${p.best.er}%, Hook ${p.best.metrics?.hookRate || 0}%)\n`;
+                    reportText += `  -> Faktor Unggul: ${p.bestReason}\n`;
+                    reportText += `• ${p.isSingle ? 'Catatan Evaluasi' : 'Paling Rendah'}: "${p.low.title}" (${formatNum(p.low.metrics?.views)} Views, ER ${p.low.er}%, Hook ${p.low.metrics?.hookRate || 0}%)\n`;
+                    reportText += `  -> Titik Evaluasi: ${p.lowReason}\n`;
+                });
+            } else {
+                reportText += `• Belum ada data konten per platform.\n`;
             }
             reportText += `\n`;
 
-            reportText += `*3. UPDATE STATUS KONTEN TERBARU*\n`;
+            reportText += `*4. UPDATE STATUS KONTEN TERBARU*\n`;
             items.slice(0, 8).forEach((it, i) => {
                 reportText += `${i + 1}. [${it.status.toUpperCase()}] ${it.brand} - ${it.title} (${it.platform} • ${it.date})\n`;
             });
             reportText += `\n`;
 
             if (issueItems.length > 0) {
-                reportText += `*4. CATATAN REVISI & KENDALA*\n`;
+                reportText += `*5. CATATAN REVISI & KENDALA*\n`;
                 issueItems.forEach(it => {
                     const sd = it.statusDetails || {};
                     const revCount = Number(it.metrics?.revisionCount) || 0;
@@ -3585,9 +4029,12 @@
                 reportText += `\n`;
             }
 
+            reportText += `*6. MASUKAN & ACTION PLAN KONTEN BERIKUTNYA*\n`;
+            evalData.recommendations.forEach((rec, i) => {
+                reportText += `${i + 1}. ${rec.title}: ${rec.detail}\n`;
+            });
             if (customNote) {
-                reportText += `*5. EVALUASI & RENCANA BESOK*\n`;
-                reportText += `${customNote}\n`;
+                reportText += `• Catatan Tambahan: ${customNote}\n`;
             }
 
             return reportText;
@@ -3703,6 +4150,14 @@
             const hookRated = uniqueItems.filter(e => (e.metrics?.hookRate || 0) > 0);
             const avgHook = hookRated.length ? (hookRated.reduce((s, e) => s + e.metrics.hookRate, 0) / hookRated.length).toFixed(1) : '0.0';
 
+            const allTotalViews = rawItems.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+            const allTotalReach = rawItems.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+            const allTotalEng = rawItems.reduce((s, e) => s + (e.metrics?.like || 0) + (e.metrics?.comment || 0) + (e.metrics?.repost || 0) + (e.metrics?.share || 0) + (e.metrics?.save || 0), 0);
+            const allOverallER = allTotalViews > 0 ? ((allTotalEng / allTotalViews) * 100).toFixed(2) : '0.00';
+            const allFinalCount = rawItems.filter(e => e.status === 'Final').length;
+            const allHookRated = rawItems.filter(e => (e.metrics?.hookRate || 0) > 0);
+            const allAvgHook = allHookRated.length ? (allHookRated.reduce((s, e) => s + e.metrics.hookRate, 0) / allHookRated.length).toFixed(1) : '0.0';
+
             const mapWithEng = (list) => list.map(item => {
                 const m = item.metrics || {};
                 const eng = (m.like || 0) + (m.comment || 0) + (m.repost || 0) + (m.share || 0) + (m.save || 0);
@@ -3803,15 +4258,65 @@
             });
 
             // Generate High-Res Chart Images (Canvas PNG Data URLs)
+            const nonEditingRaw = rawItems.filter(e => e.status !== 'Editing');
             const trendChartImg = generateDailyTrendChartImage(
-                rawItems.filter(e => e.status !== 'Editing'),
-                `Grafik Tren Performa Harian (${platVal === 'ALL' ? 'Semua Platform' : platVal})`
+                nonEditingRaw,
+                `Grafik Tren Performa Harian (${platVal === 'ALL' ? 'Semua Platform' : platVal})`,
+                'light'
             );
-            const platformChartImg = generatePlatformComparisonChartImage(analyticsUnique);
-            const pilarChartImg = generatePilarAndStatusChartImage(analyticsUnique);
+            const trendChartIgImg = generateDailyTrendChartImage(
+                nonEditingRaw.filter(e => e.platform.toLowerCase() === 'instagram'),
+                'Grafik Tren Performa Harian — Instagram',
+                'light'
+            );
+            const trendChartTtImg = generateDailyTrendChartImage(
+                nonEditingRaw.filter(e => e.platform.toLowerCase() === 'tiktok'),
+                'Grafik Tren Performa Harian — TikTok',
+                'light'
+            );
+            const platformChartImg = generatePlatformComparisonChartImage(analyticsUnique, 'light');
+            const pilarChartImg = generatePilarAndStatusChartImage(analyticsUnique, 'light');
+
+            // Ringkasan Analytics Multi-Platform (Semua Platform, Instagram, TikTok) saat mode Semua Platform dipilih
+            const buildPlatformSummaryRow = (label, subsetUnique) => {
+                const views = subsetUnique.reduce((s, e) => s + (e.metrics?.views || 0), 0);
+                const reach = subsetUnique.reduce((s, e) => s + (e.metrics?.reach || 0), 0);
+                const like = subsetUnique.reduce((s, e) => s + (e.metrics?.like || 0), 0);
+                const comment = subsetUnique.reduce((s, e) => s + (e.metrics?.comment || 0), 0);
+                const repost = subsetUnique.reduce((s, e) => s + (e.metrics?.repost || 0), 0);
+                const share = subsetUnique.reduce((s, e) => s + (e.metrics?.share || 0), 0);
+                const save = subsetUnique.reduce((s, e) => s + (e.metrics?.save || 0), 0);
+                const eng = like + comment + repost + share + save;
+                const er = views > 0 ? ((eng / views) * 100).toFixed(2) : '0.00';
+                const hooks = subsetUnique.filter(e => (e.metrics?.hookRate || 0) > 0);
+                const avgH = hooks.length ? (hooks.reduce((s, e) => s + e.metrics.hookRate, 0) / hooks.length).toFixed(1) : '0.0';
+                const sortedByScore = [...subsetUnique].sort((a, b) => ((b.metrics?.views || 0) + b.eng * 10) - ((a.metrics?.views || 0) + a.eng * 10));
+                const topItem = sortedByScore[0];
+                const lowItem = sortedByScore[sortedByScore.length - 1];
+                return {
+                    label,
+                    count: subsetUnique.length,
+                    views,
+                    reach,
+                    eng,
+                    er,
+                    avgH,
+                    breakdown: `L:${formatNum(like)} C:${formatNum(comment)} R:${formatNum(repost)} Sh:${formatNum(share)} Sv:${formatNum(save)}`,
+                    topTitle: topItem ? `${topItem.title} (${formatNum(topItem.metrics?.views || 0)} v)` : '-',
+                    lowTitle: lowItem && lowItem.id !== topItem?.id ? `${lowItem.title} (${formatNum(lowItem.metrics?.views || 0)} v)` : '-'
+                };
+            };
+
+            const igAnalyticsUnique = analyticsUnique.filter(e => e.platform.toLowerCase() === 'instagram');
+            const ttAnalyticsUnique = analyticsUnique.filter(e => e.platform.toLowerCase() === 'tiktok');
+            const multiPlatformSummary = [
+                buildPlatformSummaryRow('Semua Platform', analyticsUnique),
+                buildPlatformSummaryRow('Instagram', igAnalyticsUnique),
+                buildPlatformSummaryRow('TikTok', ttAnalyticsUnique)
+            ];
 
             const customNote = document.getElementById('manager-custom-note')?.value?.trim() || '';
-            const { htmlBlocks: evalHtmlBlocks, plainText: evalPlainText } = buildCreativeEvaluationBlocks(rawItems);
+            const { htmlBlocks: evalHtmlBlocks, plainText: evalPlainText, evalSections } = buildCreativeEvaluationBlocks(rawItems);
             const managerText = buildManagerReportText(bVal, customNote, rawItems);
 
             return {
@@ -3827,6 +4332,12 @@
                 overallER,
                 finalCount,
                 avgHook,
+                allTotalViews,
+                allTotalReach,
+                allTotalEng,
+                allOverallER,
+                allFinalCount,
+                allAvgHook,
                 scoredUnique,
                 scoredAllLogs,
                 projectGoalsList,
@@ -3838,10 +4349,14 @@
                 pilarList: Object.entries(pilarMap),
                 hookList: Object.entries(hookMap),
                 trendChartImg,
+                trendChartIgImg,
+                trendChartTtImg,
+                multiPlatformSummary,
                 platformChartImg,
                 pilarChartImg,
                 evalHtmlBlocks,
                 evalPlainText,
+                evalSections,
                 managerText
             };
         }
@@ -3858,7 +4373,7 @@
                         <span class="inline-block px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold tracking-wider uppercase mb-1">Executive Content & Performance Report</span>
                         <h1 class="text-xl font-bold text-zinc-900 tracking-tight">DAILY CONTENT & PERFORMANCE REPORT</h1>
                         <p class="text-xs text-zinc-600 mt-1">
-                            Periode: <strong>${data.periodLabel}</strong> | Brand: <strong>${data.bVal}</strong> | Proyek: <strong>${data.prjVal}</strong> | Platform: <strong>${data.platVal}</strong>
+                            Periode: <strong>${data.periodLabel}</strong> | Brand: <strong>${data.bVal}</strong> | Proyek: <strong>${data.prjVal}</strong> | Platform: <strong>${data.platVal === 'ALL' ? 'Semua Platform (All, Instagram & TikTok)' : data.platVal}</strong>
                         </p>
                     </div>
                     <div class="text-xs text-zinc-500 text-right">Dicetak pada: ${todayStr}</div>
@@ -3883,6 +4398,25 @@
                         <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-50">
                             <span class="text-zinc-500 block">Rata-Rata 3s Hook Rate</span>
                             <strong class="text-base text-amber-700">${data.avgHook}%</strong>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-100/80">
+                            <span class="text-zinc-500 block">Akumulasi Semua Data (Semua Log)</span>
+                            <strong class="text-base text-zinc-900">${data.items.length} Log <span class="text-xs font-normal text-zinc-500">(${data.allFinalCount} Final)</span></strong>
+                        </div>
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-100/80">
+                            <span class="text-zinc-500 block">Akumulasi Semua Views / Reach</span>
+                            <strong class="text-base text-indigo-700">${formatNum(data.allTotalViews)} / ${formatNum(data.allTotalReach)}</strong>
+                        </div>
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-100/80">
+                            <span class="text-zinc-500 block">Total Semua Engagement (ER)</span>
+                            <strong class="text-base text-emerald-700">${formatNum(data.allTotalEng)} (${data.allOverallER}%)</strong>
+                        </div>
+                        <div class="border border-zinc-300 rounded-lg p-3 bg-zinc-100/80">
+                            <span class="text-zinc-500 block">Rata-Rata 3s Hook Rate (Semua)</span>
+                            <strong class="text-base text-amber-700">${data.allAvgHook}%</strong>
                         </div>
                     </div>
 
@@ -4047,10 +4581,57 @@
                 <div class="space-y-4">
                     <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-900 border-l-4 border-emerald-600 pl-2.5">3. Analytics, Grafik Visual & Best / Low Content</h2>
 
-                    <!-- Grafik 1: Tren Harian -->
+                    <!-- Grafik 1: Tren Harian Utama -->
                     <div class="border border-zinc-300 rounded-xl p-2 bg-zinc-50">
                         <img src="${data.trendChartImg}" alt="Grafik Tren Performa Harian" class="w-full h-auto rounded-lg" />
                     </div>
+
+                    ${data.platVal === 'ALL' ? `
+                        <!-- Grafik Tren Khusus Instagram & TikTok saat mode Semua Platform -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="border border-pink-200 rounded-xl p-2 bg-pink-50/30">
+                                <img src="${data.trendChartIgImg}" alt="Grafik Tren Harian Instagram" class="w-full h-auto rounded-lg" />
+                            </div>
+                            <div class="border border-cyan-200 rounded-xl p-2 bg-cyan-50/30">
+                                <img src="${data.trendChartTtImg}" alt="Grafik Tren Harian TikTok" class="w-full h-auto rounded-lg" />
+                            </div>
+                        </div>
+
+                        <!-- Tabel Ringkasan Analytics: Semua Platform, Instagram & TikTok -->
+                        <div class="overflow-x-auto border border-zinc-300 rounded-lg">
+                            <div class="bg-indigo-50 px-3 py-2 text-xs font-bold border-b border-zinc-300 text-indigo-950">
+                                Ringkasan Analytics Multi-Platform (Semua Platform, Instagram & TikTok)
+                            </div>
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-zinc-100 border-b border-zinc-300 font-bold text-zinc-800">
+                                        <th class="p-2 border-r border-zinc-300">Platform</th>
+                                        <th class="p-2 border-r border-zinc-300 text-center">Konten Unik</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Total Views</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Engagement & ER</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Rincian Interaksi</th>
+                                        <th class="p-2 border-r border-zinc-300 text-right">Avg Hook</th>
+                                        <th class="p-2 border-r border-zinc-300">Best Content</th>
+                                        <th class="p-2">Low Content</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-zinc-300">
+                                    ${data.multiPlatformSummary.map(row => `
+                                        <tr class="${row.label === 'Semua Platform' ? 'bg-indigo-50/40 font-semibold' : ''}">
+                                            <td class="p-2 border-r border-zinc-300 font-bold">${row.label}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-center">${row.count}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-right font-bold">${formatNum(row.views)}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-right">${formatNum(row.eng)} (${row.er}%)</td>
+                                            <td class="p-2 border-r border-zinc-300 text-right text-[10px]">${row.breakdown}</td>
+                                            <td class="p-2 border-r border-zinc-300 text-right font-semibold text-amber-700">${row.avgH}%</td>
+                                            <td class="p-2 border-r border-zinc-300 text-[10px] text-emerald-800">${row.topTitle}</td>
+                                            <td class="p-2 text-[10px] text-rose-800">${row.lowTitle}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : ''}
 
                     <!-- Grafik 2 & 3: Perbandingan Platform & Content Pilar -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -4216,10 +4797,44 @@
                 doc.text(c.sub, cx + 4.5, kpiY + 15.6);
             });
 
+            // 4 KPI Cards Row 2 (Akumulasi Semuanya)
+            const kpiY2 = 55;
+            const kpiCardsAll = [
+                { label: 'AKUMULASI SEMUA DATA (LOG)', val: `${data.items.length} Log (${data.allFinalCount} Final)`, sub: 'Seluruh catatan harian', accent: [79, 70, 229] },
+                { label: 'AKUMULASI SEMUA VIEWS / REACH', val: `${formatNum(data.allTotalViews)} Views`, sub: `Reach: ${formatNum(data.allTotalReach)}`, accent: [37, 99, 235] },
+                { label: 'TOTAL SEMUA ENGAGEMENT (ER)', val: `${formatNum(data.allTotalEng)} Interaksi`, sub: `Engagement Rate: ${data.allOverallER}%`, accent: [5, 150, 105] },
+                { label: 'RATA-RATA 3s HOOK RATE (SEMUA)', val: `${data.allAvgHook}%`, sub: 'Rata-rata seluruh log', accent: [217, 119, 6] }
+            ];
+
+            kpiCardsAll.forEach((c, idx) => {
+                const cx = marginX + idx * (cardW + gap);
+                doc.setFillColor(241, 245, 249);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(cx, kpiY2, cardW, 18, 2, 2, 'FD');
+
+                doc.setFillColor(...c.accent);
+                doc.rect(cx, kpiY2, 1.5, 18, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.setTextColor(100, 116, 139);
+                doc.text(c.label, cx + 4.5, kpiY2 + 5);
+
+                doc.setFontSize(10.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(c.val, cx + 4.5, kpiY2 + 11.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(71, 85, 105);
+                doc.text(c.sub, cx + 4.5, kpiY2 + 15.6);
+            });
+
             // =====================================================================
             // BAGIAN 1: DATABASE KONTEN & PERFORMA (UNIK & LOG HARIAN)
             // =====================================================================
-            let yPos = 59;
+            let yPos = 80;
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(10.5);
             doc.setTextColor(15, 23, 42);
@@ -4344,15 +4959,45 @@
             const trendH = 74;
             doc.addImage(data.trendChartImg, 'PNG', marginX, 20, usableW, trendH);
 
-            // Grafik 2 & Grafik 3: Side-by-side Platform Comparison & Content Pilar
-            const dualY = 20 + trendH + 5;
+            let afterTrendY = 20 + trendH + 5;
             const halfW = (usableW - 5) / 2;
+
+            // Jika mode Semua Platform: tampilkan juga grafik tren Instagram & TikTok serta tabel ringkasan multi-platform
+            if (data.platVal === 'ALL') {
+                const subTrendH = 56;
+                doc.addImage(data.trendChartIgImg, 'PNG', marginX, afterTrendY, halfW, subTrendH);
+                doc.addImage(data.trendChartTtImg, 'PNG', marginX + halfW + 5, afterTrendY, halfW, subTrendH);
+
+                const multiTableY = afterTrendY + subTrendH + 5;
+                doc.autoTable({
+                    startY: multiTableY,
+                    theme: 'grid',
+                    styles: { fontSize: 6.8, cellPadding: 1.6, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                    headStyles: { fillColor: [238, 242, 255], textColor: [30, 27, 75], fontStyle: 'bold' },
+                    head: [['Platform', 'Konten Unik', 'Total Views', 'Engagement & ER', 'Rincian Interaksi', 'Avg Hook', 'Best Content', 'Low Content']],
+                    body: data.multiPlatformSummary.map(r => [
+                        r.label,
+                        `${r.count} Konten`,
+                        formatNum(r.views),
+                        `${formatNum(r.eng)} (${r.er}%)`,
+                        r.breakdown,
+                        `${r.avgH}%`,
+                        r.topTitle,
+                        r.lowTitle
+                    ])
+                });
+
+                doc.addPage();
+                afterTrendY = 16;
+            }
+
+            // Grafik 2 & Grafik 3: Side-by-side Platform Comparison & Content Pilar
             const dualH = 66;
-            doc.addImage(data.platformChartImg, 'PNG', marginX, dualY, halfW, dualH);
-            doc.addImage(data.pilarChartImg, 'PNG', marginX + halfW + 5, dualY, halfW, dualH);
+            doc.addImage(data.platformChartImg, 'PNG', marginX, afterTrendY, halfW, dualH);
+            doc.addImage(data.pilarChartImg, 'PNG', marginX + halfW + 5, afterTrendY, halfW, dualH);
 
             // Best Performing Content (Top 5) & Low Performing Content (Bottom 5)
-            let tableY = dualY + dualH + 6;
+            let tableY = afterTrendY + dualH + 6;
             if (tableY + 35 > pageH - 16) {
                 doc.addPage();
                 tableY = 16;
@@ -4400,16 +5045,16 @@
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(10.5);
             doc.setTextColor(15, 23, 42);
-            doc.text('4. CREATIVE EVALUATION OTOMATIS & LAPORAN RINGKAS KE MANAJER', marginX, yPos);
+            doc.text('4. CREATIVE EVALUATION MENYELURUH, BEST/LOW PER PLATFORM & REKOMENDASI', marginX, yPos);
 
             doc.autoTable({
                 startY: yPos + 2.5,
                 theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 2.5, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                styles: { fontSize: 7.4, cellPadding: 2.4, textColor: [24, 24, 27], lineColor: [203, 213, 225], lineWidth: 0.2 },
                 headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
-                head: [['Ringkasan Evaluasi Otomatis (Seluruh Tab) & Laporan Siap Kirim']],
+                head: [['Evaluasi Detail Seluruh Data, Analisis Per Platform & Rekomendasi Strategis']],
                 body: [
-                    [data.evalPlainText],
+                    ...(data.evalSections || [data.evalPlainText]).map(sec => [sec]),
                     [data.managerText]
                 ]
             });
