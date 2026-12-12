@@ -3124,25 +3124,32 @@
                     ctx.fillStyle = colors.engPillText;
                     ctx.fillText(eText, c.x, eBoxY + 11.5);
 
-                    const shortDate = c.date.length >= 10 ? c.date.slice(5) : c.date;
                     ctx.fillStyle = colors.dateText;
-                    ctx.font = 'bold 10.5px Inter, sans-serif';
-                    ctx.fillText(shortDate, c.x, padT + plotH + 20);
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.date, c.x, padT + plotH + 18);
 
                     ctx.fillStyle = colors.subDateText;
-                    ctx.font = '9.5px Inter, sans-serif';
-                    ctx.fillText(`(${c.count} log)`, c.x, padT + plotH + 33);
+                    ctx.font = '9px Inter, sans-serif';
+                    ctx.fillText(`(${c.count} data)`, c.x, padT + plotH + 31);
                 }
             });
 
             return canvas.toDataURL('image/png', 1.0);
         }
 
-        function generatePlatformComparisonChartImage(uniqueEntries, theme = 'light') {
+        function generatePlatformComparisonChartImage(entriesList, theme = 'light', options = {}) {
             const isDark = theme === 'dark';
-            const nonEditing = (uniqueEntries || []).filter(e => e.status !== 'Editing');
+            const {
+                title = 'Perbandingan Performa Platform (Snapshot Terbaru)',
+                includeAllStatuses = false,
+                unitLabel = 'Konten'
+            } = options;
+            const targetEntries = includeAllStatuses
+                ? (entriesList || [])
+                : (entriesList || []).filter(e => e.status !== 'Editing');
             const platMap = {};
-            nonEditing.forEach(e => {
+            targetEntries.forEach(e => {
                 const pl = e.platform || 'Lainnya';
                 if (!platMap[pl]) platMap[pl] = { name: pl, views: 0, eng: 0, count: 0, hookSum: 0, hookN: 0 };
                 const m = e.metrics || {};
@@ -3175,7 +3182,7 @@
             ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
             ctx.font = 'bold 12.5px Inter, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Perbandingan Performa Platform (Snapshot Terbaru)', 18, 25);
+            ctx.fillText(title, 18, 25);
 
             if (platforms.length === 0) {
                 ctx.fillStyle = isDark ? '#a1a1aa' : '#64748b';
@@ -3202,7 +3209,7 @@
                 ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
                 ctx.font = 'bold 11.5px Inter, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`${p.name} (${p.count} Konten)`, 18, y + 12);
+                ctx.fillText(`${p.name} (${p.count} ${unitLabel})`, 18, y + 12);
 
                 ctx.fillStyle = isDark ? '#d4d4d8' : '#334155';
                 ctx.font = '600 10.5px Inter, sans-serif';
@@ -3227,8 +3234,13 @@
             return canvas.toDataURL('image/png', 1.0);
         }
 
-        function generatePilarAndStatusChartImage(uniqueEntries, theme = 'light') {
+        function generatePilarAndStatusChartImage(entriesList, theme = 'light', options = {}) {
             const isDark = theme === 'dark';
+            const {
+                title = 'Distribusi Views per Content Pilar (Snapshot Terbaru)',
+                includeAllStatuses = false,
+                unitLabel = 'konten'
+            } = options;
             const scale = 2.5;
             const W = 460;
             const H = 250;
@@ -3248,11 +3260,13 @@
             ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
             ctx.font = 'bold 12.5px Inter, sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('Distribusi Views per Content Pilar (Snapshot Terbaru)', 18, 25);
+            ctx.fillText(title, 18, 25);
 
-            const nonEditing = (uniqueEntries || []).filter(e => e.status !== 'Editing');
+            const targetEntries = includeAllStatuses
+                ? (entriesList || [])
+                : (entriesList || []).filter(e => e.status !== 'Editing');
             const pilarMap = {};
-            nonEditing.forEach(e => {
+            targetEntries.forEach(e => {
                 const p = e.pilar || 'Tanpa Pilar';
                 if (!pilarMap[p]) pilarMap[p] = { name: p, views: 0, count: 0 };
                 pilarMap[p].views += (Number(e.metrics?.views) || 0);
@@ -3283,7 +3297,7 @@
                 ctx.fillStyle = isDark ? '#f4f4f5' : '#0f172a';
                 ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'left';
-                ctx.fillText(`${labelName} (${p.count} konten)`, 18, y + 12);
+                ctx.fillText(`${labelName} (${p.count} ${unitLabel})`, 18, y + 12);
 
                 ctx.fillStyle = color;
                 ctx.font = 'bold 11px Inter, sans-serif';
@@ -4331,11 +4345,19 @@
                 ? generateDailyTrendChartImage(ttLogs, 'Tren Harian — TikTok', 'light')
                 : null;
 
-            const platChartImg = generatePlatformComparisonChartImage(uniqueEntries, 'light');
-            const pilarChartImg = generatePilarAndStatusChartImage(uniqueEntries, 'light');
+            const platChartImg = generatePlatformComparisonChartImage(filteredLogs, 'light', {
+                title: 'Perbandingan Performa Platform (Keseluruhan Data)',
+                includeAllStatuses: true,
+                unitLabel: 'Data'
+            });
+            const pilarChartImg = generatePilarAndStatusChartImage(filteredLogs, 'light', {
+                title: 'Distribusi Views per Content Pilar (Keseluruhan Data)',
+                includeAllStatuses: true,
+                unitLabel: 'data'
+            });
 
             const platGroups = {};
-            uniqueEntries.filter(e => e.status !== 'Editing').forEach(e => {
+            filteredLogs.forEach(e => {
                 const pl = String(e.platform || 'Lainnya').trim();
                 if (!platGroups[pl]) platGroups[pl] = [];
                 platGroups[pl].push(e);
@@ -4344,9 +4366,9 @@
             const platformSummaryRows = Object.entries(platGroups).length
                 ? Object.entries(platGroups).map(([pl, list]) => {
                     const st = calcStats(list);
-                    return [pl, `${list.length} Konten`, formatNum(st.views), formatNum(st.reach), formatNum(st.eng), `${st.er}%`, `${st.avgHook}%`];
+                    return [pl, `${list.length} Data`, formatNum(st.views), formatNum(st.reach), formatNum(st.eng), `${st.er}%`, `${st.avgHook}%`];
                 })
-                : [['-', '0 Konten', '0', '0', '0', '0.00%', '0.0%']];
+                : [['-', '0 Data', '0', '0', '0', '0.00%', '0.0%']];
 
             const evalData = buildCreativeEvaluationBlocks(filteredLogs);
             const customNote = document.getElementById('manager-custom-note')?.value || '';
@@ -4744,35 +4766,33 @@
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
                 doc.setTextColor(15, 23, 42);
-                doc.text('3. Analytics Visual & Performa Lintas Platform', marginX, 16);
+                doc.text('3. Analytics Visual & Performa Lintas Platform (Keseluruhan Data)', marginX, 16);
 
-                const mainChartH = 66;
+                const mainChartW = 188;
+                const mainChartH = 62;
+                const mainChartX = marginX + (usableW - mainChartW) / 2;
                 if (isValidPngDataUrl(data.trendChartMainImg)) {
-                    doc.addImage(data.trendChartMainImg, 'PNG', marginX, 20, usableW, mainChartH);
+                    doc.addImage(data.trendChartMainImg, 'PNG', mainChartX, 20, mainChartW, mainChartH);
                 }
-                let nextChartY = 20 + mainChartH + 5;
+
+                const compChartW = 104;
+                const compChartH = 56.5;
+                const compGap = 12;
+                const compStartX = marginX + (usableW - (compChartW * 2 + compGap)) / 2;
+                const row2Y = 85;
+                if (isValidPngDataUrl(data.platChartImg)) {
+                    doc.addImage(data.platChartImg, 'PNG', compStartX, row2Y, compChartW, compChartH);
+                }
+                if (isValidPngDataUrl(data.pilarChartImg)) {
+                    doc.addImage(data.pilarChartImg, 'PNG', compStartX + compChartW + compGap, row2Y, compChartW, compChartH);
+                }
 
                 if (data.platVal === 'ALL' && (isValidPngDataUrl(data.trendChartIgImg) || isValidPngDataUrl(data.trendChartTtImg))) {
                     const halfW = (usableW - 6) / 2;
-                    const subH = 48;
-                    if (isValidPngDataUrl(data.trendChartIgImg)) doc.addImage(data.trendChartIgImg, 'PNG', marginX, nextChartY, halfW, subH);
-                    if (isValidPngDataUrl(data.trendChartTtImg)) doc.addImage(data.trendChartTtImg, 'PNG', marginX + halfW + 6, nextChartY, halfW, subH);
-                    nextChartY += subH + 5;
-
-                    doc.autoTable({
-                        startY: nextChartY,
-                        margin: { left: marginX, right: marginX },
-                        head: [['Platform', 'Jumlah Konten', 'Total Views', 'Total Reach', 'Total Engagement', 'ER (%)', 'Avg 3s Hook']],
-                        body: data.platformSummaryRows,
-                        theme: 'grid',
-                        headStyles: { fillColor: [8, 145, 178], textColor: 255, fontSize: 7.5 },
-                        bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] }
-                    });
-                } else {
-                    const halfW = (usableW - 6) / 2;
-                    const subH = 62;
-                    if (isValidPngDataUrl(data.platChartImg)) doc.addImage(data.platChartImg, 'PNG', marginX, nextChartY, halfW, subH);
-                    if (isValidPngDataUrl(data.pilarChartImg)) doc.addImage(data.pilarChartImg, 'PNG', marginX + halfW + 6, nextChartY, halfW, subH);
+                    const subH = 43.4;
+                    const row3Y = 145;
+                    if (isValidPngDataUrl(data.trendChartIgImg)) doc.addImage(data.trendChartIgImg, 'PNG', marginX, row3Y, halfW, subH);
+                    if (isValidPngDataUrl(data.trendChartTtImg)) doc.addImage(data.trendChartTtImg, 'PNG', marginX + halfW + 6, row3Y, halfW, subH);
                 }
 
                 doc.addPage();
