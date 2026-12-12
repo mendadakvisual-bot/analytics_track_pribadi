@@ -519,7 +519,7 @@
 
                         <div class="pt-2 border-t border-zinc-800">
                             <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Catatan Tambahan / Action Plan Besok (Opsional untuk Laporan)</label>
-                            <textarea id="manager-custom-note" rows="3" onkeyup="generateManagerReport()" placeholder="Tulis catatan tambahan, kendala lapangan, atau rencana eksekusi besok..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+                            <textarea id="manager-custom-note" rows="3" oninput="handleCustomNoteInput()" placeholder="Tulis catatan tambahan, kendala lapangan, atau rencana eksekusi besok..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
                         </div>
                     </div>
                 </div>
@@ -986,6 +986,7 @@
                 objectives: ['Brand Awareness & Reach', 'Leads & Store Conversion'],
                 hooks: ['Setiap Orang Punya Cara Sendiri', 'Ssstttt, jangan berisik. Kita lagi nyiapin kejutan Desember'],
                 contentAliases: {},
+                customNote: '',
                 projectGoals: {
                     'Konten Request': {
                         desc: 'Konten request & highlight lokasi/menu SADU',
@@ -1147,6 +1148,7 @@
                             objectives: parsed.objectives || [],
                             hooks: parsed.hooks || [],
                             contentAliases: parsed.contentAliases || {},
+                            customNote: parsed.customNote || '',
                             projectGoals: parsed.projectGoals || {},
                             entries: parsed.entries
                         };
@@ -4020,7 +4022,14 @@
             generateManagerReport();
         }
 
-        function buildManagerReportText(brandFilter = 'ALL', customNote = '', rawSourceEntries = state.entries) {
+        function handleCustomNoteInput() {
+            const val = document.getElementById('manager-custom-note')?.value || '';
+            state.customNote = val;
+            saveStateToStorage();
+            generateManagerReport();
+        }
+
+        function buildManagerReportText(brandFilter = 'ALL', customNote = '', rawSourceEntries = state.entries, extraMeta = {}) {
             const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             const normalizedBrand = String(brandFilter || 'ALL').trim();
             const rawFiltered = normalizedBrand === 'ALL'
@@ -4039,10 +4048,17 @@
             }, 0);
             const er = totalViews > 0 ? ((totalEng / totalViews) * 100).toFixed(2) : '0.00';
 
+            const filterLines = [
+                `Brand: ${normalizedBrand === 'ALL' ? 'Semua Brand' : normalizedBrand}`
+            ];
+            if (extraMeta.periodLabel) filterLines.push(`Periode: ${extraMeta.periodLabel}`);
+            if (extraMeta.prjVal && extraMeta.prjVal !== 'ALL') filterLines.push(`Proyek: ${extraMeta.prjVal}`);
+            if (extraMeta.platVal && extraMeta.platVal !== 'ALL') filterLines.push(`Platform: ${extraMeta.platVal}`);
+
             const lines = [
                 `📊 *DAILY CONTENT & PERFORMANCE REPORT*`,
                 `Tanggal Laporan: ${todayStr}`,
-                `Brand: ${normalizedBrand === 'ALL' ? 'Semua Brand' : normalizedBrand}`,
+                filterLines.join(' | '),
                 `----------------------------------------`,
                 `1. RINGKASAN DATABASE & PERFORMA`,
                 `• Total Catatan Database (Semua Log Harian): ${totalAllLogs} log (${formatNum(evalData.allLogsViews)} Views | ${formatNum(evalData.allLogsEng)} interaksi | ER ${evalData.allLogsER}%)`,
@@ -4371,8 +4387,12 @@
                 : [['-', '0 Data', '0', '0', '0', '0.00%', '0.0%']];
 
             const evalData = buildCreativeEvaluationBlocks(filteredLogs);
-            const customNote = document.getElementById('manager-custom-note')?.value || '';
-            const managerText = buildManagerReportText(bVal, customNote, filteredLogs);
+            const customNote = (document.getElementById('manager-custom-note')?.value ?? state.customNote ?? '').trim();
+            const managerText = buildManagerReportText(bVal, customNote, filteredLogs, {
+                periodLabel,
+                prjVal,
+                platVal
+            });
 
             return {
                 periodVal,
@@ -4393,6 +4413,7 @@
                 platformSummaryRows,
                 evalSections: evalData.evalSections,
                 evalPlainText: evalData.plainText,
+                customNote,
                 managerText
             };
         }
@@ -4569,7 +4590,19 @@
                         ${data.evalSections.map(sec => `
                             <div class="border border-zinc-200 bg-zinc-50 rounded-xl p-3.5 text-xs text-zinc-800 whitespace-pre-line leading-relaxed">${escapeHtml(sec)}</div>
                         `).join('')}
+                        ${data.customNote ? `
+                            <div class="border border-amber-300 bg-amber-50/80 rounded-xl p-3.5 text-xs text-zinc-900 whitespace-pre-line leading-relaxed">
+                                <div class="font-bold text-amber-800 uppercase tracking-wider mb-1">6. Catatan Tambahan / Action Plan Besok</div>
+                                <div>${escapeHtml(data.customNote)}</div>
+                            </div>
+                        ` : ''}
                     </div>
+                </div>
+
+                <!-- 5. Generator Laporan ke Manajer -->
+                <div class="space-y-2.5">
+                    <h3 class="text-sm font-bold text-zinc-900">5. Ringkasan Laporan Eksekutif ke Manajer (Generator Laporan)</h3>
+                    <div class="border border-indigo-200 bg-indigo-50/40 rounded-xl p-4 text-xs font-mono text-zinc-800 whitespace-pre-line leading-relaxed">${escapeHtml(data.managerText)}</div>
                 </div>
             `;
         }
@@ -4801,13 +4834,50 @@
                 doc.setTextColor(15, 23, 42);
                 doc.text('4. Creative Evaluation Menyeluruh & Rekomendasi Strategis', marginX, 16);
 
+                const evalTableBody = data.evalSections.map(sec => [sec]);
+                if (data.customNote) {
+                    evalTableBody.push([`6. CATATAN TAMBAHAN / ACTION PLAN BESOK\n${data.customNote}`]);
+                }
+
                 doc.autoTable({
                     startY: 20,
                     margin: { left: marginX, right: marginX },
-                    head: [['Poin Evaluasi & Analisis Data']],
-                    body: data.evalSections.map(sec => [sec]),
+                    head: [['Poin Evaluasi, Analisis Data & Catatan Tambahan']],
+                    body: evalTableBody,
                     theme: 'grid',
                     headStyles: { fillColor: [79, 70, 229], textColor: 255, fontSize: 8 },
+                    bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], cellPadding: 3 },
+                    didParseCell: function (hookData) {
+                        if (data.customNote && hookData.section === 'body' && hookData.row.index === evalTableBody.length - 1) {
+                            hookData.cell.styles.fillColor = [254, 243, 199];
+                            hookData.cell.styles.textColor = [120, 53, 15];
+                        }
+                    }
+                });
+
+                const cleanManagerTextForPdf = data.managerText
+                    .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '')
+                    .replace(/^\s+/gm, (m) => m)
+                    .trim();
+                const managerBlocks = cleanManagerTextForPdf
+                    .split(/\n\s*\n/)
+                    .map(blk => blk.trim())
+                    .filter(Boolean)
+                    .map(blk => [blk]);
+
+                const y5 = ensureSpace(28);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text('5. Ringkasan Laporan Eksekutif ke Manajer (Generator Laporan)', marginX, y5);
+
+                doc.autoTable({
+                    startY: y5 + 3,
+                    margin: { left: marginX, right: marginX },
+                    head: [['Format Laporan Siap Kirim ke Manajer (Termasuk Catatan Tambahan)']],
+                    body: managerBlocks.length ? managerBlocks : [['-']],
+                    theme: 'grid',
+                    headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8 },
                     bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], cellPadding: 3 }
                 });
 
@@ -4849,6 +4919,10 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const noteEl = document.getElementById('manager-custom-note');
+            if (noteEl && state.customNote) {
+                noteEl.value = state.customNote;
+            }
             renderAllViews();
         });
     </script>
