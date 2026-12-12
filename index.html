@@ -973,7 +973,7 @@
     <!-- ========================================================================= -->
     <script>
         const STORAGE_KEY = 'creative_daily_hub_state_v1';
-        let useDeduplicatedMetrics = true; // Default: ambil snapshot tanggal terbaru per postingan konten
+        let useDeduplicatedMetrics = true;
 
         function getInitialSeedState() {
             return {
@@ -1901,7 +1901,6 @@
                 return sortDir === 'oldest' ? da.localeCompare(db) : db.localeCompare(da);
             });
 
-            // KPI Cards berdasarkan mode aktif
             const effectiveList = getEffectiveEntries(filtered);
             const uniqueCount = getLatestUniqueEntries(filtered).length;
             const totalViews = effectiveList.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
@@ -1942,7 +1941,6 @@
                 `;
             }
 
-            // Tandai ID mana yang merupakan snapshot terbaru per postingan konten
             const latestIds = new Set(getLatestUniqueEntries(state.entries).map(x => x.id));
 
             const tbody = document.getElementById('database-tbody');
@@ -2199,13 +2197,13 @@
 
         function syncProjectCustomInput() {
             const val = document.getElementById('f-project-custom').value.trim();
-            if (state.projectGoals[val]) {
+            if (getProjectGoalByName(val).desc || getProjectGoalByName(val).views) {
                 loadGoalFieldsForProject(val);
             }
         }
 
         function loadGoalFieldsForProject(projName) {
-            const g = state.projectGoals[projName] || {};
+            const g = getProjectGoalByName(projName);
             document.getElementById('f-goal-desc').value = g.desc || '';
             document.getElementById('f-goal-feed').value = g.feed || '';
             document.getElementById('f-goal-story').value = g.story || '';
@@ -2215,6 +2213,108 @@
             document.getElementById('f-goal-repost').value = g.repost || '';
             document.getElementById('f-goal-share').value = g.share || '';
             document.getElementById('f-goal-save').value = g.save || '';
+        }
+
+        function getProjectGoalByName(pName) {
+            if (!pName || !state.projectGoals) return {};
+            if (state.projectGoals[pName]) return state.projectGoals[pName];
+            const normTarget = pName.trim().toLowerCase().replace(/\bmahasiwa\b/g, 'mahasiswa');
+            const foundKey = Object.keys(state.projectGoals).find(k =>
+                k.trim().toLowerCase().replace(/\bmahasiwa\b/g, 'mahasiswa') === normTarget
+            );
+            return foundKey ? state.projectGoals[foundKey] : {};
+        }
+
+        function buildProjectSopRows(activeProjects, uniqueEntries) {
+            const rows = [];
+            activeProjects.forEach(pName => {
+                const g = getProjectGoalByName(pName);
+                const pFinal = uniqueEntries.filter(e =>
+                    String(e.project || '').trim().toLowerCase() === pName.toLowerCase() &&
+                    e.status === 'Final'
+                );
+
+                const byPlat = {};
+                pFinal.forEach(e => {
+                    const rawPl = String(e.platform || 'Lainnya').trim();
+                    const plKey = rawPl.toLowerCase() === 'tiktok'
+                        ? 'Tiktok'
+                        : rawPl.toLowerCase() === 'instagram'
+                            ? 'Instagram'
+                            : rawPl;
+                    if (!byPlat[plKey]) byPlat[plKey] = [];
+                    byPlat[plKey].push(e);
+                });
+
+                const summarizeItems = (items) => {
+                    let feed = 0, story = 0, tiktok = 0, views = 0, like = 0, comment = 0, repost = 0, share = 0, save = 0;
+                    items.forEach(e => {
+                        const fmt = String(e.format || '').toLowerCase();
+                        const pl = String(e.platform || '').toLowerCase();
+                        if (fmt.includes('story') || fmt.includes('stories')) {
+                            story += 1;
+                        } else if (pl === 'tiktok') {
+                            tiktok += 1;
+                        } else {
+                            feed += 1;
+                        }
+                        const m = e.metrics || {};
+                        views += Number(m.views) || 0;
+                        like += Number(m.like) || 0;
+                        comment += Number(m.comment) || 0;
+                        repost += Number(m.repost) || 0;
+                        share += Number(m.share) || 0;
+                        save += Number(m.save) || 0;
+                    });
+                    return { feed, story, tiktok, views, like, comment, repost, share, save };
+                };
+
+                const platKeys = Object.keys(byPlat);
+                platKeys.forEach(pl => {
+                    const st = summarizeItems(byPlat[pl]);
+                    const isTT = pl.toLowerCase() === 'tiktok';
+                    const singleWithTarget = platKeys.length === 1;
+                    rows.push({
+                        isSummary: false,
+                        cells: [
+                            pName,
+                            pl,
+                            g.desc || '-',
+                            isTT ? '-' : `${st.feed}/${g.feed || 0}`,
+                            isTT ? '-' : `${st.story}/${g.story || 0}`,
+                            isTT ? `${st.tiktok}` : '-',
+                            singleWithTarget ? `${formatNum(st.views)}/${formatNum(g.views || 0)}` : formatNum(st.views),
+                            singleWithTarget ? `${formatNum(st.like)}/${formatNum(g.like || 0)}` : formatNum(st.like),
+                            singleWithTarget ? `${formatNum(st.comment)}/${formatNum(g.comment || 0)}` : formatNum(st.comment),
+                            singleWithTarget ? `${formatNum(st.repost)}/${formatNum(g.repost || 0)}` : formatNum(st.repost),
+                            singleWithTarget ? `${formatNum(st.share)}/${formatNum(g.share || 0)}` : formatNum(st.share),
+                            singleWithTarget ? `${formatNum(st.save)}/${formatNum(g.save || 0)}` : formatNum(st.save)
+                        ]
+                    });
+                });
+
+                if (platKeys.length !== 1) {
+                    const tot = summarizeItems(pFinal);
+                    rows.push({
+                        isSummary: true,
+                        cells: [
+                            pName,
+                            platKeys.length > 1 ? 'Total Gabungan' : 'Belum Tayang',
+                            g.desc || '-',
+                            `${tot.feed}/${g.feed || 0}`,
+                            `${tot.story}/${g.story || 0}`,
+                            `${tot.tiktok}`,
+                            `${formatNum(tot.views)}/${formatNum(g.views || 0)}`,
+                            `${formatNum(tot.like)}/${formatNum(g.like || 0)}`,
+                            `${formatNum(tot.comment)}/${formatNum(g.comment || 0)}`,
+                            `${formatNum(tot.repost)}/${formatNum(g.repost || 0)}`,
+                            `${formatNum(tot.share)}/${formatNum(g.share || 0)}`,
+                            `${formatNum(tot.save)}/${formatNum(g.save || 0)}`
+                        ]
+                    });
+                }
+            });
+            return rows;
         }
 
         function handleTitleSelectChange() {
@@ -2602,7 +2702,7 @@
         function loadProjectGoalEditor() {
             const proj = document.getElementById('sop-project-select')?.value;
             if (!proj) return;
-            const g = state.projectGoals[proj] || {};
+            const g = getProjectGoalByName(proj);
             document.getElementById('sop-goal-desc').value = g.desc || '';
             document.getElementById('sop-target-feed').value = g.feed || 0;
             document.getElementById('sop-target-story').value = g.story || 0;
@@ -2645,15 +2745,28 @@
             const grid = document.getElementById('sop-target-realization-grid');
             if (grid) {
                 grid.innerHTML = allProjects.length ? allProjects.map(pName => {
-                    const g = state.projectGoals[pName] || {};
-                    const pFinal = finalUnique.filter(e => e.project === pName);
-                    const storyCount = pFinal.filter(e => (e.format || '').toLowerCase().includes('story')).length;
-                    const feedCount = pFinal.length - storyCount;
-                    const views = pFinal.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
-                    const eng = pFinal.reduce((s, e) => {
+                    const g = getProjectGoalByName(pName);
+                    const pFinal = finalUnique.filter(e => String(e.project || '').trim().toLowerCase() === pName.toLowerCase());
+                    const igFinal = pFinal.filter(e => String(e.platform || '').toLowerCase() !== 'tiktok');
+                    const ttFinal = pFinal.filter(e => String(e.platform || '').toLowerCase() === 'tiktok');
+
+                    const storyCount = igFinal.filter(e => String(e.format || '').toLowerCase().includes('story')).length;
+                    const feedCount = igFinal.length - storyCount;
+                    const tiktokCount = ttFinal.length;
+
+                    const sumMetric = (arr, key) => arr.reduce((s, e) => s + (Number(e.metrics?.[key]) || 0), 0);
+                    const sumTotalEng = (arr) => arr.reduce((s, e) => {
                         const m = e.metrics || {};
                         return s + (Number(m.like)||0) + (Number(m.comment)||0) + (Number(m.repost)||0) + (Number(m.share)||0) + (Number(m.save)||0);
                     }, 0);
+
+                    const igViews = sumMetric(igFinal, 'views');
+                    const ttViews = sumMetric(ttFinal, 'views');
+                    const views = igViews + ttViews;
+                    const igEng = sumTotalEng(igFinal);
+                    const ttEng = sumTotalEng(ttFinal);
+                    const eng = igEng + ttEng;
+
                     const targetViews = Number(g.views) || 0;
                     const pct = targetViews > 0 ? Math.min(100, Math.round((views / targetViews) * 100)) : (views > 0 ? 100 : 0);
 
@@ -2669,16 +2782,25 @@
                             <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
                                 <div class="h-full bg-indigo-500 rounded-full" style="width: ${pct}%"></div>
                             </div>
-                            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
-                                <div class="bg-zinc-900/80 p-2 rounded-lg"><span class="text-zinc-500 block text-[10px]">Feed / Story</span><strong>${feedCount}/${g.feed || 0}</strong> • <strong>${storyCount}/${g.story || 0}</strong></div>
-                                <div class="bg-zinc-900/80 p-2 rounded-lg"><span class="text-zinc-500 block text-[10px]">Views / Eng</span><strong>${formatNum(views)}</strong> • <strong>${formatNum(eng)}</strong></div>
+                            <div class="space-y-1.5 text-[11px] pt-1">
+                                <div class="bg-pink-500/10 border border-pink-500/20 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                                    <span class="text-pink-300 font-semibold">Instagram</span>
+                                    <span class="text-zinc-200">Feed: <strong>${feedCount}/${g.feed || 0}</strong> • Story: <strong>${storyCount}/${g.story || 0}</strong> • <strong>${formatNum(igViews)}</strong> Views</span>
+                                </div>
+                                <div class="bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                                    <span class="text-cyan-300 font-semibold">TikTok</span>
+                                    <span class="text-zinc-200">Video: <strong>${tiktokCount}</strong> • <strong>${formatNum(ttViews)}</strong> Views (${formatNum(ttEng)} Eng)</span>
+                                </div>
+                                <div class="bg-zinc-900/90 border border-zinc-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                                    <span class="text-zinc-400 font-semibold">Total Gabungan</span>
+                                    <span class="text-white"><strong>${formatNum(views)}/${formatNum(g.views || 0)}</strong> Views • <strong>${formatNum(eng)}</strong> Eng</span>
+                                </div>
                             </div>
                         </div>
                     `;
                 }).join('') : `<div class="col-span-3 text-xs text-zinc-500">Belum ada proyek terdaftar.</div>`;
             }
 
-            // Breakdown Status Produksi
             const statuses = ['Final', 'Editing', 'Produksi', 'Planning', 'Revisi', 'Pending', 'Delayed'];
             const totalU = uniqueEntries.length;
             const finalPct = totalU > 0 ? Math.round((finalUnique.length / totalU) * 100) : 0;
@@ -2704,7 +2826,6 @@
                 }).join('');
             }
 
-            // Production Logs
             const logsEl = document.getElementById('sop-production-logs');
             if (logsEl) {
                 const prodLogs = state.entries.slice(0, 15);
@@ -2726,7 +2847,6 @@
                 }).join('') : `<div class="text-xs text-zinc-500">Belum ada log produksi.</div>`;
             }
 
-            // Revision Records
             const revItems = state.entries.filter(e =>
                 ['Revisi', 'Pending', 'Delayed'].includes(e.status) ||
                 (Number(e.metrics?.revisionCount) || 0) > 0 ||
@@ -3276,7 +3396,6 @@
                 `;
             }
 
-            // Best & Low Content
             const scored = analyticsEntries.map(it => {
                 const m = it.metrics || {};
                 const views = Number(m.views) || 0;
@@ -3309,7 +3428,6 @@
             if (bestEl) bestEl.innerHTML = renderRankList(best5, true);
             if (lowEl) lowEl.innerHTML = renderRankList(low5, false);
 
-            // Pilar & Hook lists
             const pilarMap = {};
             const hookMap = {};
             scored.forEach(it => {
@@ -3393,7 +3511,6 @@
             const totalLogsCount = safeEntries.length;
             const total = sourceEntries.length;
 
-            // Rincian Postingan Konten (Snapshot Terbaru) per Brand, Platform & Proyek
             const latestBrandPlat = {};
             sourceEntries.forEach(item => {
                 const b = String(item.brand || 'Tanpa Brand').trim();
@@ -3415,7 +3532,6 @@
                 return `${bpKey}: ${info.total} konten (${prjList})`;
             }).join(' • ');
 
-            // 1A. Hitung SEMUA DATA dari Database Konten & Performa (Semua Log Harian)
             const allFinalItems = safeEntries.filter(e => e.status === 'Final');
             const allPlanningAll = safeEntries.filter(e => e.status === 'Planning');
             const allPlanningDone = allPlanningAll.filter(e => e.statusDetails?.planResult).length;
@@ -3440,7 +3556,6 @@
                 ? (allLogsHookRated.reduce((s, e) => s + Number(e.metrics.hookRate), 0) / allLogsHookRated.length).toFixed(1)
                 : '0.0';
 
-            // 1B. Metrik Snapshot Terbaru (per postingan konten)
             const finalItems = sourceEntries.filter(e => e.status === 'Final');
             const totalViews = sourceEntries.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
             const totalReach = sourceEntries.reduce((s, e) => s + (Number(e.metrics?.reach) || 0), 0);
@@ -3469,7 +3584,6 @@
             }, 0);
             const pendingDelayed = safeEntries.filter(e => ['Pending', 'Delayed'].includes(e.status));
 
-            // 2. Breakdown Brand, Platform & Funnel dari SEMUA DATA di Database Konten & Performa
             const allBrandStats = {};
             const allBrandPlatStats = {};
             const funnelStats = {};
@@ -3517,12 +3631,11 @@
                 ? (validDates[0] === validDates[validDates.length - 1] ? validDates[0] : `${validDates[0]} s/d ${validDates[validDates.length - 1]}`)
                 : '-';
 
-            // 3. Evaluasi Goals Proyek & SOP
             const activeProjects = [...new Set(safeEntries.map(e => String(e.project || '').trim()).filter(Boolean))];
             const underTargetProjects = [];
 
             const projectSummaryHtml = activeProjects.map(pName => {
-                const g = state.projectGoals[pName] || {};
+                const g = getProjectGoalByName(pName);
                 const pFinal = finalItems.filter(e => String(e.project || '').trim() === pName);
                 const storyCount = pFinal.filter(e => String(e.format || '').toLowerCase().includes('story') || String(e.format || '').toLowerCase().includes('stories')).length;
                 const feedCount = pFinal.length - storyCount;
@@ -3540,7 +3653,7 @@
             });
 
             const projectSummaryPlain = activeProjects.map(pName => {
-                const g = state.projectGoals[pName] || {};
+                const g = getProjectGoalByName(pName);
                 const pFinal = finalItems.filter(e => String(e.project || '').trim() === pName);
                 const storyCount = pFinal.filter(e => String(e.format || '').toLowerCase().includes('story') || String(e.format || '').toLowerCase().includes('stories')).length;
                 const feedCount = pFinal.length - storyCount;
@@ -3564,7 +3677,6 @@
                 return `"${it.title}" [${it.status}]: ${rsn}`;
             });
 
-            // 4. Evaluasi Best vs Low Content per Platform
             const nonEditing = sourceEntries.filter(e => e.status !== 'Editing');
             const platGroups = {};
             nonEditing.forEach(item => {
@@ -3646,7 +3758,6 @@
                 };
             });
 
-            // 5. Analisis Content Pilar & Hook
             const pilarStats = {};
             const hookStats = {};
             nonEditing.forEach(item => {
@@ -3680,7 +3791,6 @@
             const topHook = ratedHooks[0];
             const weakHook = ratedHooks.length > 1 ? ratedHooks[ratedHooks.length - 1] : null;
 
-            // Tren Tanggal dari Tab Analytics
             const dateTotals = {};
             safeEntries.filter(e => e.status !== 'Editing').forEach(e => {
                 const m = e.metrics || {};
@@ -3694,7 +3804,6 @@
             const sortedDates = Object.entries(dateTotals).sort((a, b) => a[0].localeCompare(b[0]));
             const peakDateEntry = [...sortedDates].sort((a, b) => b[1].views - a[1].views)[0];
 
-            // 6. Langkah Perbaikan Konten Selanjutnya (Disesuaikan Kondisi Nyata Setiap Tab)
             const recommendations = [];
 
             const tab1TopPlatform = [...perPlatformDetails].sort((a, b) => b.platViews - a.platViews)[0];
@@ -4206,30 +4315,7 @@
                 ? [prjVal]
                 : [...new Set(filteredLogs.map(e => String(e.project || '').trim()).filter(Boolean))];
 
-            const projectRows = activeProjects.map(pName => {
-                const g = state.projectGoals[pName] || {};
-                const pFinal = uniqueEntries.filter(e => String(e.project || '').trim() === pName && e.status === 'Final');
-                const storyCount = pFinal.filter(e => String(e.format || '').toLowerCase().includes('story')).length;
-                const feedCount = pFinal.length - storyCount;
-                const pViews = pFinal.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
-                const pLike = pFinal.reduce((s, e) => s + (Number(e.metrics?.like) || 0), 0);
-                const pComment = pFinal.reduce((s, e) => s + (Number(e.metrics?.comment) || 0), 0);
-                const pRepost = pFinal.reduce((s, e) => s + (Number(e.metrics?.repost) || 0), 0);
-                const pShare = pFinal.reduce((s, e) => s + (Number(e.metrics?.share) || 0), 0);
-                const pSave = pFinal.reduce((s, e) => s + (Number(e.metrics?.save) || 0), 0);
-                return [
-                    pName,
-                    g.desc || '-',
-                    `${feedCount}/${g.feed || 0}`,
-                    `${storyCount}/${g.story || 0}`,
-                    `${formatNum(pViews)}/${formatNum(g.views || 0)}`,
-                    `${formatNum(pLike)}/${formatNum(g.like || 0)}`,
-                    `${formatNum(pComment)}/${formatNum(g.comment || 0)}`,
-                    `${formatNum(pRepost)}/${formatNum(g.repost || 0)}`,
-                    `${formatNum(pShare)}/${formatNum(g.share || 0)}`,
-                    `${formatNum(pSave)}/${formatNum(g.save || 0)}`
-                ];
-            });
+            const projectRows = buildProjectSopRows(activeProjects, uniqueEntries);
 
             const mainChartTitle = platVal === 'ALL'
                 ? `Grafik Tren Harian — Semua Platform (${periodLabel})`
@@ -4408,15 +4494,17 @@
 
                 <!-- 2. SOP & Target Proyek -->
                 <div class="space-y-2">
-                    <h3 class="text-sm font-bold text-zinc-900">2. Produksi, Target Proyek & Revisi (SOP)</h3>
+                    <h3 class="text-sm font-bold text-zinc-900">2. Produksi, Target Proyek & Revisi (SOP — Dipisah per Platform & Total)</h3>
                     <div class="overflow-x-auto border border-zinc-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
                                 <tr class="bg-emerald-700 text-white">
                                     <th class="py-2 px-2.5">Proyek</th>
+                                    <th class="py-2 px-2.5">Platform</th>
                                     <th class="py-2 px-2.5">Goal Proyek</th>
                                     <th class="py-2 px-2.5">Feed</th>
                                     <th class="py-2 px-2.5">Story</th>
+                                    <th class="py-2 px-2.5">TikTok</th>
                                     <th class="py-2 px-2.5">Views</th>
                                     <th class="py-2 px-2.5">Like</th>
                                     <th class="py-2 px-2.5">Comment</th>
@@ -4427,10 +4515,10 @@
                             </thead>
                             <tbody>
                                 ${data.projectRows.length ? data.projectRows.map(r => `
-                                    <tr class="border-b border-zinc-200">
-                                        ${r.map((cell, i) => `<td class="py-2 px-2.5 ${i === 0 ? 'font-bold text-zinc-900' : 'text-zinc-700'}">${escapeHtml(cell)}</td>`).join('')}
+                                    <tr class="border-b border-zinc-200 ${r.isSummary ? 'bg-emerald-50/70 font-semibold' : ''}">
+                                        ${r.cells.map((cell, i) => `<td class="py-2 px-2.5 ${i === 0 ? 'font-bold text-zinc-900' : i === 1 ? 'font-semibold text-emerald-800' : 'text-zinc-700'}">${escapeHtml(cell)}</td>`).join('')}
                                     </tr>
-                                `).join('') : `<tr><td colspan="10" class="py-3 px-3 text-center text-zinc-500">Belum ada proyek pada filter ini.</td></tr>`}
+                                `).join('') : `<tr><td colspan="12" class="py-3 px-3 text-center text-zinc-500">Belum ada proyek pada filter ini.</td></tr>`}
                             </tbody>
                         </table>
                     </div>
@@ -4555,7 +4643,6 @@
                     return currY;
                 };
 
-                // Header Banner
                 doc.setFillColor(15, 23, 42);
                 doc.rect(marginX, 12, usableW, 20, 'F');
                 doc.setTextColor(255, 255, 255);
@@ -4567,7 +4654,6 @@
                 doc.setTextColor(203, 213, 225);
                 doc.text(`Periode: ${data.periodLabel} | Brand: ${data.bVal} | Proyek: ${data.prjVal} | Platform: ${data.platVal} | Dicetak: ${todayStr}`, marginX + 5, 27);
 
-                // KPI Summary Table (Snapshot Terbaru & Semua Log Harian)
                 doc.autoTable({
                     startY: 36,
                     margin: { left: marginX, right: marginX },
@@ -4581,7 +4667,6 @@
                     bodyStyles: { fontSize: 8, textColor: [30, 41, 59] }
                 });
 
-                // Tabel 1A: Snapshot Terbaru
                 let y1A = ensureSpace(24);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(10);
@@ -4606,7 +4691,6 @@
                     bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] }
                 });
 
-                // Tabel 1B: Log Lengkap Harian
                 let y1B = ensureSpace(24);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(10);
@@ -4631,24 +4715,31 @@
                     bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] }
                 });
 
-                // Section 2: SOP & Target Proyek
                 let y2 = ensureSpace(24);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(10);
                 doc.setTextColor(15, 23, 42);
-                doc.text('2. Produksi, Target Proyek & Revisi (SOP)', marginX, y2);
+                doc.text('2. Produksi, Target Proyek & Revisi (SOP — Dipisah per Platform & Total)', marginX, y2);
 
                 doc.autoTable({
                     startY: y2 + 3,
                     margin: { left: marginX, right: marginX },
-                    head: [['Proyek', 'Goal Proyek', 'Feed', 'Story', 'Views', 'Like', 'Comment', 'Repost', 'Share', 'Save']],
-                    body: data.projectRows.length ? data.projectRows : [['-', 'Belum ada proyek', '-', '-', '-', '-', '-', '-', '-', '-']],
+                    head: [['Proyek', 'Platform', 'Goal Proyek', 'Feed', 'Story', 'TikTok', 'Views', 'Like', 'Comment', 'Repost', 'Share', 'Save']],
+                    body: data.projectRows.length
+                        ? data.projectRows.map(r => r.cells)
+                        : [['-', '-', 'Belum ada proyek', '-', '-', '-', '-', '-', '-', '-', '-', '-']],
                     theme: 'grid',
-                    headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 7.5 },
-                    bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] }
+                    headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 7 },
+                    bodyStyles: { fontSize: 7, textColor: [30, 41, 59] },
+                    didParseCell: function (hookData) {
+                        const rowMeta = data.projectRows[hookData.row.index];
+                        if (hookData.section === 'body' && rowMeta && rowMeta.isSummary) {
+                            hookData.cell.styles.fillColor = [236, 253, 245];
+                            hookData.cell.styles.fontStyle = 'bold';
+                        }
+                    }
                 });
 
-                // Section 3: Charts & Multi-Platform Analytics
                 doc.addPage();
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
@@ -4684,7 +4775,6 @@
                     if (isValidPngDataUrl(data.pilarChartImg)) doc.addImage(data.pilarChartImg, 'PNG', marginX + halfW + 6, nextChartY, halfW, subH);
                 }
 
-                // Section 4: Creative Evaluation
                 doc.addPage();
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
