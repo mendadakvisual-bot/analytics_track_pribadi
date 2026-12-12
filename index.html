@@ -4164,7 +4164,306 @@
         function printPdfPreview() {
             window.print();
         }
-// ... existing code ... -->
+
+        function buildPdfStructuredReportData() {
+            const periodVal = document.getElementById('pdf-filter-period')?.value || 'ALL';
+            const bVal = document.getElementById('pdf-filter-brand')?.value || 'ALL';
+            const prjVal = document.getElementById('pdf-filter-project')?.value || 'ALL';
+            const platVal = document.getElementById('pdf-filter-platform')?.value || 'ALL';
+            const periodLabel = formatMonthYearLabel(periodVal);
+
+            const filteredLogs = state.entries
+                .filter(e => {
+                    if (periodVal !== 'ALL' && !(e.date || '').startsWith(periodVal)) return false;
+                    if (bVal !== 'ALL' && String(e.brand || '').trim().toLowerCase() !== bVal.toLowerCase()) return false;
+                    if (prjVal !== 'ALL' && String(e.project || '').trim().toLowerCase() !== prjVal.toLowerCase()) return false;
+                    if (platVal !== 'ALL' && String(e.platform || '').trim().toLowerCase() !== platVal.toLowerCase()) return false;
+                    return true;
+                })
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const uniqueEntries = getLatestUniqueEntries(filteredLogs);
+
+            const calcStats = (list) => {
+                const views = list.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
+                const reach = list.reduce((s, e) => s + (Number(e.metrics?.reach) || 0), 0);
+                const eng = list.reduce((s, e) => {
+                    const m = e.metrics || {};
+                    return s + (Number(m.like) || 0) + (Number(m.comment) || 0) + (Number(m.repost) || 0) + (Number(m.share) || 0) + (Number(m.save) || 0);
+                }, 0);
+                const er = views > 0 ? ((eng / views) * 100).toFixed(2) : '0.00';
+                const hookRated = list.filter(e => (Number(e.metrics?.hookRate) || 0) > 0);
+                const avgHook = hookRated.length
+                    ? (hookRated.reduce((s, e) => s + Number(e.metrics.hookRate), 0) / hookRated.length).toFixed(1)
+                    : '0.0';
+                return { views, reach, eng, er, avgHook };
+            };
+
+            const latestStats = calcStats(uniqueEntries);
+            const allLogsStats = calcStats(filteredLogs);
+
+            const activeProjects = prjVal !== 'ALL'
+                ? [prjVal]
+                : [...new Set(filteredLogs.map(e => String(e.project || '').trim()).filter(Boolean))];
+
+            const projectRows = activeProjects.map(pName => {
+                const g = state.projectGoals[pName] || {};
+                const pFinal = uniqueEntries.filter(e => String(e.project || '').trim() === pName && e.status === 'Final');
+                const storyCount = pFinal.filter(e => String(e.format || '').toLowerCase().includes('story')).length;
+                const feedCount = pFinal.length - storyCount;
+                const pViews = pFinal.reduce((s, e) => s + (Number(e.metrics?.views) || 0), 0);
+                const pLike = pFinal.reduce((s, e) => s + (Number(e.metrics?.like) || 0), 0);
+                const pComment = pFinal.reduce((s, e) => s + (Number(e.metrics?.comment) || 0), 0);
+                const pRepost = pFinal.reduce((s, e) => s + (Number(e.metrics?.repost) || 0), 0);
+                const pShare = pFinal.reduce((s, e) => s + (Number(e.metrics?.share) || 0), 0);
+                const pSave = pFinal.reduce((s, e) => s + (Number(e.metrics?.save) || 0), 0);
+                return [
+                    pName,
+                    g.desc || '-',
+                    `${feedCount}/${g.feed || 0}`,
+                    `${storyCount}/${g.story || 0}`,
+                    `${formatNum(pViews)}/${formatNum(g.views || 0)}`,
+                    `${formatNum(pLike)}/${formatNum(g.like || 0)}`,
+                    `${formatNum(pComment)}/${formatNum(g.comment || 0)}`,
+                    `${formatNum(pRepost)}/${formatNum(g.repost || 0)}`,
+                    `${formatNum(pShare)}/${formatNum(g.share || 0)}`,
+                    `${formatNum(pSave)}/${formatNum(g.save || 0)}`
+                ];
+            });
+
+            const mainChartTitle = platVal === 'ALL'
+                ? `Grafik Tren Harian — Semua Platform (${periodLabel})`
+                : `Grafik Tren Harian — ${platVal} (${periodLabel})`;
+            const trendChartMainImg = generateDailyTrendChartImage(filteredLogs, mainChartTitle, 'light');
+
+            const igLogs = filteredLogs.filter(e => (e.platform || '').toLowerCase() === 'instagram');
+            const ttLogs = filteredLogs.filter(e => (e.platform || '').toLowerCase() === 'tiktok');
+            const trendChartIgImg = platVal === 'ALL'
+                ? generateDailyTrendChartImage(igLogs, 'Tren Harian — Instagram', 'light')
+                : null;
+            const trendChartTtImg = platVal === 'ALL'
+                ? generateDailyTrendChartImage(ttLogs, 'Tren Harian — TikTok', 'light')
+                : null;
+
+            const platChartImg = generatePlatformComparisonChartImage(uniqueEntries, 'light');
+            const pilarChartImg = generatePilarAndStatusChartImage(uniqueEntries, 'light');
+
+            const platGroups = {};
+            uniqueEntries.filter(e => e.status !== 'Editing').forEach(e => {
+                const pl = String(e.platform || 'Lainnya').trim();
+                if (!platGroups[pl]) platGroups[pl] = [];
+                platGroups[pl].push(e);
+            });
+
+            const platformSummaryRows = Object.entries(platGroups).length
+                ? Object.entries(platGroups).map(([pl, list]) => {
+                    const st = calcStats(list);
+                    return [pl, `${list.length} Konten`, formatNum(st.views), formatNum(st.reach), formatNum(st.eng), `${st.er}%`, `${st.avgHook}%`];
+                })
+                : [['-', '0 Konten', '0', '0', '0', '0.00%', '0.0%']];
+
+            const evalData = buildCreativeEvaluationBlocks(filteredLogs);
+            const customNote = document.getElementById('manager-custom-note')?.value || '';
+            const managerText = buildManagerReportText(bVal, customNote, filteredLogs);
+
+            return {
+                periodVal,
+                periodLabel,
+                bVal,
+                prjVal,
+                platVal,
+                filteredLogs,
+                uniqueEntries,
+                latestStats,
+                allLogsStats,
+                projectRows,
+                trendChartMainImg,
+                trendChartIgImg,
+                trendChartTtImg,
+                platChartImg,
+                pilarChartImg,
+                platformSummaryRows,
+                evalSections: evalData.evalSections,
+                evalPlainText: evalData.plainText,
+                managerText
+            };
+        }
+
+        function renderPdfPreviewContent() {
+            const container = document.getElementById('pdf-preview-body');
+            if (!container) return;
+
+            const data = buildPdfStructuredReportData();
+            const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const renderTableRows = (list) => {
+                if (!list.length) {
+                    return `<tr><td colspan="9" class="py-4 px-3 text-center text-zinc-500">Belum ada data konten pada filter terpilih.</td></tr>`;
+                }
+                return list.map((it, idx) => {
+                    const m = it.metrics || {};
+                    const eng = (Number(m.like) || 0) + (Number(m.comment) || 0) + (Number(m.repost) || 0) + (Number(m.share) || 0) + (Number(m.save) || 0);
+                    return `
+                        <tr class="border-b border-zinc-200">
+                            <td class="py-2 px-2.5 text-center text-zinc-600">${idx + 1}</td>
+                            <td class="py-2 px-2.5 whitespace-nowrap font-medium text-zinc-800">${escapeHtml(it.date || '-')}</td>
+                            <td class="py-2 px-2.5 whitespace-nowrap text-zinc-700">${escapeHtml(it.platform || '-')} (${escapeHtml(it.format || '-')})</td>
+                            <td class="py-2 px-2.5 text-zinc-700"><strong>${escapeHtml(it.brand || '-')}</strong> — ${escapeHtml(it.project || '-')}</td>
+                            <td class="py-2 px-2.5 font-medium text-zinc-900">${escapeHtml(it.title || '-')}</td>
+                            <td class="py-2 px-2.5 whitespace-nowrap text-zinc-700">${escapeHtml(it.status || '-')}</td>
+                            <td class="py-2 px-2.5 text-right font-semibold text-zinc-900">${formatNum(m.views)}</td>
+                            <td class="py-2 px-2.5 text-right text-zinc-700">${formatNum(eng)}</td>
+                            <td class="py-2 px-2.5 text-right text-zinc-700">${m.hookRate || 0}%</td>
+                        </tr>
+                    `;
+                }).join('');
+            };
+
+            container.innerHTML = `
+                <!-- Executive Header -->
+                <div class="bg-slate-900 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">Creative Daily Hub — Executive Report</div>
+                        <h2 class="text-lg font-bold mt-0.5">DAILY CONTENT & PERFORMANCE REPORT</h2>
+                        <p class="text-xs text-slate-300 mt-1">
+                            Periode: <strong>${escapeHtml(data.periodLabel)}</strong> •
+                            Brand: <strong>${escapeHtml(data.bVal === 'ALL' ? 'Semua Brand' : data.bVal)}</strong> •
+                            Proyek: <strong>${escapeHtml(data.prjVal === 'ALL' ? 'Semua Proyek' : data.prjVal)}</strong> •
+                            Platform: <strong>${escapeHtml(data.platVal === 'ALL' ? 'Semua Platform' : data.platVal)}</strong>
+                        </p>
+                    </div>
+                    <div class="text-left sm:text-right text-xs text-slate-300">
+                        <div>Tanggal Cetak:</div>
+                        <strong class="text-white">${escapeHtml(todayStr)}</strong>
+                    </div>
+                </div>
+
+                <!-- Ringkasan KPI -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-indigo-200 bg-indigo-50/60 rounded-xl p-4">
+                        <div class="text-xs font-bold uppercase text-indigo-700">Ringkasan Snapshot Terbaru (Per Postingan)</div>
+                        <div class="grid grid-cols-4 gap-2 mt-2.5 text-xs">
+                            <div><span class="text-zinc-500 block">Konten</span><strong class="text-zinc-900 text-sm">${data.uniqueEntries.length}</strong></div>
+                            <div><span class="text-zinc-500 block">Views</span><strong class="text-zinc-900 text-sm">${formatNum(data.latestStats.views)}</strong></div>
+                            <div><span class="text-zinc-500 block">Engagement</span><strong class="text-zinc-900 text-sm">${formatNum(data.latestStats.eng)} (${data.latestStats.er}%)</strong></div>
+                            <div><span class="text-zinc-500 block">Avg Hook</span><strong class="text-zinc-900 text-sm">${data.latestStats.avgHook}%</strong></div>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 bg-slate-50 rounded-xl p-4">
+                        <div class="text-xs font-bold uppercase text-slate-700">Akumulasi Semua Log Harian (Keseluruhan)</div>
+                        <div class="grid grid-cols-4 gap-2 mt-2.5 text-xs">
+                            <div><span class="text-zinc-500 block">Total Log</span><strong class="text-zinc-900 text-sm">${data.filteredLogs.length}</strong></div>
+                            <div><span class="text-zinc-500 block">Views</span><strong class="text-zinc-900 text-sm">${formatNum(data.allLogsStats.views)}</strong></div>
+                            <div><span class="text-zinc-500 block">Engagement</span><strong class="text-zinc-900 text-sm">${formatNum(data.allLogsStats.eng)} (${data.allLogsStats.er}%)</strong></div>
+                            <div><span class="text-zinc-500 block">Avg Hook</span><strong class="text-zinc-900 text-sm">${data.allLogsStats.avgHook}%</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1A. Snapshot Terbaru -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-bold text-zinc-900">1A. Ringkasan Performa Konten (Snapshot Terbaru)</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-900 text-white">
+                                    <th class="py-2 px-2.5 text-center">No</th>
+                                    <th class="py-2 px-2.5">Tanggal</th>
+                                    <th class="py-2 px-2.5">Platform</th>
+                                    <th class="py-2 px-2.5">Brand & Proyek</th>
+                                    <th class="py-2 px-2.5">Judul Konten</th>
+                                    <th class="py-2 px-2.5">Status</th>
+                                    <th class="py-2 px-2.5 text-right">Views</th>
+                                    <th class="py-2 px-2.5 text-right">Eng</th>
+                                    <th class="py-2 px-2.5 text-right">Hook</th>
+                                </tr>
+                            </thead>
+                            <tbody>${renderTableRows(data.uniqueEntries)}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 1B. Log Lengkap Harian -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-bold text-zinc-900">1B. Log Lengkap Database Harian (Semua Tanggal)</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-700 text-white">
+                                    <th class="py-2 px-2.5 text-center">No</th>
+                                    <th class="py-2 px-2.5">Tanggal</th>
+                                    <th class="py-2 px-2.5">Platform</th>
+                                    <th class="py-2 px-2.5">Brand & Proyek</th>
+                                    <th class="py-2 px-2.5">Judul Konten</th>
+                                    <th class="py-2 px-2.5">Status</th>
+                                    <th class="py-2 px-2.5 text-right">Views</th>
+                                    <th class="py-2 px-2.5 text-right">Eng</th>
+                                    <th class="py-2 px-2.5 text-right">Hook</th>
+                                </tr>
+                            </thead>
+                            <tbody>${renderTableRows(data.filteredLogs)}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. SOP & Target Proyek -->
+                <div class="space-y-2">
+                    <h3 class="text-sm font-bold text-zinc-900">2. Produksi, Target Proyek & Revisi (SOP)</h3>
+                    <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-emerald-700 text-white">
+                                    <th class="py-2 px-2.5">Proyek</th>
+                                    <th class="py-2 px-2.5">Goal Proyek</th>
+                                    <th class="py-2 px-2.5">Feed</th>
+                                    <th class="py-2 px-2.5">Story</th>
+                                    <th class="py-2 px-2.5">Views</th>
+                                    <th class="py-2 px-2.5">Like</th>
+                                    <th class="py-2 px-2.5">Comment</th>
+                                    <th class="py-2 px-2.5">Repost</th>
+                                    <th class="py-2 px-2.5">Share</th>
+                                    <th class="py-2 px-2.5">Save</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.projectRows.length ? data.projectRows.map(r => `
+                                    <tr class="border-b border-zinc-200">
+                                        ${r.map((cell, i) => `<td class="py-2 px-2.5 ${i === 0 ? 'font-bold text-zinc-900' : 'text-zinc-700'}">${escapeHtml(cell)}</td>`).join('')}
+                                    </tr>
+                                `).join('') : `<tr><td colspan="10" class="py-3 px-3 text-center text-zinc-500">Belum ada proyek pada filter ini.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. Analytics Visual & Performa Lintas Platform -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-bold text-zinc-900">3. Analytics Visual & Performa Lintas Platform</h3>
+                    <img src="${data.trendChartMainImg}" alt="Grafik Tren Utama" class="w-full h-auto rounded-xl border border-zinc-200" />
+                    ${data.platVal === 'ALL' && data.trendChartIgImg && data.trendChartTtImg ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <img src="${data.trendChartIgImg}" alt="Grafik Instagram" class="w-full h-auto rounded-xl border border-zinc-200" />
+                            <img src="${data.trendChartTtImg}" alt="Grafik TikTok" class="w-full h-auto rounded-xl border border-zinc-200" />
+                        </div>
+                    ` : ''}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <img src="${data.platChartImg}" alt="Perbandingan Platform" class="w-full h-auto rounded-xl border border-zinc-200" />
+                        <img src="${data.pilarChartImg}" alt="Performa Pilar" class="w-full h-auto rounded-xl border border-zinc-200" />
+                    </div>
+                </div>
+
+                <!-- 4. Creative Evaluation Menyeluruh -->
+                <div class="space-y-2.5">
+                    <h3 class="text-sm font-bold text-zinc-900">4. Creative Evaluation Menyeluruh & Rekomendasi Strategis</h3>
+                    <div class="space-y-2.5">
+                        ${data.evalSections.map(sec => `
+                            <div class="border border-zinc-200 bg-zinc-50 rounded-xl p-3.5 text-xs text-zinc-800 whitespace-pre-line leading-relaxed">${escapeHtml(sec)}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
         function downloadPdfFromPreview() {
             const JsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
             if (!JsPDFConstructor) {
